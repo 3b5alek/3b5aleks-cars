@@ -32,12 +32,12 @@ public final class HighwayPlan {
     private static final int REACH = HALF + SIDE + 2;
 
     private static final double STATION = 4;
-    /** Highways climb or drop at most one block for this many blocks of road. */
+    /** Highways climb or drop one block per this many blocks, unless two junctions force it to be steeper. */
     private static final double RUN_PER_BLOCK = 12;
     /** This far from a junction the road is level, so the roads meet at one height. */
     private static final double LEVEL_AT_NODE = 28;
-    private static final int TUNNEL_COVER = 10;
-    private static final int BRIDGE_DROP = 5;
+    private static final int TUNNEL_COVER = 12;
+    private static final int BRIDGE_DROP = 9;
     private static final int SHORTEST_STRETCH = 4;
 
     /** The shape the terrain will have: the first free height above solid ground, ignoring water. */
@@ -232,6 +232,10 @@ public final class HighwayPlan {
             return this.from;
         }
 
+        public Node to() {
+            return this.to;
+        }
+
         /** The centre of the road at this distance. */
         public RoadCurve.Sample sample(double s) {
             int index = 1 + (int) Math.round(Math.max(0, Math.min(this.length, s)) / this.length
@@ -270,7 +274,10 @@ public final class HighwayPlan {
         /** The road follows the terrain loosely: smoothed, above the sea, and never steeper than the limit. */
         private double[] profile(double[] ground) {
             int last = ground.length - 1;
-            double step = this.spacing / RUN_PER_BLOCK;
+            double climb = Math.abs(this.to.height - this.from.height);
+            double room = this.length - 2 * (LEVEL_AT_NODE + this.spacing);
+            double run = climb * RUN_PER_BLOCK > room ? room / climb : RUN_PER_BLOCK;
+            double step = this.spacing / run;
             double[] heights = new double[last + 1];
             for (int n = 0; n <= last; n++) {
                 double sum = 0;
@@ -285,16 +292,13 @@ public final class HighwayPlan {
                     wanted = this.to.height;
                 }
                 // Stay within reach of both junctions.
-                double fromStart = Math.max(0, s - LEVEL_AT_NODE) / RUN_PER_BLOCK;
-                double fromEnd = Math.max(0, this.length - s - LEVEL_AT_NODE) / RUN_PER_BLOCK;
+                double fromStart = Math.max(0, s - LEVEL_AT_NODE) / run;
+                double fromEnd = Math.max(0, this.length - s - LEVEL_AT_NODE) / run;
                 double lowest = Math.max(this.from.height - fromStart, this.to.height - fromEnd);
                 double highest = Math.min(this.from.height + fromStart, this.to.height + fromEnd);
-                if (lowest <= highest) {
-                    heights[n] = Math.max(lowest, Math.min(highest, wanted));
-                } else {
-                    heights[n] = this.from.height + (this.to.height - this.from.height) * s / this.length;
-                }
+                heights[n] = Math.max(lowest, Math.min(highest, wanted));
             }
+            heights[0] = this.from.height;
             for (int n = 1; n <= last; n++) {
                 heights[n] = Math.max(heights[n - 1] - step, Math.min(heights[n - 1] + step, heights[n]));
             }

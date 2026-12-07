@@ -13,6 +13,10 @@ public class HighwayCheck {
     static HighwayPlan.Terrain hills(long seed) {
         Random random = new Random(seed);
         double a = random.nextDouble() * 9, b = random.nextDouble() * 9;
+        if (seed > 8) {
+            // A high plateau with steep sides, so neighbouring junctions differ a lot in height.
+            return (x, z) -> (int) Math.round(75 + 60 * Math.tanh(Math.sin(x / 400.0 + a) * 4));
+        }
         return (x, z) -> (int) Math.round(70 + 28 * Math.sin(x / 140.0 + a) * Math.cos(z / 170.0 + b)
                 + 12 * Math.sin((x + z) / 55.0));
     }
@@ -29,7 +33,7 @@ public class HighwayCheck {
         int tunnels = 0, bridges = 0, total = 0;
         double steepest = 0;
         long slowest = 0;
-        for (long seed = 1; seed <= 8; seed++) {
+        for (long seed = 1; seed <= 12; seed++) {
             HighwayPlan plan = new HighwayPlan(seed * 7919, SEA, hills(seed));
             Map<Long, HighwayPlan.Column[]> seen = new HashMap<>();
             for (int i = -1; i <= 1; i++) {
@@ -41,6 +45,10 @@ public class HighwayCheck {
                         slowest = Math.max(slowest, System.nanoTime() - before);
                         check(segment.length() >= 499 && segment.length() < 760, "length " + segment.length());
                         total++;
+                        check(segment.quarters(0) == segment.from().height() * 4
+                                        && segment.quarters(segment.length()) == segment.to().height() * 4,
+                                "end height " + segment.quarters(0) / 4.0 + "/" + segment.from().height() + " "
+                                        + segment.quarters(segment.length()) / 4.0 + "/" + segment.to().height());
                         HighwayPlan.Mode last = HighwayPlan.Mode.GROUND;
                         for (double s = 0; s <= segment.length(); s += 0.5) {
                             if (s >= 4) {

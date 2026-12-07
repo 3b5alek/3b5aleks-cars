@@ -37,6 +37,7 @@ public final class HighwayFeature implements Feature {
             return false;
         }
         HighwayPlan plan = Highways.plan(level.getLevel());
+        trimAround(level, plan, origin.getX() >> 4, origin.getZ() >> 4);
         HighwayPlan.Column[] columns = plan.chunk(origin.getX() >> 4, origin.getZ() >> 4);
         if (columns == null) {
             return false;
@@ -56,6 +57,34 @@ public final class HighwayFeature implements Feature {
             }
         }
         return true;
+    }
+
+    /**
+     * A tree near a chunk border hangs over the next chunk, whose road may already be there. Every chunk gets this
+     * pass after its own trees, so it removes the leaves it may have put over a neighbouring road. Writing one
+     * chunk away is allowed at this stage.
+     */
+    private static void trimAround(WorldGenLevel level, HighwayPlan plan, int chunkX, int chunkZ) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                HighwayPlan.Column[] columns = dx == 0 && dz == 0 ? null : plan.chunk(chunkX + dx, chunkZ + dz);
+                for (int n = 0; columns != null && n < 256; n++) {
+                    HighwayPlan.Column column = columns[n];
+                    if (column == null || !column.road() || column.mode() == HighwayPlan.Mode.TUNNEL) {
+                        continue;
+                    }
+                    int y = Math.floorDiv(column.quarters() - 1, 4);
+                    for (int up = 1; up <= HEADROOM; up++) {
+                        pos.set((chunkX + dx << 4) + (n & 15), y + up, (chunkZ + dz << 4) + (n >> 4));
+                        BlockState state = level.getBlockState(pos);
+                        if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(Blocks.VINE)) {
+                            set(level, pos, Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private static void road(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z,

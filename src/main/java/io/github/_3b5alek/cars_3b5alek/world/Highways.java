@@ -52,6 +52,7 @@ public final class Highways {
         int ci = (int) Math.floor(x / HighwayPlan.SPACING);
         int cj = (int) Math.floor(z / HighwayPlan.SPACING);
 
+        int[] blocks = new int[HighwayPlan.Mode.values().length];
         String[] names = {"Junction", "Tunnel entrance", "Bridge"};
         int[][] found = new int[3][];
         double[] closest = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
@@ -64,6 +65,7 @@ public final class Highways {
                     HighwayPlan.Mode before = HighwayPlan.Mode.GROUND;
                     for (double s = 0; s <= segment.length(); s += 4) {
                         HighwayPlan.Mode mode = segment.mode(s);
+                        blocks[mode.ordinal()]++;
                         if (mode != before && mode != HighwayPlan.Mode.GROUND) {
                             // A little before the start of the stretch, so the view is from outside.
                             var sample = segment.sample(s - 8);
@@ -82,6 +84,10 @@ public final class Highways {
                     : names[kind] + ": /tp @s " + at[0] + " " + (at[1] + 1) + " " + at[2];
             source.sendSuccess(() -> Component.literal(text), false);
         }
+        int all = Math.max(1, blocks[0] + blocks[1] + blocks[2]);
+        String share = "Highways around here: " + 100 * blocks[0] / all + "% on the ground, "
+                + 100 * blocks[1] / all + "% tunnel, " + 100 * blocks[2] / all + "% bridge";
+        source.sendSuccess(() -> Component.literal(share), false);
         return 1;
     }
 
