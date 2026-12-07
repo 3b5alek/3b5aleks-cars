@@ -94,6 +94,7 @@ public class ModModelProvider extends ModelProvider {
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT.get(), full.get(""));
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT_LAYER.get(), layered.get("1"));
         itemModels.generateFlatItem(ModItems.PAINT_ROLLER.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(ModItems.ROAD_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
     }
 
     private static void registerSidewalks(BlockModelGenerators blockModels) {

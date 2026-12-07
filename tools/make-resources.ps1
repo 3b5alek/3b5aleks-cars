@@ -125,6 +125,32 @@ for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
 } }
 Save-Png $roller (Join-Path $assets 'textures\item\paint_roller.png')
 
+# Road Tool item (placeholder drawing): a marker flag over a short road
+$tool = New-Object System.Drawing.Bitmap 16, 16
+$art = @(
+    '................',
+    '....h...........',
+    '....hrrrr.......',
+    '....hrrrrrr.....',
+    '....hrrrr.......',
+    '....h...........',
+    '....h...........',
+    '....h.......kkk.',
+    '....h.....kkkyk.',
+    '....h...kkkkkk..',
+    '....h.kkkyykk...',
+    '....kkkkkkk.....',
+    '..kkkyykk.......',
+    '.kkkkkk.........',
+    '.kykk...........',
+    '.kkk............')
+$toolPalette = @{ k = @(52, 53, 56); y = @(232, 184, 44); r = @(214, 70, 52); h = @(150, 104, 55) }
+for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) {
+    $ch = [string]$art[$y][$x]
+    if ($ch -ne '.') { $c = $toolPalette[$ch]; $tool.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, $c[0], $c[1], $c[2])) }
+} }
+Save-Png $tool (Join-Path $assets 'textures\item\road_tool.png')
+
 # ---- Parent shapes for the layer heights (4, 8, 12 pixels) ----
 foreach ($layers in 1..3) {
     $h = $layers * 4

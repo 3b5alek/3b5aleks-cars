@@ -2,6 +2,7 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
+import io.github._3b5alek.cars_3b5alek.road.RoadToolItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.component.UseEffects;
@@ -30,6 +31,9 @@ public final class ModItems {
             ITEMS.registerItem("paint_roller", PaintRollerItem::new, properties -> properties.durability(128)
                     // Holding the button to draw must not slow the player down.
                     .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1.0F)));
+
+    public static final DeferredItem<RoadToolItem> ROAD_TOOL =
+            ITEMS.registerItem("road_tool", RoadToolItem::new, properties -> properties.stacksTo(1));
 
     private ModItems() {
     }

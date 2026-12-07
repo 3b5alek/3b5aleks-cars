@@ -2,6 +2,7 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
+import io.github._3b5alek.cars_3b5alek.road.RoadToolSettings;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -17,6 +18,12 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("road_line", builder -> builder
                     .persistent(RoadLine.CODEC)
                     .networkSynchronized(RoadLine.STREAM_CODEC));
+
+    /** What a Road Tool is set to build. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RoadToolSettings>> ROAD_TOOL =
+            COMPONENTS.registerComponentType("road_tool", builder -> builder
+                    .persistent(RoadToolSettings.CODEC)
+                    .networkSynchronized(RoadToolSettings.STREAM_CODEC));
 
     private ModDataComponents() {
     }
