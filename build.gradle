@@ -55,6 +55,8 @@ neoForge {
 
         server {
             server()
+            // Own folder, so a client and a dedicated server can run at the same time
+            gameDirectory = project.file('run-server')
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
