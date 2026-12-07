@@ -96,7 +96,7 @@ foreach ($facing in $roadSide.Keys) {
     for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
         if (& $roadSide[$facing] $x $y) { $half.SetPixel($x, $y, $plain.GetPixel($x, $y)) }
     } }
-    Save-Png $half (Join-Path $assets "textureslock\sidewalk_corner_$facing.png")
+    Save-Png $half (Join-Path $assets "textures\block\sidewalk_corner_$facing.png")
 }
 
 # Paint roller item (placeholder drawing)
