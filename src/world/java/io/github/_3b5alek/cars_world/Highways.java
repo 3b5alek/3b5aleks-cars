@@ -1,5 +1,10 @@
 package io.github._3b5alek.cars_world;
 
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -32,7 +37,10 @@ public final class Highways {
                 ChunkGenerator generator = level.getChunkSource().getGenerator();
                 RandomState random = level.getChunkSource().randomState();
                 VillageFinder villages = new VillageFinder(level);
-                held = new Held(level, new RoadNetwork(level.getSeed(), generator.getSeaLevel(),
+                // Roads are kept a few blocks above the sea. A flat world has no sea but ground close to
+                // the bottom, where that rule would lift every road a block above the grass.
+                int seaLevel = generator instanceof FlatLevelSource ? level.getMinY() - 8 : generator.getSeaLevel();
+                held = new Held(level, new RoadNetwork(level.getSeed(), seaLevel,
                         (x, z) -> generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random),
                         villages::within));
             }
@@ -50,12 +58,28 @@ public final class Highways {
                 .executes(Highways::find));
     }
 
+    private static final ResourceKey<PlacedFeature> HIGHWAY = ResourceKey.create(Registries.PLACED_FEATURE,
+            Identifier.fromNamespaceAndPath(CarsWorldMod.MODID, "highway"));
+
+    /** Whether any biome of this world places highways; the default flat world places nothing. */
+    private static boolean generatesRoads(ServerLevel level) {
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        return generator.getBiomeSource().possibleBiomes().stream()
+                .flatMap(biome -> generator.getBiomeGenerationSettings(biome).features().stream())
+                .anyMatch(features -> features.stream().anyMatch(feature -> feature.is(HIGHWAY)));
+    }
+
     private static final String[] NAMES = {"Junction", "Tunnel entrance", "Bridge", "Village street", "Building lot",
             "City lot"};
 
     /** Tells where the nearest of each interesting thing is. */
     private static int find(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
+        if (!generatesRoads(source.getServer().getLevel(Level.OVERWORLD))) {
+            source.sendFailure(Component.literal("This world does not generate highways. "
+                    + "A flat world needs a preset with decorations."));
+            return 0;
+        }
         RoadNetwork network = network(source.getServer().getLevel(Level.OVERWORLD));
         double x = source.getPosition().x;
         double z = source.getPosition().z;
