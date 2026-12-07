@@ -145,7 +145,7 @@ $straight = @(, @(0, 0, 16, 4))
 $corner = @(0..5 | ForEach-Object { , @((2 * $_), (2 * $_), (2 * $_ + 2), (2 * $_ + 4)) }) + , @(12, 12, 16, 16)
 $faces = 'down', 'up', 'north', 'south', 'west', 'east'
 foreach ($shape in 'curb', 'curb_corner') {
-    $boxes = if ($shape -eq 'curb') { $straight } else { $corner }
+    if ($shape -eq 'curb') { $boxes = $straight } else { $boxes = $corner }
     foreach ($base in 0..3) {
         $y = $base * 4
         $elements = @()
