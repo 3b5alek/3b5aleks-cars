@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "cars_3b5alek:block/sidewalk_layer_1"
+    },
+    "layers=2": {
+      "model": "cars_3b5alek:block/sidewalk_layer_2"
+    },
+    "layers=3": {
+      "model": "cars_3b5alek:block/sidewalk_layer_3"
+    }
+  }
+}

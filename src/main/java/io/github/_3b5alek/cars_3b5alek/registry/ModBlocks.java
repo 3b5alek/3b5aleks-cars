@@ -4,7 +4,8 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
-import net.minecraft.world.level.block.Block;
+import io.github._3b5alek.cars_3b5alek.road.SidewalkBlock;
+import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -20,8 +21,11 @@ public final class ModBlocks {
     public static final DeferredBlock<AsphaltLayerBlock> ASPHALT_LAYER =
             BLOCKS.registerBlock("asphalt_layer", AsphaltLayerBlock::new, ModBlocks::asphaltProperties);
 
-    public static final DeferredBlock<Block> SIDEWALK =
-            BLOCKS.registerSimpleBlock("sidewalk", ModBlocks::concreteProperties);
+    public static final DeferredBlock<SidewalkBlock> SIDEWALK =
+            BLOCKS.registerBlock("sidewalk", SidewalkBlock::new, ModBlocks::concreteProperties);
+
+    public static final DeferredBlock<SidewalkLayerBlock> SIDEWALK_LAYER =
+            BLOCKS.registerBlock("sidewalk_layer", SidewalkLayerBlock::new, ModBlocks::concreteProperties);
 
     public static final DeferredBlock<CurbBlock> CURB =
             BLOCKS.registerBlock("curb", CurbBlock::new, ModBlocks::concreteProperties);

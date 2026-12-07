@@ -1,7 +1,34 @@
 {
   "variants": {
-    "": {
+    "road=east": {
       "model": "cars_3b5alek:block/sidewalk"
+    },
+    "road=east_south": {
+      "model": "cars_3b5alek:block/sidewalk_corner",
+      "y": 90
+    },
+    "road=none": {
+      "model": "cars_3b5alek:block/sidewalk"
+    },
+    "road=north": {
+      "model": "cars_3b5alek:block/sidewalk"
+    },
+    "road=north_east": {
+      "model": "cars_3b5alek:block/sidewalk_corner"
+    },
+    "road=south": {
+      "model": "cars_3b5alek:block/sidewalk"
+    },
+    "road=south_west": {
+      "model": "cars_3b5alek:block/sidewalk_corner",
+      "y": 180
+    },
+    "road=west": {
+      "model": "cars_3b5alek:block/sidewalk"
+    },
+    "road=west_north": {
+      "model": "cars_3b5alek:block/sidewalk_corner",
+      "y": 270
     }
   }
 }

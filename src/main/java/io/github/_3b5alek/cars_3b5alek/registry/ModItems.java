@@ -20,6 +20,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SIDEWALK =
             ITEMS.registerSimpleBlockItem("sidewalk", ModBlocks.SIDEWALK);
 
+    public static final DeferredItem<BlockItem> SIDEWALK_LAYER =
+            ITEMS.registerSimpleBlockItem("sidewalk_layer", ModBlocks.SIDEWALK_LAYER);
+
     public static final DeferredItem<BlockItem> CURB =
             ITEMS.registerSimpleBlockItem("curb", ModBlocks.CURB);
 

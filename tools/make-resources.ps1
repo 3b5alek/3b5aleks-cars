@@ -83,6 +83,13 @@ for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
 } }
 Save-Png $stone (Join-Path $assets 'textures\block\curb.png')
 
+# Half and half corner: asphalt in the north-east triangle, sidewalk in the rest. The curb covers the seam.
+$half = New-Object System.Drawing.Bitmap $walk
+for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
+    if ($x -gt $y) { $half.SetPixel($x, $y, $plain.GetPixel($x, $y)) }
+} }
+Save-Png $half (Join-Path $assets 'textures\block\sidewalk_corner.png')
+
 # Paint roller item (placeholder drawing)
 $roller = New-Object System.Drawing.Bitmap 16, 16
 $art = @(
@@ -132,27 +139,37 @@ $sides
 "@
 }
 
-# ---- Curb shape: a strip 4 wide and 4 high along the north side ----
-Write-Text (Join-Path $assets 'models\block\template_curb.json') @"
+# ---- Curb shapes. Straight runs along north; the corner cuts across from west to south (road north and east). ----
+# Boxes are x0, z0, x1, z1. CurbBlock builds its hit box from the same numbers.
+$straight = @(, @(0, 0, 16, 4))
+$corner = @(0..5 | ForEach-Object { , @((2 * $_), (2 * $_), (2 * $_ + 2), (2 * $_ + 4)) }) + , @(12, 12, 16, 16)
+$faces = 'down', 'up', 'north', 'south', 'west', 'east'
+foreach ($shape in 'curb', 'curb_corner') {
+    $boxes = if ($shape -eq 'curb') { $straight } else { $corner }
+    foreach ($base in 0..3) {
+        $y = $base * 4
+        $elements = @()
+        if ($base -gt 0) {
+            $sides = ($faces | ForEach-Object { "`"$_`": { `"texture`": `"#base`" }" }) -join ', '
+            $elements += "    { `"from`": [0, 0, 0], `"to`": [16, $y, 16], `"faces`": { $sides } }"
+        }
+        $sides = ($faces | ForEach-Object { "`"$_`": { `"texture`": `"#all`" }" }) -join ', '
+        foreach ($box in $boxes) {
+            $elements += "    { `"from`": [$($box[0]), $y, $($box[1])], `"to`": [$($box[2]), $($y + 4), $($box[3])], `"faces`": { $sides } }"
+        }
+        $name = "template_$shape" + $(if ($base -gt 0) { "_$base" } else { '' })
+        $textures = if ($base -gt 0) { "`"base`": `"$($mod):block/sidewalk`", `"particle`": `"#base`"" } else { "`"particle`": `"#all`"" }
+        Write-Text (Join-Path $assets "models\block\$name.json") @"
 {
   "parent": "minecraft:block/block",
-  "textures": { "particle": "#all" },
+  "textures": { $textures },
   "elements": [
-    {
-      "from": [0, 0, 0],
-      "to": [16, 4, 4],
-      "faces": {
-        "down": { "uv": [0, 12, 16, 16], "texture": "#all", "cullface": "down" },
-        "up": { "uv": [0, 0, 16, 4], "texture": "#all" },
-        "north": { "uv": [0, 12, 16, 16], "texture": "#all", "cullface": "north" },
-        "south": { "uv": [0, 12, 16, 16], "texture": "#all" },
-        "west": { "uv": [0, 12, 4, 16], "texture": "#all", "cullface": "west" },
-        "east": { "uv": [12, 12, 16, 16], "texture": "#all", "cullface": "east" }
-      }
-    }
+$($elements -join ",`n")
   ]
 }
 "@
+    }
+}
 
 # ---- Recipes (placeholders until balancing) ----
 Write-Text (Join-Path $data 'recipe\sidewalk.json') @"
@@ -199,6 +216,16 @@ Write-Text (Join-Path $data 'recipe\paint_roller.json') @"
 }
 "@
 
+Write-Text (Join-Path $data 'recipe\sidewalk_layer.json') @"
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": { "#": "$($mod):sidewalk" },
+  "pattern": ["#", "#", "#"],
+  "result": { "id": "$($mod):sidewalk_layer", "count": 12 }
+}
+"@
+
 # ---- Loot tables: what a broken block drops ----
 Write-Text (Join-Path $data 'loot_table\blocks\asphalt.json') @"
 {
@@ -235,24 +262,65 @@ $counts,
 }
 "@
 
-foreach ($name in 'sidewalk', 'curb') {
-    Write-Text (Join-Path $data "loot_table\blocks\$name.json") @"
+Write-Text (Join-Path $data 'loot_table\blocks\sidewalk.json') @"
 {
   "type": "minecraft:block",
   "pools": [
     {
       "rolls": 1,
-      "entries": [ { "type": "minecraft:item", "name": "$($mod):$name", "modifier": { "type": "minecraft:explosion_decay" } } ]
+      "entries": [ { "type": "minecraft:item", "name": "$($mod):sidewalk", "modifier": { "type": "minecraft:explosion_decay" } } ]
     }
   ],
-  "random_sequence": "$($mod):blocks/$name"
+  "random_sequence": "$($mod):blocks/sidewalk"
 }
 "@
+$layerCounts = (2, 3 | ForEach-Object { "            { `"type`": `"minecraft:set_count`", `"count`": $_, `"condition`": { `"type`": `"minecraft:match_block`", `"blocks`": `"$($mod):sidewalk_layer`", `"state`": { `"layers`": `"$_`" } } }" }) -join ",`n"
+Write-Text (Join-Path $data 'loot_table\blocks\sidewalk_layer.json') @"
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "$($mod):sidewalk_layer",
+          "modifier": [
+$layerCounts,
+            { "type": "minecraft:explosion_decay" }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "$($mod):blocks/sidewalk_layer"
 }
+"@
+# A curb on a slope holds 1 to 3 sidewalk layers, so breaking it gives those back as well.
+$pools = (1..3 | ForEach-Object { @"
+    {
+      "rolls": 1,
+      "condition": { "type": "minecraft:match_block", "blocks": "$($mod):curb", "state": { "base": "$_" } },
+      "entries": [ { "type": "minecraft:item", "name": "$($mod):sidewalk_layer", "modifier": { "type": "minecraft:set_count", "count": $_ } } ]
+    }
+"@ }) -join ",`n"
+Write-Text (Join-Path $data 'loot_table\blocks\curb.json') @"
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [ { "type": "minecraft:item", "name": "$($mod):curb", "modifier": { "type": "minecraft:explosion_decay" } } ]
+    },
+$pools
+  ],
+  "random_sequence": "$($mod):blocks/curb"
+}
+"@
 
 # ---- Tags: labels on blocks ----
 $both = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`"]`n}"
-$mineable = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`", `"$($mod):sidewalk`", `"$($mod):curb`"]`n}"
+$mineable = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`", `"$($mod):sidewalk`", `"$($mod):sidewalk_layer`", `"$($mod):curb`"]`n}"
 Write-Text (Join-Path $res 'data\minecraft\tags\block\mineable\pickaxe.json') $mineable
 Write-Text (Join-Path $data 'tags\block\fast_road.json') $both
 "resources written under $res"

@@ -4,6 +4,21 @@
     {
       "rolls": 1,
       "entries": [ { "type": "minecraft:item", "name": "cars_3b5alek:curb", "modifier": { "type": "minecraft:explosion_decay" } } ]
+    },
+    {
+      "rolls": 1,
+      "condition": { "type": "minecraft:match_block", "blocks": "cars_3b5alek:curb", "state": { "base": "1" } },
+      "entries": [ { "type": "minecraft:item", "name": "cars_3b5alek:sidewalk_layer", "modifier": { "type": "minecraft:set_count", "count": 1 } } ]
+    },
+    {
+      "rolls": 1,
+      "condition": { "type": "minecraft:match_block", "blocks": "cars_3b5alek:curb", "state": { "base": "2" } },
+      "entries": [ { "type": "minecraft:item", "name": "cars_3b5alek:sidewalk_layer", "modifier": { "type": "minecraft:set_count", "count": 2 } } ]
+    },
+    {
+      "rolls": 1,
+      "condition": { "type": "minecraft:match_block", "blocks": "cars_3b5alek:curb", "state": { "base": "3" } },
+      "entries": [ { "type": "minecraft:item", "name": "cars_3b5alek:sidewalk_layer", "modifier": { "type": "minecraft:set_count", "count": 3 } } ]
     }
   ],
   "random_sequence": "cars_3b5alek:blocks/curb"

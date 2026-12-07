@@ -1,0 +1,6 @@
+{
+  "parent": "cars_3b5alek:block/template_curb_corner_1",
+  "textures": {
+    "all": "cars_3b5alek:block/curb"
+  }
+}

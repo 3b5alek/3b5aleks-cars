@@ -19,6 +19,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ASPHALT.get());
                         output.accept(ModItems.ASPHALT_LAYER.get());
                         output.accept(ModItems.SIDEWALK.get());
+                        output.accept(ModItems.SIDEWALK_LAYER.get());
                         output.accept(ModItems.CURB.get());
                         output.accept(ModItems.PAINT_ROLLER.get());
                     })

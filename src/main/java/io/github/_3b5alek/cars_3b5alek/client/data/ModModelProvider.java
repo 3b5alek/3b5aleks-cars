@@ -8,6 +8,8 @@ import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
 import io.github._3b5alek.cars_3b5alek.road.RoadShape;
+import io.github._3b5alek.cars_3b5alek.road.RoadSide;
+import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -87,23 +89,63 @@ public class ModModelProvider extends ModelProvider {
                         .generate((layers, line, shape, facing) ->
                                 oriented(layered.get(layers + suffix(line, shape)), line, facing))));
 
-        Identifier sidewalk = ModelTemplates.CUBE_ALL.create(id("block/sidewalk"),
-                new TextureMapping().put(TextureSlot.ALL, texture("sidewalk")), blockModels.modelOutput);
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(
-                ModBlocks.SIDEWALK.get(), BlockModelGenerators.plainVariant(sidewalk)));
-        blockModels.registerSimpleItemModel(ModBlocks.SIDEWALK.get(), sidewalk);
-
-        // The curb strip is drawn along the north side and turned to its facing.
-        Identifier curb = new ModelTemplate(Optional.of(id("block/template_curb")), Optional.empty(), TextureSlot.ALL)
-                .create(id("block/curb"), new TextureMapping().put(TextureSlot.ALL, texture("curb")),
-                        blockModels.modelOutput);
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.CURB.get())
-                .with(PropertyDispatch.initial(CurbBlock.FACING).generate(facing -> turned(curb, facing))));
-        blockModels.registerSimpleItemModel(ModBlocks.CURB.get(), curb);
+        registerSidewalks(blockModels);
 
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT.get(), full.get(""));
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT_LAYER.get(), layered.get("1"));
         itemModels.generateFlatItem(ModItems.PAINT_ROLLER.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+    }
+
+    private static void registerSidewalks(BlockModelGenerators blockModels) {
+        Material concrete = texture("sidewalk");
+        Identifier sidewalk = ModelTemplates.CUBE_ALL.create(id("block/sidewalk"),
+                new TextureMapping().put(TextureSlot.ALL, concrete), blockModels.modelOutput);
+        // Half sidewalk, half asphalt: drawn for a road to the north and east, then turned.
+        Identifier corner = ModelTemplates.CUBE_BOTTOM_TOP.create(id("block/sidewalk_corner"),
+                new TextureMapping()
+                        .put(TextureSlot.TOP, texture("sidewalk_corner"))
+                        .put(TextureSlot.BOTTOM, concrete)
+                        .put(TextureSlot.SIDE, concrete),
+                blockModels.modelOutput);
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.SIDEWALK.get())
+                .with(PropertyDispatch.initial(RoadSide.PROPERTY).generate(road -> road.isCorner()
+                        ? turned(corner, road.facing())
+                        : BlockModelGenerators.plainVariant(sidewalk))));
+        blockModels.registerSimpleItemModel(ModBlocks.SIDEWALK.get(), sidewalk);
+
+        Map<Integer, Identifier> slabs = new HashMap<>();
+        for (int layers = 1; layers <= AsphaltLayerBlock.MAX_LAYERS; layers++) {
+            slabs.put(layers, new ModelTemplate(Optional.of(id("block/template_asphalt_layer_" + layers)),
+                    Optional.empty(), TextureSlot.TOP, TextureSlot.SIDE, TextureSlot.PARTICLE)
+                    .create(id("block/sidewalk_layer_" + layers), new TextureMapping()
+                            .put(TextureSlot.TOP, concrete)
+                            .put(TextureSlot.SIDE, concrete)
+                            .put(TextureSlot.PARTICLE, concrete), blockModels.modelOutput));
+        }
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.SIDEWALK_LAYER.get())
+                .with(PropertyDispatch.initial(SidewalkLayerBlock.LAYERS)
+                        .generate(layers -> BlockModelGenerators.plainVariant(slabs.get(layers)))));
+        blockModels.registerSimpleItemModel(ModBlocks.SIDEWALK_LAYER.get(), slabs.get(1));
+
+        // Curbs: straight or cut corner, on nothing or on 1 to 3 quarters of sidewalk.
+        Map<String, Identifier> curbs = new HashMap<>();
+        for (boolean isCorner : new boolean[] {false, true}) {
+            for (int base = 0; base <= AsphaltLayerBlock.MAX_LAYERS; base++) {
+                String name = curbName(isCorner, base);
+                curbs.put(name, new ModelTemplate(Optional.of(id("block/template_" + name)), Optional.empty(),
+                        TextureSlot.ALL)
+                        .create(id("block/" + name), new TextureMapping().put(TextureSlot.ALL, texture("curb")),
+                                blockModels.modelOutput));
+            }
+        }
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.CURB.get())
+                .with(PropertyDispatch.initial(CurbBlock.FACING, CurbBlock.CORNER, CurbBlock.BASE)
+                        .generate((facing, isCorner, base) -> turned(curbs.get(curbName(isCorner, base)), facing))));
+        blockModels.registerSimpleItemModel(ModBlocks.CURB.get(), curbs.get(curbName(false, 0)));
+    }
+
+    private static String curbName(boolean corner, int base) {
+        return (corner ? "curb_corner" : "curb") + (base == 0 ? "" : "_" + base);
     }
 
     /** Plain asphalt gets random rotations to hide the repeat; painted asphalt follows its facing. */
