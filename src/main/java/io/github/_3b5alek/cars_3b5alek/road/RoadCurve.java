@@ -186,6 +186,20 @@ public final class RoadCurve {
         return this.samples;
     }
 
+    /** How far along the road the point of the centre line closest to this position is. */
+    public double distanceNear(double x, double z) {
+        double best = 0;
+        double closest = Double.MAX_VALUE;
+        for (Sample sample : this.samples) {
+            double distance = Math.hypot(sample.x() - x, sample.z() - z);
+            if (distance < closest) {
+                closest = distance;
+                best = sample.s();
+            }
+        }
+        return best;
+    }
+
     /** Height of the road surface at this distance, in quarter blocks above y = 0. */
     public int surfaceQuarters(double s) {
         if (this.length <= 0) {

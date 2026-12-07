@@ -72,9 +72,15 @@ public final class RoadPreview {
             RoadCurve curve = RoadToolItem.curve(start, end, columns);
             cachedBuildable = curve.problem() == RoadCurve.Problem.NONE;
             // Planned against the roads already there, exactly as building would.
-            cached = RoadBuilder.plan(minecraft.level, curve, curve.cells(), columns).entrySet().stream()
-                    .filter(tile -> tile.getValue().added())
-                    .toList();
+            try {
+                cached = RoadBuilder.plan(minecraft.level, curve, curve.cells(), columns).entrySet().stream()
+                        .filter(tile -> tile.getValue().added())
+                        .toList();
+            } catch (RuntimeException error) {
+                // Drawing a preview must never take the game down. Logged once for this road.
+                CarsMod.LOGGER.error("Could not preview the road {} to {}", start, end, error);
+                cached = List.of();
+            }
         }
         List<Map.Entry<StrokePath.Cell, RoadRaster.Result>> tiles = cached;
         if (tiles.isEmpty()) {
