@@ -194,11 +194,6 @@ public class HighwayCheck {
                     return true;
                 }
             }
-            for (Area area : village.paths()) {
-                if (area.contains(x + 0.5, z + 0.5)) {
-                    return true;
-                }
-            }
         }
         return false;
     }

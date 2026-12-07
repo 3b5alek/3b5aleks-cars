@@ -4,6 +4,7 @@ import io.github._3b5alek.cars_3b5alek.road.RoadCurve;
 import io.github._3b5alek.cars_3b5alek.road.RoadRaster;
 import io.github._3b5alek.cars_3b5alek.road.RoadType;
 import io.github._3b5alek.cars_3b5alek.road.StrokePath;
+import java.lang.ref.SoftReference;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -28,6 +29,9 @@ public final class RoadNetwork {
     /** Average distance between junctions. */
     public static final int SPACING = 600;
     private static final int JITTER = 50;
+
+    /** Length of one bridge arch with its pier. */
+    public static final int ARCH = 24;
 
     public static final String HIGHWAY = RoadType.HIGHWAY.columns(RoadType.HIGHWAY.defaultWidth());
     private static final int HALF = HIGHWAY.length() / 2;
@@ -80,7 +84,7 @@ public final class RoadNetwork {
      * @param rank which claim wins where two meet
      */
     public record Column(Kind kind, int quarters, int edge, Mode mode, RoadRaster.Line line, int curbSides, double s,
-            double across, boolean portal, boolean highway, int rank) {
+            double across, boolean portal, boolean highway, int rank, int arch) {
         public boolean road() {
             return this.kind == Kind.ASPHALT || this.kind == Kind.SIDEWALK;
         }
@@ -100,7 +104,6 @@ public final class RoadNetwork {
     private final Map<Long, Node> nodes = new ConcurrentHashMap<>();
     private final Map<Key, Highway> highways = new ConcurrentHashMap<>();
     private final Map<Long, Optional<Column[]>> chunks = new ConcurrentHashMap<>();
-    private final Map<Key, Map<Long, Column[]>> rasters = new LinkedHashMap<>(64, 0.75f, true);
 
     public RoadNetwork(long seed, int seaLevel, Terrain terrain, Function<Area, List<Village>> villages) {
         this.seed = seed;
@@ -214,7 +217,7 @@ public final class RoadNetwork {
                     if (!highway.extent().intersects(area)) {
                         continue;
                     }
-                    Column[] part = raster(highway).get(chunk);
+                    Column[] part = highway.raster().get(chunk);
                     if (part == null) {
                         continue;
                     }
@@ -250,20 +253,6 @@ public final class RoadNetwork {
         return a.quarters != b.quarters ? a.quarters < b.quarters : a.across < b.across;
     }
 
-    private Map<Long, Column[]> raster(Highway highway) {
-        synchronized (this.rasters) {
-            Map<Long, Column[]> known = this.rasters.get(highway.key);
-            if (known == null) {
-                known = highway.draw();
-                this.rasters.put(highway.key, known);
-                if (this.rasters.size() > 48) {
-                    this.rasters.remove(this.rasters.keySet().iterator().next());
-                }
-            }
-            return known;
-        }
-    }
-
     /** A centre line with a height at every point. */
     public final class Road {
         private final String columns;
@@ -273,6 +262,7 @@ public final class RoadNetwork {
         private double spacing;
         private double[] heights;
         private Mode[] modes;
+        private double[] ground;
 
         /** @param points the centre line from end to end, close together */
         private Road(List<double[]> points, String columns) {
@@ -465,6 +455,23 @@ public final class RoadNetwork {
                 }
             }
             this.modes = modes;
+            this.ground = ground;
+        }
+
+        /**
+         * How far a bridge arch may hang below the deck here: the least room over land or water anywhere in the
+         * same span, so that both ends of an arch agree.
+         */
+        private int arch(double s) {
+            double first = Math.floor(s / ARCH) * ARCH;
+            double room = Double.MAX_VALUE;
+            for (double at = first; at <= first + ARCH; at += this.spacing) {
+                int n = (int) Math.max(0, Math.min(this.heights.length - 1, Math.round(at / this.spacing)));
+                if (this.modes[n] == Mode.BRIDGE) {
+                    room = Math.min(room, this.heights[n] - Math.max(this.ground[n], RoadNetwork.this.seaLevel));
+                }
+            }
+            return room == Double.MAX_VALUE ? 0 : (int) Math.max(0, Math.min(6, room - 3));
         }
 
         private boolean nearTunnelMouth(double s) {
@@ -481,6 +488,9 @@ public final class RoadNetwork {
         private List<Branch> branches;
         private Road levelled;
         private Area extent;
+        private final Object drawing = new Object();
+        /** Kept only while there is memory to spare. */
+        private SoftReference<Map<Long, Column[]>> drawn = new SoftReference<>(null);
 
         private Highway(Key key) {
             this.key = key;
@@ -571,6 +581,17 @@ public final class RoadNetwork {
             return this.branches;
         }
 
+        private Map<Long, Column[]> raster() {
+            synchronized (this.drawing) {
+                Map<Long, Column[]> known = this.drawn.get();
+                if (known == null) {
+                    known = draw();
+                    this.drawn = new SoftReference<>(known);
+                }
+                return known;
+            }
+        }
+
         public synchronized Road levelled() {
             branches();
             return this.levelled;
@@ -587,6 +608,7 @@ public final class RoadNetwork {
             flat.shape(ground, this.from.height, this.to.height, LEVEL_AT_NODE, LEVEL_AT_NODE, HIGHWAY_RUN, 6,
                     RoadNetwork.this.seaLevel + 4);
             flat.modes = this.road.modes;
+            flat.ground = ground;
 
             List<Branch> branches = new ArrayList<>();
             villageStreets(flat, branches);
@@ -686,15 +708,22 @@ public final class RoadNetwork {
             RoadCurve.Sample start = flat.sample(at);
             List<double[]> ends = new ArrayList<>();
             for (Area path : village.paths()) {
-                double x = Math.max(path.minX() + 0.5, Math.min(path.maxX() + 0.5, start.x()));
-                double z = Math.max(path.minZ() + 0.5, Math.min(path.maxZ() + 0.5, start.z()));
-                ends.add(new double[] {x, z, Math.hypot(x - start.x(), z - start.z())});
+                // The path itself runs down the middle of its piece.
+                boolean eastWest = path.maxX() - path.minX() >= path.maxZ() - path.minZ();
+                double x = eastWest ? Math.max(path.minX() + 0.5, Math.min(path.maxX() + 0.5, start.x()))
+                        : (path.minX() + path.maxX() + 1) / 2.0;
+                double z = eastWest ? (path.minZ() + path.maxZ() + 1) / 2.0
+                        : Math.max(path.minZ() + 0.5, Math.min(path.maxZ() + 0.5, start.z()));
+                double distance = Math.hypot(x - start.x(), z - start.z());
+                // Short end pieces are mostly grass, so real stretches of path come first.
+                boolean stub = Math.max(path.maxX() - path.minX(), path.maxZ() - path.minZ()) < 9;
+                ends.add(new double[] {x, z, distance, distance + (stub ? 1000 : 0)});
             }
-            ends.sort(Comparator.<double[]>comparingDouble(e -> e[2]).thenComparingDouble(e -> e[0])
+            ends.sort(Comparator.<double[]>comparingDouble(e -> e[3]).thenComparingDouble(e -> e[0])
                     .thenComparingDouble(e -> e[1]));
             String columns = RoadType.STREET.columns(RoadType.STREET.defaultWidth());
             for (double[] end : ends.subList(0, Math.min(32, ends.size()))) {
-                if (end[2] < HALF + 8 || end[2] > VILLAGE_RANGE + 60) {
+                if (end[2] < HALF + 18 || end[2] > VILLAGE_RANGE + 60) {
                     continue;
                 }
                 // Leave the highway square on, and enter the village along its grid.
@@ -710,7 +739,7 @@ public final class RoadNetwork {
                     dx = (end[0] - start.x()) / end[2];
                     dz = (end[1] - start.z()) / end[2];
                 }
-                Road street = new Road(bezier(start.x(), start.z(), nx, nz, end[0], end[1], dx, dz), columns);
+                Road street = new Road(leave(start.x(), start.z(), nx, nz, end[0], end[1], dx, dz), columns);
                 if (touchesBuildings(street, village) || meetsHighwayAgain(flat, street)) {
                     continue;
                 }
@@ -827,7 +856,7 @@ public final class RoadNetwork {
             String columns = half < 20 ? RoadType.SMALL_STREET.columns(RoadType.SMALL_STREET.defaultWidth())
                     : half < 40 ? RoadType.STREET.columns(RoadType.STREET.defaultWidth())
                             : RoadType.SMALL_HIGHWAY.columns(RoadType.SMALL_HIGHWAY.defaultWidth());
-            Road road = new Road(bezier(start.x(), start.z(), nx, nz, endX, endZ, nx, nz), columns);
+            Road road = new Road(leave(start.x(), start.z(), nx, nz, endX, endZ, nx, nz), columns);
             double fromHeight = flat.quarters(at) / 4.0;
             double reach = Math.max(0, road.length - HALF - 22) / STREET_RUN;
             int height = (int) Math.round(Math.max(RoadNetwork.this.seaLevel + 1,
@@ -866,11 +895,10 @@ public final class RoadNetwork {
                 }
             }
 
-            // Nothing is ever placed inside a village's own pieces.
+            // Nothing is ever placed inside a village's buildings. Its paths are where streets join.
             List<Area> keep = new ArrayList<>();
             for (Village village : villagesIn(this.extent)) {
                 keep.addAll(village.buildings());
-                keep.addAll(village.paths());
             }
             Map<Long, Column[]> chunks = new HashMap<>();
             drawn.forEach((at, column) -> {
@@ -949,7 +977,7 @@ public final class RoadNetwork {
                 claim(drawn, at.x(), at.z(), new Column(sidewalk ? Kind.SIDEWALK : Kind.ASPHALT,
                         road.quarters(cell.s()), 0, road.mode(cell.s()), crossing ? null : lines.get(at), curbs,
                         cell.s(), found == null ? half : found[0], highway && road.nearTunnelMouth(cell.s()), highway,
-                        highway ? 60 : 40));
+                        highway ? 60 : 40, road.arch(cell.s())));
             });
 
             near.forEach((at, found) -> {
@@ -966,7 +994,7 @@ public final class RoadNetwork {
                     return;
                 }
                 claim(drawn, at.x(), at.z(), new Column(Kind.VERGE, road.quarters(s), edge, mode, null, 0, s,
-                        found[0], mouth, highway, wall ? highway ? 50 : 35 : highway ? 20 : 10));
+                        found[0], mouth, highway, wall ? highway ? 50 : 35 : highway ? 20 : 10, road.arch(s)));
             });
         }
 
@@ -986,10 +1014,10 @@ public final class RoadNetwork {
                     int edge = (int) Math.ceil(reach - size);
                     if (edge <= 0) {
                         claim(drawn, x, z, new Column(Kind.LOT, quarters, 0, Mode.GROUND, null, 0, 0, 0, false, false,
-                                30));
+                                30, 0));
                     } else if (edge <= STREET_SIDE) {
                         claim(drawn, x, z, new Column(Kind.VERGE, quarters, edge, Mode.GROUND, null, 0, 0, 0, false,
-                                false, 10));
+                                false, 10, 0));
                     }
                 }
             }
@@ -1006,6 +1034,18 @@ public final class RoadNetwork {
     }
 
     /** Points along a curve that leaves and arrives in the given directions. */
+    private static List<double[]> leave(double x, double z, double nx, double nz, double x1, double z1, double dx1,
+            double dz1) {
+        // Straight out past the highway's edge first, so the junction is square; then the curve.
+        double lead = HALF + 8;
+        List<double[]> points = new ArrayList<>();
+        for (int n = 0; n < lead * 2; n++) {
+            points.add(new double[] {x + nx * n / 2.0, z + nz * n / 2.0});
+        }
+        points.addAll(bezier(x + nx * lead, z + nz * lead, nx, nz, x1, z1, dx1, dz1));
+        return points;
+    }
+
     private static List<double[]> bezier(double x0, double z0, double dx0, double dz0, double x1, double z1,
             double dx1, double dz1) {
         double handle = Math.hypot(x1 - x0, z1 - z0) / 3;

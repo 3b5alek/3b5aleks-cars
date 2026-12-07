@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -25,10 +26,7 @@ public final class HighwayFeature implements Feature {
     private static final int HEADROOM = 6;
     /** Open blocks between a tunnel's road and its ceiling. */
     private static final int TUNNEL_HEIGHT = 7;
-    /** Length of one bridge arch with its pier, and how far the arch comes down to the pier. */
-    private static final int ARCH = 24;
     private static final int PIER = 3;
-    private static final int ARCH_DEPTH = 6;
 
     @Override
     public MapCodec<HighwayFeature> codec() {
@@ -85,7 +83,9 @@ public final class HighwayFeature implements Feature {
                     int z = (chunkZ + dz << 4) + (n >> 4);
                     int y = Math.floorDiv(column.quarters() - 1, 4);
                     int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                    clear(level, pos, x, y + 1, top, z);
+                    // Snow lying on a lot stays.
+                    boolean snow = !column.road() && level.getBlockState(pos.set(x, y + 1, z)).is(Blocks.SNOW);
+                    clear(level, pos, x, snow ? y + 2 : y + 1, top, z);
                     if (column.road()) {
                         surface(level, pos, x, y, z, column);
                     }
@@ -121,11 +121,13 @@ public final class HighwayFeature implements Feature {
                 for (int up = 1; up <= TUNNEL_HEIGHT; up++) {
                     set(level, pos.set(x, y + up, z), Blocks.CAVE_AIR.defaultBlockState());
                 }
-                // Concrete box: dark corners under the ceiling and two long light strips in it.
+                // Concrete box with dark corners under the ceiling.
                 if (column.across() >= RoadNetwork.HIGHWAY.length() / 2 - 0.5) {
                     set(level, pos.set(x, y + TUNNEL_HEIGHT, z), Blocks.CONCRETE.gray().defaultBlockState());
                 }
-                boolean light = Math.abs(column.across() - 6) < 0.75;
+                // Three light strips: one down the middle and one over each side.
+                boolean light = Math.abs(column.across() - 6) < 0.75
+                        || column.across() < 0.75;
                 set(level, pos.set(x, y + TUNNEL_HEIGHT + 1, z), light ? Blocks.SEA_LANTERN.defaultBlockState()
                         : Blocks.CONCRETE.lightGray().defaultBlockState());
                 if (column.portal()) {
@@ -147,17 +149,26 @@ public final class HighwayFeature implements Feature {
         }
     }
 
-    /** Stone under a bridge deck: a curved arch between piers that reach down to the ground. */
+    /**
+     * Stone under a bridge deck. With room underneath it is a curved arch between piers; low over land or water it
+     * is a flat deck on closer, slimmer piers, so nothing dams the river.
+     */
     private static void arch(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z,
             RoadNetwork.Column column, boolean standing) {
-        int phase = Math.floorMod((int) column.s(), ARCH);
         BlockState bricks = Blocks.STONE_BRICKS.defaultBlockState();
-        double fromMiddle = Math.abs(phase + 0.5 - (ARCH + PIER) / 2.0) / ((ARCH - PIER) / 2.0);
-        int depth = 1 + (int) Math.round(ARCH_DEPTH * Math.min(1, fromMiddle * fromMiddle));
+        boolean low = column.arch() < 3;
+        int span = low ? RoadNetwork.ARCH / 2 : RoadNetwork.ARCH;
+        int pier = low ? 2 : PIER;
+        int phase = Math.floorMod((int) column.s(), span);
+        int depth = 1;
+        if (!low) {
+            double fromMiddle = Math.abs(phase + 0.5 - (span + pier) / 2.0) / ((span - pier) / 2.0);
+            depth = 1 + (int) Math.round(column.arch() * Math.min(1, fromMiddle * fromMiddle));
+        }
         for (int down = 1; down <= depth; down++) {
             set(level, pos.set(x, y - down, z), bricks);
         }
-        if (phase < PIER && standing) {
+        if (phase < pier && standing) {
             fillBelow(level, pos, x, y - depth - 1, z, bricks, 160);
         }
     }
@@ -198,6 +209,9 @@ public final class HighwayFeature implements Feature {
             clear(level, pos, x, ceiling + 1, top, z);
             if (!isOpen(level.getBlockState(pos.set(x, ceiling, z)))) {
                 set(level, pos, ground[0]);
+                if (ground[2] != null) {
+                    set(level, pos.set(x, ceiling + 1, z), ground[2]);
+                }
             }
         }
         // Where the ground falls away, an earth bank slopes down from the road.
@@ -205,6 +219,9 @@ public final class HighwayFeature implements Feature {
         if (isOpen(level.getBlockState(pos.set(x, bank, z)))) {
             fillBelow(level, pos, x, bank - 1, z, ground[1], 12);
             set(level, pos.set(x, bank, z), ground[0]);
+            if (ground[2] != null) {
+                set(level, pos.set(x, bank + 1, z), ground[2]);
+            }
         }
     }
 
@@ -217,25 +234,39 @@ public final class HighwayFeature implements Feature {
         fillBelow(level, pos, x, y - 1, z, ground[1], 24);
         set(level, pos.set(x, y, z), ground[0]);
         clear(level, pos, x, y + 1, Math.max(top, y + HEADROOM), z);
+        if (ground[2] != null) {
+            set(level, pos.set(x, y + 1, z), ground[2]);
+        }
     }
 
-    /** What the land here is covered with, and what lies under that: {top, below}. */
+    /** What the land here is covered with: {top, below, snow lying on it or null}. */
     private static BlockState[] natural(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z) {
         int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
         for (int down = 0; down < 24 && isOpen(level.getBlockState(pos.set(x, y, z))); down++) {
             y--;
         }
         BlockState found = level.getBlockState(pos.set(x, y, z));
+        // Whether snow belongs here is asked of the biome: the snow itself may already have been cleared away from
+        // a neighbouring chunk, which would leave patches.
+        pos.set(x, y + 1, z);
+        boolean cold = level.getBiome(pos).value().coldEnoughToSnow(pos, level.getSeaLevel());
+        BlockState snow = cold ? Blocks.SNOW.defaultBlockState() : null;
+        if (found.is(Blocks.GRASS_BLOCK)) {
+            found = found.setValue(SnowyBlock.SNOWY, cold);
+        }
+        BlockState dirt = Blocks.DIRT.defaultBlockState();
         if (found.is(Blocks.SAND)) {
-            return new BlockState[] {found, Blocks.SANDSTONE.defaultBlockState()};
+            return new BlockState[] {found, Blocks.SANDSTONE.defaultBlockState(), snow};
         }
         if (found.is(Blocks.RED_SAND)) {
-            return new BlockState[] {found, Blocks.TERRACOTTA.defaultBlockState()};
+            return new BlockState[] {found, Blocks.TERRACOTTA.defaultBlockState(), snow};
         }
-        if (found.is(Blocks.SNOW_BLOCK) || found.is(Blocks.PODZOL) || found.is(Blocks.MYCELIUM)) {
-            return new BlockState[] {found, Blocks.DIRT.defaultBlockState()};
+        // Grass keeps its snowy look.
+        if (found.is(Blocks.GRASS_BLOCK) || found.is(Blocks.SNOW_BLOCK) || found.is(Blocks.PODZOL)
+                || found.is(Blocks.MYCELIUM)) {
+            return new BlockState[] {found, dirt, snow};
         }
-        return new BlockState[] {Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState()};
+        return new BlockState[] {Blocks.GRASS_BLOCK.defaultBlockState().setValue(SnowyBlock.SNOWY, cold), dirt, snow};
     }
 
     /** Air, water, plants and trees: things a road is not built on. */
