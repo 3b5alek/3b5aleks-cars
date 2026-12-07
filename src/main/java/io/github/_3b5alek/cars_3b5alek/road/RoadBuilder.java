@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,15 +42,8 @@ public final class RoadBuilder {
     /** @return how many blocks with something inside (chests and the like) were left standing in the way */
     public static int build(ServerLevel level, RoadCurve curve, List<RoadCurve.Cell> cells, String columns) {
         // Read everything that is there and decide the finished result before changing any block.
-        Map<StrokePath.Cell, RoadRaster.Column> old = new LinkedHashMap<>();
-        RoadRaster.region(cells).forEach((at, quarters) -> {
-            RoadRaster.Column column = read(level, at.x(), Math.floorDiv(quarters - 1, 4), at.z());
-            if (column != null) {
-                old.put(at, column);
-            }
-        });
-        Map<StrokePath.Cell, RoadRaster.Result> finished = RoadRaster.merge(curve, cells, columns, old,
-                carriesOn(level, curve, false), carriesOn(level, curve, true));
+        Map<StrokePath.Cell, RoadRaster.Column> old = survey(level, cells);
+        Map<StrokePath.Cell, RoadRaster.Result> finished = plan(level, curve, cells, columns, old);
 
         int kept = 0;
         for (Map.Entry<StrokePath.Cell, RoadRaster.Result> entry : finished.entrySet()) {
@@ -74,13 +68,37 @@ public final class RoadBuilder {
         return kept;
     }
 
+    /** The road surfaces already in and around the footprint of a new road. */
+    private static Map<StrokePath.Cell, RoadRaster.Column> survey(BlockGetter level, List<RoadCurve.Cell> cells) {
+        Map<StrokePath.Cell, RoadRaster.Column> old = new LinkedHashMap<>();
+        RoadRaster.region(cells).forEach((at, quarters) -> {
+            RoadRaster.Column column = read(level, at.x(), Math.floorDiv(quarters - 1, 4), at.z());
+            if (column != null) {
+                old.put(at, column);
+            }
+        });
+        return old;
+    }
+
+    /** What building this road would leave behind. Changes nothing, so the client uses it for the preview. */
+    public static Map<StrokePath.Cell, RoadRaster.Result> plan(BlockGetter level, RoadCurve curve,
+            List<RoadCurve.Cell> cells, String columns) {
+        return plan(level, curve, cells, columns, survey(level, cells));
+    }
+
+    private static Map<StrokePath.Cell, RoadRaster.Result> plan(BlockGetter level, RoadCurve curve,
+            List<RoadCurve.Cell> cells, String columns, Map<StrokePath.Cell, RoadRaster.Column> old) {
+        return RoadRaster.merge(curve, cells, columns, old,
+                carriesOn(level, curve, false), carriesOn(level, curve, true));
+    }
+
     /** The block that holds the surface of this column. */
     private static BlockPos surface(StrokePath.Cell at, RoadRaster.Column column) {
         return new BlockPos(at.x(), Math.floorDiv(column.quarters() - 1, 4), at.z());
     }
 
     /** The road surface in this column at about this height, or null. */
-    private static RoadRaster.@Nullable Column read(ServerLevel level, int x, int y, int z) {
+    private static RoadRaster.@Nullable Column read(BlockGetter level, int x, int y, int z) {
         for (int dy : new int[] {0, -1, 1}) {
             BlockState state = level.getBlockState(new BlockPos(x, y + dy, z));
             int bottom = (y + dy) * 4;
@@ -115,7 +133,7 @@ public final class RoadBuilder {
      * Whether an old road merely ends where this one does. If asphalt or sidewalk also lies two blocks further
      * into the new road, the old one is being met from the side or overlapped, not carried on.
      */
-    private static boolean carriesOn(ServerLevel level, RoadCurve curve, boolean atEnd) {
+    private static boolean carriesOn(BlockGetter level, RoadCurve curve, boolean atEnd) {
         double wanted = atEnd ? curve.length() - 2 : 2;
         for (RoadCurve.Sample sample : curve.samples()) {
             if (sample.s() >= wanted) {

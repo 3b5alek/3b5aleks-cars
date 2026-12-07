@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
+import io.github._3b5alek.cars_3b5alek.road.RoadBuilder;
 import io.github._3b5alek.cars_3b5alek.road.RoadCurve;
 import io.github._3b5alek.cars_3b5alek.road.RoadRaster;
 import io.github._3b5alek.cars_3b5alek.road.RoadSelection;
@@ -60,7 +61,7 @@ public final class RoadPreview {
         if (selection.end().isPresent()) {
             end = new RoadToolItem.Anchor(selection.end().get().pos(), selection.endDirection());
         } else if (minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
-            end = RoadToolItem.anchor(minecraft.level, hit.getBlockPos(), player);
+            end = RoadToolItem.anchor(minecraft.level, hit.getBlockPos(), player.getYRot());
         } else {
             return;
         }
@@ -70,8 +71,10 @@ public final class RoadPreview {
             cachedKey = key;
             RoadCurve curve = RoadToolItem.curve(start, end, columns);
             cachedBuildable = curve.problem() == RoadCurve.Problem.NONE;
-            cached = List.copyOf(
-                    RoadRaster.merge(curve, curve.cells(), columns, Map.of(), false, false).entrySet());
+            // Planned against the roads already there, exactly as building would.
+            cached = RoadBuilder.plan(minecraft.level, curve, curve.cells(), columns).entrySet().stream()
+                    .filter(tile -> tile.getValue().added())
+                    .toList();
         }
         List<Map.Entry<StrokePath.Cell, RoadRaster.Result>> tiles = cached;
         if (tiles.isEmpty()) {

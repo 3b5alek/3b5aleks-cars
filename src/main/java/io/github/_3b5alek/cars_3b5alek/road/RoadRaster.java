@@ -70,6 +70,11 @@ public final class RoadRaster {
 
     /** The painted pieces of the new road, drawn with the same straights, diagonals and bends as the roller. */
     public static Map<Cell, Line> lines(RoadCurve curve, String columns) {
+        return lines(curve, columns, new LinkedHashMap<>());
+    }
+
+    /** Also notes how far along the road each painted block is. */
+    private static Map<Cell, Line> lines(RoadCurve curve, String columns, Map<Cell, Double> distances) {
         Map<Cell, Line> lines = new LinkedHashMap<>();
         List<RoadCurve.Sample> samples = curve.samples();
         for (int column = 0; column < columns.length(); column++) {
@@ -97,6 +102,7 @@ public final class RoadRaster {
                     double x = a.x() + (b.x() - a.x()) * t - dirZ * offset;
                     double z = a.z() + (b.z() - a.z()) * t + dirX * offset;
                     Cell cell = new Cell((int) Math.floor(x + 1.0E-6), (int) Math.floor(z + 1.0E-6));
+                    distances.putIfAbsent(cell, s);
                     if (path.isEmpty() || !path.get(path.size() - 1).equals(cell)) {
                         StrokePath.extend(path, cell, Integer.MAX_VALUE);
                     }
@@ -119,11 +125,15 @@ public final class RoadRaster {
      */
     public static Map<Cell, Result> merge(RoadCurve curve, List<RoadCurve.Cell> cells, String columns,
             Map<Cell, Column> old, boolean carriesOnAtStart, boolean carriesOnAtEnd) {
-        Map<Cell, Line> lines = lines(curve, columns);
+        Map<Cell, Double> distances = new LinkedHashMap<>();
+        Map<Cell, Line> lines = lines(curve, columns, distances);
         Map<Cell, RoadCurve.Cell> added = new LinkedHashMap<>();
         for (RoadCurve.Cell cell : cells) {
             added.put(new Cell(cell.x(), cell.z()), cell);
         }
+        // On a curve an outer line can fall just outside the road's blocks; those blocks join the road.
+        lines.forEach((at, line) -> added.putIfAbsent(at, new RoadCurve.Cell(at.x(), at.z(),
+                curve.surfaceQuarters(distances.get(at)), line.letter(), distances.get(at))));
         Map<Cell, Column> result = new LinkedHashMap<>(old);
         for (Map.Entry<Cell, RoadCurve.Cell> entry : added.entrySet()) {
             Cell at = entry.getKey();

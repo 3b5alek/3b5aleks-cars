@@ -11,11 +11,16 @@ import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import javax.imageio.ImageIO;
 
 /**
  * Builds roads that continue, branch and cross on a pretend flat world, checks the results and draws them.
- * Needs the project's runtime classpath. Argument: the picture to write.
+ * It needs the project's runtime classpath. To print that, put this one line in a file cp.gradle:
+ * allprojects { afterEvaluate { def sets = project.sourceSets; tasks.register('printCp') {
+ *     def cp = sets.main.runtimeClasspath; doLast { println cp.asPath } } } }
+ * then run: gradlew -I cp.gradle printCp --no-configuration-cache -q
+ * Run: java -cp (that classpath) tools/RoadJunctionCheck.java picture.png
  */
 public class RoadJunctionCheck {
     /** Directions as the tool numbers them: 0 south, 2 west, 4 north, 6 east, odd numbers diagonal. */
@@ -36,10 +41,10 @@ public class RoadJunctionCheck {
     }
 
     public static void main(String[] args) throws Exception {
-        BufferedImage image = new BufferedImage(1260, 960, BufferedImage.TYPE_INT_RGB);
+        BufferedImage image = new BufferedImage(1260, 1440, BufferedImage.TYPE_INT_RGB);
         g = image.createGraphics();
         g.setColor(new Color(93, 128, 168));
-        g.fillRect(0, 0, 1260, 960);
+        g.fillRect(0, 0, 1260, 1440);
         g.setFont(new Font("Consolas", Font.PLAIN, 15));
 
         Map<Cell, RoadRaster.Column> world = new LinkedHashMap<>();
@@ -60,6 +65,9 @@ public class RoadJunctionCheck {
         world = new LinkedHashMap<>();
         build(world, RoadType.STREET, 0, 8, EAST, 36, 8, EAST);
         build(world, RoadType.STREET, 22, 10, SOUTH_WEST, 6, 26, SOUTH_WEST);
+        check(line(world, 5, 8) == 'y' && line(world, 33, 8) == 'y', "45: main lines either side");
+        check(line(world, 14, 18) == 'y', "45: side road is painted");
+        check(kind(world, 19, 13) == RoadRaster.Kind.ASPHALT, "45: mouth is open");
         draw(world, 840, 0, "Side road at 45 degrees");
 
         world = new LinkedHashMap<>();
@@ -86,9 +94,42 @@ public class RoadJunctionCheck {
         build(world, RoadType.STREET, 22, 14, SOUTH, 28, 34, SOUTH);
         draw(world, 840, 480, "Chain: straight, curve, S-bend");
 
+        world = new LinkedHashMap<>();
+        build(world, RoadType.HIGHWAY, 0, 0, EAST, 30, 30, SOUTH);
+        draw(world, 0, 960, "Highway, quarter turn");
+
+        world = new LinkedHashMap<>();
+        build(world, RoadType.SMALL_HIGHWAY, 0, 0, SOUTH_WEST + 6, 28, 28, SOUTH_WEST + 6);
+        draw(world, 420, 960, "Small highway at 45 degrees");
+
+        paintedBlocksAreKept();
         g.dispose();
         ImageIO.write(image, "png", new File(args[0]));
         System.out.println(failures == 0 ? "OK: junction scenarios" : failures + " failures");
+    }
+
+    /** On random roads, every block the line painter chose must end up painted. */
+    static void paintedBlocksAreKept() {
+        Random random = new Random(2);
+        int roads = 0;
+        for (int attempt = 0; attempt < 4000 && roads < 400; attempt++) {
+            RoadType type = RoadType.values()[random.nextInt(4)];
+            String columns = type.columns(2 + random.nextInt(5));
+            int d0 = random.nextInt(8);
+            RoadCurve curve = RoadCurve.between(0, 64, 0, d0, random.nextInt(121) - 60, 64,
+                    random.nextInt(121) - 60, Math.floorMod(d0 + random.nextInt(5) - 2, 8), columns);
+            if (curve.problem() != RoadCurve.Problem.NONE) {
+                continue;
+            }
+            roads++;
+            Map<Cell, RoadRaster.Result> result =
+                    RoadRaster.merge(curve, curve.cells(), columns, Map.of(), false, false);
+            for (Cell at : RoadRaster.lines(curve, columns).keySet()) {
+                RoadRaster.Result column = result.get(at);
+                check(column != null && column.column().line() != null, "lost line block on " + type);
+            }
+        }
+        System.out.println("painted blocks checked on " + roads + " random roads");
     }
 
     static void build(Map<Cell, RoadRaster.Column> world, RoadType type, int x0, int z0, int d0, int x1, int z1,
@@ -155,12 +196,13 @@ public class RoadJunctionCheck {
         int maxZ = world.keySet().stream().mapToInt(Cell::z).max().orElse(0);
         int scale = Math.min(SCALE, Math.min(396 / (maxX - minX + 1), 430 / (maxZ - minZ + 1)));
         world.forEach((at, column) -> {
+            g.setColor(column.kind() == RoadRaster.Kind.SIDEWALK ? new Color(160, 160, 156) : new Color(50, 51, 54));
+            g.fillRect(left + 12 + (at.x() - minX) * scale, top + 36 + (at.z() - minZ) * scale, scale, scale);
+        });
+        world.forEach((at, column) -> {
             int x = left + 12 + (at.x() - minX) * scale;
             int z = top + 36 + (at.z() - minZ) * scale;
-            boolean sidewalk = column.kind() == RoadRaster.Kind.SIDEWALK;
-            g.setColor(sidewalk ? new Color(160, 160, 156) : new Color(50, 51, 54));
-            g.fillRect(x, z, scale, scale);
-            if (sidewalk) {
+            if (column.kind() == RoadRaster.Kind.SIDEWALK) {
                 curb(x, z, scale, sides(world, at.x(), at.z()));
             } else if (column.line() != null) {
                 paint(x, z, scale, column.line());

@@ -44,8 +44,7 @@ public class RoadToolItem extends Item {
      * Facing along a road carries on from its centre line; facing across it starts a side road at the
      * clicked block.
      */
-    public static Anchor anchor(Level level, BlockPos clicked, Player player) {
-        double yaw = player.getYRot();
+    public static Anchor anchor(Level level, BlockPos clicked, double yaw) {
         Anchor free = new Anchor(clicked.immutable(), RoadDirection.fromYaw(yaw));
         BlockState state = level.getBlockState(clicked);
         if (!(state.getBlock() instanceof AsphaltBlock)) {
@@ -55,18 +54,22 @@ public class RoadToolItem extends Item {
         if (painted && roadDirection(state, yaw) < 0) {
             return free;
         }
-        // Look to both sides for the line that marks the middle of the road.
+        // Look to both sides for the line that marks the middle of the road, one block face at a time:
+        // a diagonal walk could slip between the blocks of a diagonal line.
         int across = (RoadDirection.fromYaw(yaw) + 2) % 8;
-        int acrossX = (int) Math.round(RoadDirection.x(across) * 1.2);
-        int acrossZ = (int) Math.round(RoadDirection.z(across) * 1.2);
+        int acrossX = (int) Math.signum(Math.round(RoadDirection.x(across) * 2));
+        int acrossZ = (int) Math.signum(Math.round(RoadDirection.z(across) * 2));
+        int reach = acrossX != 0 && acrossZ != 0 ? 2 * CENTRE_SEARCH : CENTRE_SEARCH;
         boolean[] open = {true, true};
-        for (int distance = 0; distance <= CENTRE_SEARCH; distance++) {
+        for (int distance = 0; distance <= reach; distance++) {
             for (int side = 0; side < 2; side++) {
                 if (!open[side]) {
                     continue;
                 }
-                int steps = side == 0 ? distance : -distance;
-                BlockPos pos = clicked.offset(acrossX * steps, 0, acrossZ * steps);
+                int sign = side == 0 ? 1 : -1;
+                int alongX = acrossZ == 0 ? distance : acrossX == 0 ? 0 : (distance + 1) / 2;
+                int alongZ = acrossX == 0 ? distance : acrossZ == 0 ? 0 : distance / 2;
+                BlockPos pos = clicked.offset(sign * acrossX * alongX, 0, sign * acrossZ * alongZ);
                 BlockState there = level.getBlockState(pos);
                 if (!(there.getBlock() instanceof AsphaltBlock)) {
                     open[side] = false;
@@ -143,7 +146,7 @@ public class RoadToolItem extends Item {
         }
         RoadSelection selection = tool.get(ModDataComponents.ROAD_SELECTION.get());
         if (selection == null || selection.start().dimension() != level.dimension()) {
-            Anchor start = anchor(level, clicked, player);
+            Anchor start = anchor(level, clicked, player.getYRot());
             tool.set(ModDataComponents.ROAD_SELECTION.get(), new RoadSelection(
                     GlobalPos.of(level.dimension(), start.pos()), start.direction(), Optional.empty(), 0));
             say(player, "start");
@@ -152,7 +155,7 @@ public class RoadToolItem extends Item {
         Anchor start = new Anchor(selection.start().pos(), selection.startDirection());
         String columns = settings(tool).columns();
         if (selection.end().isEmpty()) {
-            Anchor end = anchor(level, clicked, player);
+            Anchor end = anchor(level, clicked, player.getYRot());
             RoadCurve curve = curve(start, end, columns);
             if (check(player, curve)) {
                 tool.set(ModDataComponents.ROAD_SELECTION.get(), new RoadSelection(selection.start(),
