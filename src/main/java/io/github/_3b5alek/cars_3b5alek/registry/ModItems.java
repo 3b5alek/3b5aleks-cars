@@ -1,5 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
 import io.github._3b5alek.cars_3b5alek.road.RoadToolItem;
@@ -45,6 +46,9 @@ public final class ModItems {
                                     Identifier.fromNamespaceAndPath(CarsMod.MODID, "road_tool_reach"),
                                     27.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                             .build()));
+
+    public static final DeferredItem<CarItem> CAR =
+            ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));
 
     private ModItems() {
     }

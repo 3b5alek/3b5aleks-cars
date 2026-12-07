@@ -1,0 +1,178 @@
+package io.github._3b5alek.cars_3b5alek.vehicle;
+
+import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The first car: one seat, arcade driving.
+ *
+ * The server does all the moving. It reads which keys the driver holds (vanilla already sends
+ * them) and clients only show the result. That is unlike a boat, where the driver's own game
+ * moves it: this cannot be cheated as easily, but on a distant server it reacts a bit late.
+ */
+public class CarEntity extends VehicleEntity {
+    public static final TagKey<Block> FAST_ROAD =
+            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(CarsMod.MODID, "fast_road"));
+
+    /** A car takes about twice the beating a boat does. */
+    private static final float TOUGHNESS = 2.0F;
+
+    public CarEntity(EntityType<? extends CarEntity> type, Level level) {
+        super(type, level);
+        this.blocksBuilding = true;
+    }
+
+    @Override
+    public void tick() {
+        if (this.getHurtTime() > 0) {
+            this.setHurtTime(this.getHurtTime() - 1);
+        }
+        if (this.getDamage() > 0) {
+            this.setDamage(this.getDamage() - 1);
+        }
+        super.tick();
+        if (this.isLocalInstanceAuthoritative()) {
+            drive();
+        }
+        this.applyEffectsFromBlocks();
+    }
+
+    /** Smooths the movement clients see between the server's updates. */
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this, 3);
+    }
+
+    private void drive() {
+        Input input = this.getFirstPassenger() instanceof ServerPlayer driver ? driver.getLastClientInput() : Input.EMPTY;
+        boolean fastRoad = this.level().getBlockState(BlockPos.containing(this.getX(), this.getY() - 0.05, this.getZ()))
+                .is(FAST_ROAD);
+
+        Vec3 motion = this.getDeltaMovement();
+        Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
+        double speed = motion.x * ahead.x + motion.z * ahead.z;
+        Vec3 sideways = new Vec3(motion.x - ahead.x * speed, 0, motion.z - ahead.z * speed);
+
+        // In the air the wheels can neither push nor steer.
+        if (this.onGround()) {
+            speed = Driving.speed(speed, input.forward(), input.backward(), fastRoad);
+            this.setYRot(this.getYRot() + Driving.turn(speed, input.left(), input.right()));
+            ahead = Vec3.directionFromRotation(0, this.getYRot());
+            sideways = sideways.scale(fastRoad ? Driving.SLIDE_ROAD : Driving.SLIDE_ELSEWHERE);
+        }
+        if (this.isInWater()) {
+            speed *= 0.8;
+            sideways = sideways.scale(0.8);
+        }
+
+        this.setDeltaMovement(ahead.x * speed + sideways.x, motion.y, ahead.z * speed + sideways.z);
+        this.applyGravity();
+        this.move(MoverType.SELF, this.getDeltaMovement());
+    }
+
+    @Override
+    protected double getDefaultGravity() {
+        return 0.08;
+    }
+
+    /** High enough for road layers and slabs, not for a full block. */
+    @Override
+    public float maxUpStep() {
+        return 0.6F;
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        InteractionResult result = super.interact(player, hand, location);
+        if (result != InteractionResult.PASS) {
+            return result;
+        }
+        if (player.isSecondaryUseActive() || !this.canAddPassenger(player)) {
+            return InteractionResult.PASS;
+        }
+        if (!this.level().isClientSide()) {
+            player.startRiding(this);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return this.getPassengers().isEmpty();
+    }
+
+    /** Turns the driver's view along with the car. */
+    @Override
+    protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
+        super.positionRider(passenger, moveFunction);
+        if (this.level().isClientSide() && passenger.isLocalInstanceAuthoritative()) {
+            float turned = Mth.wrapDegrees(this.getYRot() - this.yRotO);
+            passenger.setYRot(passenger.getYRot() + turned);
+            passenger.setYHeadRot(passenger.getYHeadRot() + turned);
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return super.hurtServer(level, source, damage / TOUGHNESS);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !this.isRemoved();
+    }
+
+    @Override
+    public boolean canBeCollidedWith(Entity other) {
+        return true;
+    }
+
+    /** Heavy: walking or hitting into it does not shove it. */
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    protected Item getDropItem() {
+        return ModItems.CAR.get();
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return new ItemStack(ModItems.CAR.get());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+    }
+}

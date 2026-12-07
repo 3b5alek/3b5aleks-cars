@@ -23,6 +23,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CURB.get());
                         output.accept(ModItems.PAINT_ROLLER.get());
                         output.accept(ModItems.ROAD_TOOL.get());
+                        output.accept(ModItems.CAR.get());
                     })
                     .build());
 

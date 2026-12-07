@@ -4,6 +4,8 @@
   "block.cars_3b5alek.curb": "Curb",
   "block.cars_3b5alek.sidewalk": "Sidewalk",
   "block.cars_3b5alek.sidewalk_layer": "Sidewalk Layer",
+  "entity.cars_3b5alek.car": "Car",
+  "item.cars_3b5alek.car": "Car",
   "item.cars_3b5alek.paint_roller": "Paint Roller",
   "item.cars_3b5alek.road_tool": "Road Tool",
   "itemGroup.cars_3b5alek": "3b5alek's Cars",
