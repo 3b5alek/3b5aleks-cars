@@ -236,7 +236,7 @@ public final class RoadBuilder {
         return sides;
     }
 
-    private static BlockState asphalt(int layers, RoadRaster.@Nullable Line line) {
+    public static BlockState asphalt(int layers, RoadRaster.@Nullable Line line) {
         BlockState state = layers == 0
                 ? ModBlocks.ASPHALT.get().defaultBlockState()
                 : ModBlocks.ASPHALT_LAYER.get().defaultBlockState().setValue(AsphaltLayerBlock.LAYERS, layers);

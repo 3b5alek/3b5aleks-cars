@@ -117,6 +117,21 @@ public final class RoadCurve {
                 RoadDirection.x(direction1), RoadDirection.z(direction1), this.length + 0.5));
     }
 
+    /** A road whose centre line was worked out elsewhere, such as a highway. The caller decides its height. */
+    private RoadCurve(List<Sample> samples, double length, String columns) {
+        this.columns = columns;
+        this.samples.addAll(samples);
+        this.length = length;
+        this.startQuarters = 0;
+        this.rise = 0;
+        this.straight = false;
+        this.problem = Problem.NONE;
+    }
+
+    public static RoadCurve along(List<Sample> samples, double length, String columns) {
+        return new RoadCurve(samples, length, columns);
+    }
+
     public static RoadCurve between(int x0, int y0, int z0, int direction0, int x1, int y1, int z1, int direction1,
             String columns) {
         return new RoadCurve(x0, y0, z0, direction0, x1, y1, z1, direction1, columns);
