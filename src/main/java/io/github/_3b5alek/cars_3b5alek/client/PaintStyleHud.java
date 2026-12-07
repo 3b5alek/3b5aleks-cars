@@ -24,8 +24,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 @EventBusSubscriber(modid = CarsMod.MODID, value = Dist.CLIENT)
 public final class PaintStyleHud {
     private static final int TEXTURE = 16;
-    /** Twice the texture size, so every texture pixel stays square. */
-    private static final int PICTURE = 32;
+    /** Same as the texture. Twice this would cover the crosshair on a default-sized window. */
+    private static final int PICTURE = 16;
     private static final int CELL = 44;
     /** Space kept free at the bottom of the screen for the hotbar, hearts and item name. */
     private static final int BOTTOM_MARGIN = 72;
