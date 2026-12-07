@@ -1,0 +1,20 @@
+package io.github._3b5alek.cars_3b5alek;
+
+import com.mojang.logging.LogUtils;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import org.slf4j.Logger;
+
+/** Entry point of the mod. NeoForge creates this class once while the game loads. */
+@Mod(CarsMod.MODID)
+public class CarsMod {
+    /** Must match mod_id in gradle.properties. */
+    public static final String MODID = "cars_3b5alek";
+
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public CarsMod(IEventBus modEventBus, ModContainer modContainer) {
+        LOGGER.info("3b5alek's Cars is loading");
+    }
+}
