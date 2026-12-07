@@ -6,9 +6,6 @@ import io.github._3b5alek.cars_3b5alek.registry.ModCreativeTabs;
 import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
 import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
-import io.github._3b5alek.cars_3b5alek.registry.ModWorldGen;
-import io.github._3b5alek.cars_3b5alek.world.Highways;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -29,8 +26,5 @@ public class CarsMod {
         ModEntities.ENTITIES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
-        ModWorldGen.FEATURE_TYPES.register(modEventBus);
-        NeoForge.EVENT_BUS.addListener(Highways::registerCommand);
-        NeoForge.EVENT_BUS.addListener(Highways::forget);
     }
 }

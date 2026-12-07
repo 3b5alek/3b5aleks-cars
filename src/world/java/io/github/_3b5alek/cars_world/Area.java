@@ -1,4 +1,4 @@
-package io.github._3b5alek.cars_3b5alek.world;
+package io.github._3b5alek.cars_world;
 
 /** A rectangle of columns, edges included. */
 public record Area(int minX, int minZ, int maxX, int maxZ) {

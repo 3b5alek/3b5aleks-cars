@@ -1,6 +1,6 @@
-import io.github._3b5alek.cars_3b5alek.world.Area;
-import io.github._3b5alek.cars_3b5alek.world.RoadNetwork;
-import io.github._3b5alek.cars_3b5alek.world.Village;
+import io.github._3b5alek.cars_world.Area;
+import io.github._3b5alek.cars_world.RoadNetwork;
+import io.github._3b5alek.cars_world.Village;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;

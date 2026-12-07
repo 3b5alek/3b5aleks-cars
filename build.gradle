@@ -26,6 +26,14 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// The world generation add-on: a second mod in its own jar, built on top of the car mod.
+sourceSets {
+    world {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
 }
@@ -78,6 +86,13 @@ neoForge {
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
+        // A server with only the car mod, to prove it works without the add-on
+        serverCarsOnly {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+
         // applies to all the run configs above
         configureEach {
             // Recommended logging data for a userdev environment
@@ -101,11 +116,20 @@ neoForge {
         "${mod_id}" {
             sourceSet(sourceSets.main)
         }
+        "${world_mod_id}" {
+            sourceSet(sourceSets.world)
+        }
     }
+
+    addModdingDependenciesTo sourceSets.world
+
+    // Every run loads both mods unless listed here
+    runs.serverCarsOnly.loadedMods = [mods.getByName(mod_id)]
+    runs.data.loadedMods = [mods.getByName(mod_id)]
 }
 
 // Gradle does not forward keyboard input by default; the dedicated server needs it for console commands
-tasks.withType(JavaExec).matching { it.name == 'runServer' }.configureEach {
+tasks.withType(JavaExec).matching { it.name in ['runServer', 'runServerCarsOnly'] }.configureEach {
     standardInput = System.in
 }
 
@@ -152,6 +176,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            world_mod_id           : world_mod_id,
+            world_mod_name         : world_mod_name,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -163,6 +189,33 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
+
+// The same for the add-on
+var generateWorldModMetadata = tasks.register("generateWorldModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            world_mod_id           : world_mod_id,
+            world_mod_name         : world_mod_name,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/world/templates"
+    into "build/generated/sources/worldModMetadata"
+}
+sourceSets.world.resources.srcDir generateWorldModMetadata
+neoForge.ideSyncTask generateWorldModMetadata
+
+var worldJar = tasks.register("worldJar", Jar) {
+    archiveBaseName = world_mod_id
+    from sourceSets.world.output
+}
+tasks.named('assemble') {
+    dependsOn worldJar
+}
 
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {

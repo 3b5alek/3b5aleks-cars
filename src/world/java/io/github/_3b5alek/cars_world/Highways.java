@@ -1,4 +1,4 @@
-package io.github._3b5alek.cars_3b5alek.world;
+package io.github._3b5alek.cars_world;
 
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
