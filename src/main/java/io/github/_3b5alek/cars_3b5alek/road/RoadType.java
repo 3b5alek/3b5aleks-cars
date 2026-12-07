@@ -5,33 +5,47 @@ package io.github._3b5alek.cars_3b5alek.road;
  * Y solid yellow, d white lane divider, e white edge line. Plain Java so it can be tested without the game.
  */
 public enum RoadType {
-    SMALL_STREET("small_street", "saayaas"),
-    STREET("street", "ssaaayaaass"),
-    SMALL_HIGHWAY("small_highway", "eaaaaYaaaae"),
-    HIGHWAY("highway", "eaaaadaaaaYaaaadaaaae"),
-    PLAIN("plain", "");
-
-    public static final int MIN_WIDTH = 1;
-    public static final int MAX_WIDTH = 32;
+    SMALL_STREET("small_street", "s^y^s", 2),
+    STREET("street", "ss^y^ss", 3),
+    SMALL_HIGHWAY("small_highway", "e^Y^e", 4),
+    HIGHWAY("highway", "e^d^Y^d^e", 4),
+    PLAIN("plain", "^", 5);
 
     private final String id;
-    private final String columns;
+    /** The letters across the road, where ^ is one lane. */
+    private final String layout;
+    private final int defaultWidth;
 
-    RoadType(String id, String columns) {
+    RoadType(String id, String layout, int defaultWidth) {
         this.id = id;
-        this.columns = columns;
+        this.layout = layout;
+        this.defaultWidth = defaultWidth;
     }
 
     public String id() {
         return this.id;
     }
 
-    /** The letters across the road, left to right. The width is used only by plain asphalt. */
-    public String columns(int plainWidth) {
-        if (this != PLAIN) {
-            return this.columns;
-        }
-        return "a".repeat(Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, plainWidth)));
+    /** The number the menu changes: the width of one lane, or of the whole road for plain asphalt. */
+    public int defaultWidth() {
+        return this.defaultWidth;
+    }
+
+    public int minWidth() {
+        return this == PLAIN ? 1 : 2;
+    }
+
+    public int maxWidth() {
+        return this == PLAIN ? 32 : 6;
+    }
+
+    public int clampWidth(int width) {
+        return Math.max(minWidth(), Math.min(maxWidth(), width));
+    }
+
+    /** The letters across the road, left to right. */
+    public String columns(int width) {
+        return this.layout.replace("^", "a".repeat(clampWidth(width)));
     }
 
     /** A curb goes on the sidewalk column next to the road: -1 for the road on its left, 1 on its right, else 0. */

@@ -13,13 +13,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
-/** The Road Tool menu: one row per road with a picture of it from above, and the width of plain asphalt. */
+/** The Road Tool menu: one row per road with a picture of it from above, and a width for the chosen road. */
 public class RoadToolScreen extends Screen {
     private static final int ROW = 24;
-    private static final int TILE = 8;
+    private static final int TILE = 6;
     private static final int BUTTON_WIDTH = 100;
     /** Wide plain roads are cut off here in the picture only. */
-    private static final int PICTURE_COLUMNS = 21;
+    private static final int PICTURE_COLUMNS = 29;
+    private static final int PICTURE_HEIGHT = 16;
     private static final int WHITE = 0xFFFFFFFF;
 
     private RoadToolSettings settings;
@@ -43,7 +44,8 @@ public class RoadToolScreen extends Screen {
             int y = top() + type.ordinal() * ROW;
             this.addRenderableWidget(Button.builder(
                     Component.translatable("road_type." + CarsMod.MODID + "." + type.id()),
-                    button -> change(new RoadToolSettings(type, this.settings.width())))
+                    button -> change(new RoadToolSettings(type,
+                            type == this.settings.type() ? this.settings.width() : type.defaultWidth())))
                     .bounds(left(), y, BUTTON_WIDTH, 20).build());
         }
         int y = top() + RoadType.values().length * ROW + 4;
@@ -71,31 +73,32 @@ public class RoadToolScreen extends Screen {
         int pictureX = left() + BUTTON_WIDTH + 8;
         for (RoadType type : RoadType.values()) {
             int y = top() + type.ordinal() * ROW + 2;
-            String columns = type.columns(this.settings.width());
+            String columns = type.columns(type == this.settings.type() ? this.settings.width() : type.defaultWidth());
             int shown = Math.min(columns.length(), PICTURE_COLUMNS);
             for (int column = 0; column < shown; column++) {
                 int x = pictureX + column * TILE;
                 Identifier texture = texture(columns.charAt(column));
-                graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, TILE, TILE * 2,
+                graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, TILE, PICTURE_HEIGHT,
                         16, 16, 16, 16);
                 int curb = RoadType.curbSide(columns, column);
                 if (curb != 0) {
                     int edge = curb < 0 ? x : x + TILE - 2;
-                    graphics.fill(edge, y, edge + 2, y + TILE * 2, 0xFFD4D4CC);
+                    graphics.fill(edge, y, edge + 2, y + PICTURE_HEIGHT, 0xFFD4D4CC);
                 }
             }
             if (type == this.settings.type()) {
                 graphics.outline(left() - 2, y - 4, BUTTON_WIDTH + 4, 24, WHITE);
-                graphics.outline(pictureX - 2, y - 2, shown * TILE + 4, TILE * 2 + 4, WHITE);
+                graphics.outline(pictureX - 2, y - 2, shown * TILE + 4, PICTURE_HEIGHT + 4, WHITE);
             }
         }
 
         int widthY = top() + RoadType.values().length * ROW + 10;
         graphics.centeredText(this.font,
-                Component.translatable("screen." + CarsMod.MODID + ".road_tool.width", this.settings.width()),
+                Component.translatable("screen." + CarsMod.MODID + ".road_tool."
+                        + (this.settings.type() == RoadType.PLAIN ? "width" : "lane_width"), this.settings.width()),
                 left() + BUTTON_WIDTH / 2, widthY, WHITE);
-        graphics.text(this.font, Component.translatable("screen." + CarsMod.MODID + ".road_tool.width_note"),
-                pictureX, widthY, 0xFFA0A0A0);
+        graphics.text(this.font, Component.translatable("screen." + CarsMod.MODID + ".road_tool.total",
+                this.settings.columns().length()), pictureX, widthY, 0xFFA0A0A0);
     }
 
     private static Identifier texture(char letter) {

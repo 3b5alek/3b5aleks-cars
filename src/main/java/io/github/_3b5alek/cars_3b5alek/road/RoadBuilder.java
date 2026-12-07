@@ -1,6 +1,9 @@
 package io.github._3b5alek.cars_3b5alek.road;
 
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -10,72 +13,86 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-/** Places a planned road: fills gaps below, clears the space above, then lays asphalt, sidewalk and curbs. */
+/**
+ * Places a planned road: fills gaps below, clears the space above, then lays asphalt, sidewalk and curbs.
+ * Where it crosses asphalt that is already there, it leaves a junction: plain asphalt with no lines or curbs.
+ */
 public final class RoadBuilder {
     private static final int FILL_DEPTH = 16;
     private static final int CLEARANCE = 5;
+    /** This close to either end, a road joins what is there instead of making a junction. */
+    private static final double END_ZONE = 0.75;
 
     private RoadBuilder() {
     }
 
     /** False if any part of the road is outside the world, not loaded, or protected from this player. */
-    public static boolean canBuild(ServerLevel level, @Nullable Player player, RoadPlan plan, String columns) {
-        for (int along = 0; along < plan.length(); along++) {
-            for (int column = 0; column < columns.length(); column++) {
-                BlockPos pos = surface(plan, columns, along, column);
-                if (level.isOutsideBuildHeight(pos.getY() - 1) || level.isOutsideBuildHeight(pos.getY() + CLEARANCE)
-                        || !level.isLoaded(pos) || (player != null && !level.mayInteract(player, pos))) {
-                    return false;
-                }
+    public static boolean canBuild(ServerLevel level, @Nullable Player player, List<RoadCurve.Cell> cells) {
+        for (RoadCurve.Cell cell : cells) {
+            BlockPos pos = surface(cell);
+            if (level.isOutsideBuildHeight(pos.getY() - 1) || level.isOutsideBuildHeight(pos.getY() + CLEARANCE)
+                    || !level.isLoaded(pos) || (player != null && !level.mayInteract(player, pos))) {
+                return false;
             }
         }
         return true;
     }
 
     /** @return how many blocks with something inside (chests and the like) were left standing in the way */
-    public static int build(ServerLevel level, RoadPlan plan, String columns) {
+    public static int build(ServerLevel level, RoadCurve curve, List<RoadCurve.Cell> cells, String columns) {
+        // Look for crossings before anything changes.
+        Set<BlockPos> junction = new HashSet<>();
+        for (RoadCurve.Cell cell : cells) {
+            if (cell.s() > END_ZONE && cell.s() < curve.length() - END_ZONE
+                    && isAsphalt(level.getBlockState(surface(cell)))) {
+                junction.add(surface(cell));
+            }
+        }
         int kept = 0;
-        for (int along = 0; along < plan.length(); along++) {
-            for (int column = 0; column < columns.length(); column++) {
-                BlockPos pos = surface(plan, columns, along, column);
-                fillBelow(level, pos);
-                for (int above = 1; above <= CLEARANCE; above++) {
-                    if (!clear(level, pos.above(above))) {
-                        kept++;
-                    }
+        for (RoadCurve.Cell cell : cells) {
+            BlockPos pos = surface(cell);
+            fillBelow(level, pos);
+            for (int above = 1; above <= CLEARANCE; above++) {
+                if (!clear(level, pos.above(above))) {
+                    kept++;
                 }
             }
         }
         // Asphalt first, so each sidewalk already sees the road beside it.
-        for (int along = 0; along < plan.length(); along++) {
-            for (int column = 0; column < columns.length(); column++) {
-                if (columns.charAt(column) != 's') {
-                    kept += place(level, surface(plan, columns, along, column),
-                            asphalt(plan, columns.charAt(column), layers(plan, along)));
+        for (RoadCurve.Cell cell : cells) {
+            if (!cell.sidewalk()) {
+                BlockPos pos = surface(cell);
+                if (junction.contains(pos)) {
+                    kept += place(level, pos, asphalt(cell, RoadLine.NONE));
+                } else if (curve.isStraight()) {
+                    kept += place(level, pos, asphalt(cell, line(cell.letter())));
+                } else if (cell.shapes().length == 0) {
+                    kept += place(level, pos, asphalt(cell, RoadLine.NONE));
+                } else {
+                    kept += curved(level, pos, ModBlocks.ASPHALT_CURVE.get(), cell);
                 }
             }
         }
-        for (int along = 0; along < plan.length(); along++) {
-            for (int column = 0; column < columns.length(); column++) {
-                if (columns.charAt(column) == 's') {
-                    kept += sidewalk(level, plan, columns, along, column);
-                }
+        for (RoadCurve.Cell cell : cells) {
+            // A sidewalk never closes off a road it crosses.
+            if (cell.sidewalk() && !junction.contains(surface(cell))) {
+                kept += curve.isStraight()
+                        ? straightSidewalk(level, cell, columns)
+                        : curved(level, surface(cell), ModBlocks.SIDEWALK_CURVE.get(), cell);
             }
         }
         return kept;
     }
 
-    /** The block that holds the road surface in this column. */
-    private static BlockPos surface(RoadPlan plan, String columns, int along, int column) {
-        int side = column - columns.length() / 2;
-        int quarters = plan.surfaceQuarters(along);
-        int y = Math.floorDiv(quarters - 1, 4);
-        return new BlockPos(plan.x(along, side), y, plan.z(along, side));
+    /** Asphalt of any kind, including the curved block. */
+    public static boolean isAsphalt(BlockState state) {
+        return state.getBlock() instanceof AsphaltBlock
+                || state.getBlock() instanceof RoadCurveBlock curve && !curve.isSidewalk();
     }
 
-    /** 0 for a full block, otherwise how many quarter layers the surface block has. */
-    private static int layers(RoadPlan plan, int along) {
-        return Math.floorMod(plan.surfaceQuarters(along), 4);
+    /** The block that holds the road surface. */
+    private static BlockPos surface(RoadCurve.Cell cell) {
+        return new BlockPos(cell.x(), cell.y(), cell.z());
     }
 
     private static void fillBelow(ServerLevel level, BlockPos surface) {
@@ -88,9 +105,11 @@ public final class RoadBuilder {
         }
     }
 
+    /** Our own curve blocks hold data but may be built over; chests and unbreakable blocks may not. */
     private static boolean removable(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return level.getBlockEntity(pos) == null && state.getDestroySpeed(level, pos) >= 0;
+        return state.getBlock() instanceof RoadCurveBlock
+                || level.getBlockEntity(pos) == null && state.getDestroySpeed(level, pos) >= 0;
     }
 
     /** Empties one block. False if it holds something and was left alone. */
@@ -113,29 +132,45 @@ public final class RoadBuilder {
         return 0;
     }
 
-    private static BlockState asphalt(RoadPlan plan, char letter, int layers) {
-        RoadLine line = switch (letter) {
+    private static int curved(ServerLevel level, BlockPos pos, RoadCurveBlock block, RoadCurve.Cell cell) {
+        int layers = cell.layers() == 0 ? 4 : cell.layers();
+        if (place(level, pos, block.defaultBlockState().setValue(RoadCurveBlock.LAYERS, layers)) != 0) {
+            return 1;
+        }
+        if (level.getBlockEntity(pos) instanceof RoadCurveBlockEntity entity) {
+            entity.set(cell);
+        }
+        return 0;
+    }
+
+    private static RoadLine line(char letter) {
+        return switch (letter) {
             case 'y' -> RoadLine.CENTRE_DASHED;
             case 'Y' -> RoadLine.CENTRE_SOLID;
             case 'd' -> RoadLine.LANE_DASHED;
             case 'e' -> RoadLine.EDGE_SOLID;
             default -> RoadLine.NONE;
         };
-        BlockState state = layers == 0
-                ? ModBlocks.ASPHALT.get().defaultBlockState()
-                : ModBlocks.ASPHALT_LAYER.get().defaultBlockState().setValue(AsphaltLayerBlock.LAYERS, layers);
-        return state.setValue(RoadLine.PROPERTY, line)
-                .setValue(AsphaltBlock.FACING, plan.forwardX() != 0 ? Direction.EAST : Direction.NORTH);
     }
 
-    private static int sidewalk(ServerLevel level, RoadPlan plan, String columns, int along, int column) {
-        BlockPos pos = surface(plan, columns, along, column);
-        int layers = layers(plan, along);
+    private static BlockState asphalt(RoadCurve.Cell cell, RoadLine line) {
+        BlockState state = cell.layers() == 0
+                ? ModBlocks.ASPHALT.get().defaultBlockState()
+                : ModBlocks.ASPHALT_LAYER.get().defaultBlockState().setValue(AsphaltLayerBlock.LAYERS, cell.layers());
+        boolean eastWest = Direction.fromYRot(cell.heading()).getAxis() == Direction.Axis.X;
+        return state.setValue(RoadLine.PROPERTY, line)
+                .setValue(AsphaltBlock.FACING, eastWest ? Direction.EAST : Direction.NORTH);
+    }
+
+    private static int straightSidewalk(ServerLevel level, RoadCurve.Cell cell, String columns) {
+        BlockPos pos = surface(cell);
+        int layers = cell.layers();
+        int column = Math.floorDiv(cell.offset() + RoadCurve.UNITS / 2, RoadCurve.UNITS) + columns.length() / 2;
         int curbSide = RoadType.curbSide(columns, column);
         BlockState curb = null;
         if (curbSide != 0) {
             // Right of travel is a quarter turn clockwise from forward.
-            Direction forward = Direction.getNearest(plan.forwardX(), 0, plan.forwardZ(), Direction.NORTH);
+            Direction forward = Direction.fromYRot(cell.heading());
             Direction towardsRoad = curbSide > 0 ? forward.getClockWise() : forward.getCounterClockWise();
             curb = ModBlocks.CURB.get().defaultBlockState()
                     .setValue(CurbBlock.FACING, towardsRoad)

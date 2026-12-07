@@ -4,7 +4,12 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
 import io.github._3b5alek.cars_3b5alek.road.RoadToolItem;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.UseEffects;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,7 +38,13 @@ public final class ModItems {
                     .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1.0F)));
 
     public static final DeferredItem<RoadToolItem> ROAD_TOOL =
-            ITEMS.registerItem("road_tool", RoadToolItem::new, properties -> properties.stacksTo(1));
+            ITEMS.registerItem("road_tool", RoadToolItem::new, properties -> properties.stacksTo(1)
+                    .attributes(ItemAttributeModifiers.builder()
+                            // Roads are long, so the tool reaches much further than a hand.
+                            .add(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(
+                                    Identifier.fromNamespaceAndPath(CarsMod.MODID, "road_tool_reach"),
+                                    27.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                            .build()));
 
     private ModItems() {
     }

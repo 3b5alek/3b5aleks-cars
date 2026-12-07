@@ -1,4 +1,4 @@
-# Writes the textures and the small hand-maintained data files for the road blocks.
+﻿# Writes the textures and the small hand-maintained data files for the road blocks.
 # Run from anywhere:  powershell -ExecutionPolicy Bypass -File tools\make-resources.ps1
 # Models, blockstates, item models and translations come from "gradlew runData" instead.
 Add-Type -AssemblyName System.Drawing
@@ -63,6 +63,18 @@ foreach ($style in $styles.Keys) {
         } }
         Save-Png $tile (Join-Path $assets "textures\block\asphalt_$style$name.png")
     }
+}
+
+# Plain paint, for the lines that curved road blocks draw themselves
+foreach ($paint in @(@('yellow', $yellow), @('white', $white))) {
+    $r = New-Object System.Random 2
+    $tile = New-Object System.Drawing.Bitmap 16, 16
+    for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
+        $n = $r.Next(-9, 6)
+        $c = $paint[1]
+        $tile.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, $c[0] + $n, $c[1] + $n, $c[2] + $n))
+    } }
+    Save-Png $tile (Join-Path $assets "textures\block\road_paint_$($paint[0]).png")
 }
 
 # Sidewalk "A, concrete slabs" (same pixels as the approved draft, seed 11) and the lighter curb concrete
@@ -358,9 +370,25 @@ $pools
 }
 "@
 
+# Curved blocks have no item; they give back the plain block.
+foreach ($pair in @(@('asphalt_curve', 'asphalt'), @('sidewalk_curve', 'sidewalk'))) {
+    Write-Text (Join-Path $data "loot_table\blocks\$($pair[0]).json") @"
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [ { "type": "minecraft:item", "name": "$($mod):$($pair[1])", "modifier": { "type": "minecraft:explosion_decay" } } ]
+    }
+  ],
+  "random_sequence": "$($mod):blocks/$($pair[0])"
+}
+"@
+}
+
 # ---- Tags: labels on blocks ----
-$both = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`"]`n}"
-$mineable = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`", `"$($mod):sidewalk`", `"$($mod):sidewalk_layer`", `"$($mod):curb`"]`n}"
+$both = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`", `"$($mod):asphalt_curve`"]`n}"
+$mineable = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`", `"$($mod):sidewalk`", `"$($mod):sidewalk_layer`", `"$($mod):curb`", `"$($mod):asphalt_curve`", `"$($mod):sidewalk_curve`"]`n}"
 Write-Text (Join-Path $res 'data\minecraft\tags\block\mineable\pickaxe.json') $mineable
 Write-Text (Join-Path $data 'tags\block\fast_road.json') $both
 "resources written under $res"

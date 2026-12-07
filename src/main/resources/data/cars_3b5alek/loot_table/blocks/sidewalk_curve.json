@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [ { "type": "minecraft:item", "name": "cars_3b5alek:sidewalk", "modifier": { "type": "minecraft:explosion_decay" } } ]
+    }
+  ],
+  "random_sequence": "cars_3b5alek:blocks/sidewalk_curve"
+}
