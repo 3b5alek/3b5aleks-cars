@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -42,76 +41,65 @@ public class RoadToolItem extends Item {
 
     /**
      * The point a click on this block would choose. Used for building and for the preview, so they agree.
-     * Facing along a road carries on from its centre line; facing across it starts a branch at the clicked block.
+     * Facing along a road carries on from its centre line; facing across it starts a side road at the
+     * clicked block.
      */
     public static Anchor anchor(Level level, BlockPos clicked, Player player) {
         double yaw = player.getYRot();
         Anchor free = new Anchor(clicked.immutable(), RoadDirection.fromYaw(yaw));
-        if (level.getBlockEntity(clicked) instanceof RoadCurveBlockEntity curve) {
-            return facesAlong(curve.heading(), yaw) ? onCurve(clicked, curve, yaw) : free;
-        }
         BlockState state = level.getBlockState(clicked);
         if (!(state.getBlock() instanceof AsphaltBlock)) {
             return free;
         }
-        if (isPainted(state)) {
-            Direction road = state.getValue(AsphaltBlock.FACING);
-            if (!facesAlong(road.toYRot(), yaw)) {
-                return free;
-            }
+        boolean painted = state.getValue(RoadLine.PROPERTY) != RoadLine.NONE;
+        if (painted && roadDirection(state, yaw) < 0) {
+            return free;
         }
         // Look to both sides for the line that marks the middle of the road.
-        Direction across = Direction.fromYRot(yaw).getClockWise();
+        int across = (RoadDirection.fromYaw(yaw) + 2) % 8;
+        int acrossX = (int) Math.round(RoadDirection.x(across) * 1.2);
+        int acrossZ = (int) Math.round(RoadDirection.z(across) * 1.2);
         boolean[] open = {true, true};
         for (int distance = 0; distance <= CENTRE_SEARCH; distance++) {
             for (int side = 0; side < 2; side++) {
                 if (!open[side]) {
                     continue;
                 }
-                BlockPos pos = clicked.relative(side == 0 ? across : across.getOpposite(), distance);
-                if (level.getBlockEntity(pos) instanceof RoadCurveBlockEntity curve) {
-                    return facesAlong(curve.heading(), yaw) ? onCurve(pos, curve, yaw) : free;
-                }
+                int steps = side == 0 ? distance : -distance;
+                BlockPos pos = clicked.offset(acrossX * steps, 0, acrossZ * steps);
                 BlockState there = level.getBlockState(pos);
                 if (!(there.getBlock() instanceof AsphaltBlock)) {
                     open[side] = false;
                     continue;
                 }
                 RoadLine line = there.getValue(RoadLine.PROPERTY);
-                if (isPainted(there) && (line == RoadLine.CENTRE_DASHED || line == RoadLine.CENTRE_SOLID)) {
-                    double road = there.getValue(AsphaltBlock.FACING).toYRot();
-                    return facesAlong(road, yaw)
-                            ? new Anchor(pos.immutable(), RoadDirection.along(road, yaw))
-                            : free;
+                if (line == RoadLine.CENTRE_DASHED || line == RoadLine.CENTRE_SOLID) {
+                    int direction = roadDirection(there, yaw);
+                    return direction < 0 ? free : new Anchor(pos.immutable(), direction);
                 }
             }
         }
-        if (isPainted(state)) {
-            return new Anchor(clicked.immutable(),
-                    RoadDirection.along(state.getValue(AsphaltBlock.FACING).toYRot(), yaw));
+        return painted ? new Anchor(clicked.immutable(), roadDirection(state, yaw)) : free;
+    }
+
+    /**
+     * The way a painted line leads that is closest to where the player looks, or -1 if the player looks
+     * across it rather than along it.
+     */
+    private static int roadDirection(BlockState state, double yaw) {
+        RoadShape shape = state.getValue(RoadShape.PROPERTY);
+        int turns = AsphaltBlock.quarterTurns(state.getValue(AsphaltBlock.FACING));
+        int best = -1;
+        double closest = 60;
+        for (int end : new int[] {shape.firstEnd(), shape.secondEnd()}) {
+            int direction = RoadDirection.fromPiece(end + 2 * turns);
+            double difference = RoadDirection.between(yaw, direction * 45);
+            if (difference <= closest) {
+                closest = difference;
+                best = direction;
+            }
         }
-        return free;
-    }
-
-    private static boolean isPainted(BlockState state) {
-        return state.getValue(RoadLine.PROPERTY) != RoadLine.NONE
-                && state.getValue(RoadShape.PROPERTY) == RoadShape.STRAIGHT;
-    }
-
-    /** True if the player looks roughly up or down this road rather than across it. */
-    private static boolean facesAlong(double roadYaw, double playerYaw) {
-        double difference = Math.floorMod(Math.round(playerYaw - roadYaw), 180L);
-        return Math.min(difference, 180 - difference) <= 60;
-    }
-
-    /** Steps sideways from a curve block back onto the centre line it remembers. */
-    private static Anchor onCurve(BlockPos pos, RoadCurveBlockEntity curve, double yaw) {
-        double forwardX = -Math.sin(Math.toRadians(curve.heading()));
-        double forwardZ = Math.cos(Math.toRadians(curve.heading()));
-        double offset = curve.offset() / (double) RoadCurve.UNITS;
-        BlockPos centre = BlockPos.containing(pos.getX() + 0.5 + forwardZ * offset, pos.getY(),
-                pos.getZ() + 0.5 - forwardX * offset);
-        return new Anchor(centre, RoadDirection.along(curve.heading(), yaw));
+        return best;
     }
 
     public static RoadCurve curve(Anchor start, Anchor end, String columns) {

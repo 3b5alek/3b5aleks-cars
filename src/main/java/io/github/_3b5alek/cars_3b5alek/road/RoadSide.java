@@ -50,7 +50,7 @@ public enum RoadSide implements StringRepresentable {
     public static RoadSide around(BlockGetter level, BlockPos pos) {
         Set<Direction> sides = EnumSet.noneOf(Direction.class);
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (RoadBuilder.isAsphalt(level.getBlockState(pos.relative(direction)))) {
+            if (level.getBlockState(pos.relative(direction)).getBlock() instanceof AsphaltBlock) {
                 sides.add(direction);
             }
         }
@@ -58,7 +58,7 @@ public enum RoadSide implements StringRepresentable {
     }
 
     /** One side gives a straight edge, two neighbouring sides a corner, anything else nothing. */
-    private static RoadSide of(Set<Direction> sides) {
+    static RoadSide of(Set<Direction> sides) {
         for (RoadSide value : values()) {
             if (value.facing != null && value.sides().equals(sides)) {
                 return value;

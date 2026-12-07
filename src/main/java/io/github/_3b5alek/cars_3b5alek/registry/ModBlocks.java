@@ -4,7 +4,6 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
-import io.github._3b5alek.cars_3b5alek.road.RoadCurveBlock;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkBlock;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -30,13 +29,6 @@ public final class ModBlocks {
 
     public static final DeferredBlock<CurbBlock> CURB =
             BLOCKS.registerBlock("curb", CurbBlock::new, ModBlocks::concreteProperties);
-
-    /** Curved road. Only the Road Tool places these, so they have no items of their own. */
-    public static final DeferredBlock<RoadCurveBlock> ASPHALT_CURVE = BLOCKS.registerBlock("asphalt_curve",
-            properties -> new RoadCurveBlock(properties, false), ModBlocks::asphaltProperties);
-
-    public static final DeferredBlock<RoadCurveBlock> SIDEWALK_CURVE = BLOCKS.registerBlock("sidewalk_curve",
-            properties -> new RoadCurveBlock(properties, true), ModBlocks::concreteProperties);
 
     private static BlockBehaviour.Properties concreteProperties(BlockBehaviour.Properties properties) {
         return properties.mapColor(MapColor.STONE)

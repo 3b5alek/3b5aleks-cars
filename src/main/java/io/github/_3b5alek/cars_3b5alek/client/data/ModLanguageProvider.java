@@ -22,8 +22,6 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.CURB, "Curb");
         addItem(ModItems.PAINT_ROLLER, "Paint Roller");
         addItem(ModItems.ROAD_TOOL, "Road Tool");
-        addBlock(ModBlocks.ASPHALT_CURVE, "Curved Asphalt");
-        addBlock(ModBlocks.SIDEWALK_CURVE, "Curved Sidewalk");
         add("road_tool." + CarsMod.MODID + ".creative_only", "The Road Tool works in creative mode only");
         add("road_tool." + CarsMod.MODID + ".cancelled", "Road cancelled");
         add("road_tool." + CarsMod.MODID + ".start", "Start set. Face the way the road should end and click");

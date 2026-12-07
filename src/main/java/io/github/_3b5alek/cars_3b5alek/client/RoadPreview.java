@@ -5,9 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
 import io.github._3b5alek.cars_3b5alek.road.RoadCurve;
+import io.github._3b5alek.cars_3b5alek.road.RoadRaster;
 import io.github._3b5alek.cars_3b5alek.road.RoadSelection;
 import io.github._3b5alek.cars_3b5alek.road.RoadToolItem;
+import io.github._3b5alek.cars_3b5alek.road.StrokePath;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -31,7 +34,8 @@ public final class RoadPreview {
     private static final float LIFT = 0.06F;
 
     private static String cachedKey = "";
-    private static RoadCurve cached;
+    private static List<Map.Entry<StrokePath.Cell, RoadRaster.Result>> cached = List.of();
+    private static boolean cachedBuildable;
 
     private RoadPreview() {
     }
@@ -64,53 +68,44 @@ public final class RoadPreview {
         String key = Objects.toString(start) + end + columns;
         if (!key.equals(cachedKey)) {
             cachedKey = key;
-            cached = RoadToolItem.curve(start, end, columns);
+            RoadCurve curve = RoadToolItem.curve(start, end, columns);
+            cachedBuildable = curve.problem() == RoadCurve.Problem.NONE;
+            cached = List.copyOf(
+                    RoadRaster.merge(curve, curve.cells(), columns, Map.of(), false, false).entrySet());
         }
-        RoadCurve curve = cached;
-        List<RoadCurve.Sample> samples = curve.samples();
-        if (samples.isEmpty()) {
+        List<Map.Entry<StrokePath.Cell, RoadRaster.Result>> tiles = cached;
+        if (tiles.isEmpty()) {
             return;
         }
-        boolean buildable = curve.problem() == RoadCurve.Problem.NONE;
-        int red = buildable ? 90 : 235;
-        int green = buildable ? 180 : 70;
-        int blue = buildable ? 255 : 60;
-        double left = curve.offsetAt(0);
-        double right = curve.offsetAt(columns.length());
+        boolean buildable = cachedBuildable;
         Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
-        PoseStack poses = event.getPoseStack();
-        event.getSubmitNodeCollector().submitCustomGeometry(poses, RenderTypes.debugQuads(), (pose, consumer) -> {
-            for (int i = 0; i + 1 < samples.size(); i++) {
-                RoadCurve.Sample a = samples.get(i);
-                RoadCurve.Sample b = samples.get(i + 1);
-                float ya = (float) (curve.surfaceQuarters(a.s()) / 4.0 - camera.y) + LIFT;
-                float yb = (float) (curve.surfaceQuarters(b.s()) / 4.0 - camera.y) + LIFT;
-                // The whole surface faintly, then both edges and the middle more strongly.
-                strip(pose, consumer, camera, a, b, ya, yb, left, right, red, green, blue, 70);
-                strip(pose, consumer, camera, a, b, ya + 0.01F, yb + 0.01F, left, left + 0.2, red, green, blue, 220);
-                strip(pose, consumer, camera, a, b, ya + 0.01F, yb + 0.01F, right - 0.2, right, red, green, blue, 220);
-                strip(pose, consumer, camera, a, b, ya + 0.01F, yb + 0.01F, -0.06, 0.06, 255, 255, 255, 150);
-            }
-        });
+        event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), RenderTypes.debugQuads(),
+                (pose, consumer) -> {
+                    for (Map.Entry<StrokePath.Cell, RoadRaster.Result> tile : tiles) {
+                        tile(pose, consumer, camera, tile.getKey(), tile.getValue().column(), buildable);
+                    }
+                });
     }
 
-    /** One piece of a band running along the road, drawn from both sides. */
-    private static void strip(PoseStack.Pose pose, VertexConsumer consumer, Vec3 camera, RoadCurve.Sample a,
-            RoadCurve.Sample b, float ya, float yb, double from, double to, int red, int green, int blue, int alpha) {
-        float[][] corners = {
-                corner(camera, a, ya, from), corner(camera, a, ya, to),
-                corner(camera, b, yb, to), corner(camera, b, yb, from)};
-        for (int i = 0; i < 4; i++) {
-            consumer.addVertex(pose, corners[i][0], corners[i][1], corners[i][2]).setColor(red, green, blue, alpha);
+    /** One block of the planned road as a flat see-through square, drawn from both sides. */
+    private static void tile(PoseStack.Pose pose, VertexConsumer consumer, Vec3 camera, StrokePath.Cell at,
+            RoadRaster.Column column, boolean buildable) {
+        int colour;
+        if (!buildable) {
+            colour = 0x70EB463C;
+        } else if (column.line() != null) {
+            colour = column.line().letter() == 'y' || column.line().letter() == 'Y' ? 0xA0FFD23C : 0xA0FFFFFF;
+        } else {
+            colour = column.kind() == RoadRaster.Kind.SIDEWALK ? 0x80C8C8C8 : 0x605AB4FF;
         }
-        for (int i = 3; i >= 0; i--) {
-            consumer.addVertex(pose, corners[i][0], corners[i][1], corners[i][2]).setColor(red, green, blue, alpha);
+        float y = (float) (column.quarters() / 4.0 - camera.y) + LIFT;
+        float x = (float) (at.x() - camera.x) + 0.04F;
+        float z = (float) (at.z() - camera.z) + 0.04F;
+        float[][] corners = {{x, z}, {x, z + 0.92F}, {x + 0.92F, z + 0.92F}, {x + 0.92F, z}};
+        for (int i = 0; i < 8; i++) {
+            float[] corner = corners[i < 4 ? i : 7 - i];
+            consumer.addVertex(pose, corner[0], y, corner[1]).setColor(
+                    colour >> 16 & 0xFF, colour >> 8 & 0xFF, colour & 0xFF, colour >>> 24);
         }
-    }
-
-    private static float[] corner(Vec3 camera, RoadCurve.Sample sample, float y, double offset) {
-        return new float[] {
-                (float) (sample.x() - sample.dirZ() * offset - camera.x), y,
-                (float) (sample.z() + sample.dirX() * offset - camera.z)};
     }
 }

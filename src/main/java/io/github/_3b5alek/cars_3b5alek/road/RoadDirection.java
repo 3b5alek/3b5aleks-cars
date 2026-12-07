@@ -25,4 +25,15 @@ public final class RoadDirection {
         double difference = Math.floorMod(Math.round(playerYaw - yawOfRoad), 360L);
         return fromYaw(difference > 90 && difference < 270 ? yawOfRoad + 180 : yawOfRoad);
     }
+
+    /** From the painted pieces' numbering (0 north, clockwise) to this one. */
+    public static int fromPiece(int pieceDirection) {
+        return Math.floorMod(pieceDirection + 4, 8);
+    }
+
+    /** Angle between two view angles, 0 to 180 degrees. */
+    public static double between(double yaw, double other) {
+        double difference = Math.floorMod(Math.round(yaw - other), 360L);
+        return Math.min(difference, 360 - difference);
+    }
 }

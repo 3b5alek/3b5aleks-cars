@@ -209,7 +209,7 @@ public class PaintRollerItem extends Item {
                     ? state.setValue(RoadLine.PROPERTY, RoadLine.NONE).setValue(RoadShape.PROPERTY, RoadShape.STRAIGHT)
                     : state.setValue(RoadLine.PROPERTY, stroke.line)
                             .setValue(RoadShape.PROPERTY, pieces.get(i).shape())
-                            .setValue(AsphaltBlock.FACING, facingFor(pieces.get(i).quarterTurns()));
+                            .setValue(AsphaltBlock.FACING, AsphaltBlock.facing(pieces.get(i).quarterTurns()));
             if (next != state) {
                 stroke.level.setBlock(pos, next, Block.UPDATE_ALL);
                 painted++;
@@ -219,14 +219,5 @@ public class PaintRollerItem extends Item {
         if (wears && painted > 0) {
             roller.hurtAndBreak(painted, player, player.getUsedItemHand());
         }
-    }
-
-    private static Direction facingFor(int quarterTurns) {
-        return switch (quarterTurns) {
-            case 1 -> Direction.EAST;
-            case 2 -> Direction.SOUTH;
-            case 3 -> Direction.WEST;
-            default -> Direction.NORTH;
-        };
     }
 }

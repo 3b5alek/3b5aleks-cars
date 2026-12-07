@@ -15,23 +15,8 @@ import java.util.Map;
 public final class RoadCurve {
     public static final int MAX_LENGTH = 128;
 
-    /** Kinds of shapes a curve block draws on top of itself. */
-    public static final int ASPHALT = 0;
-    public static final int SIDEWALK = 1;
-    public static final int YELLOW = 2;
-    public static final int WHITE = 3;
-    public static final int CURB = 4;
-
-    /** Shape corners are stored in 256ths of a block. */
-    public static final int UNITS = 256;
-
     private static final double STEP = 0.25;
     private static final int FINE = 2048;
-    private static final double LINE_HALF = 1.0 / 16;
-    private static final double CURB_WIDTH = 4.0 / 16;
-    private static final double DASH_FROM = 3.0 / 16;
-    private static final double DASH_TO = 13.0 / 16;
-
     public enum Problem {
         NONE, TOO_SHORT, BEHIND, TOO_TURNED, TOO_SHARP, TOO_LONG, TOO_STEEP
     }
@@ -41,22 +26,15 @@ public final class RoadCurve {
     }
 
     /**
-     * One block of road surface.
+     * One block of the new road.
      *
      * @param quarters height of the surface in quarter blocks above y = 0
-     * @param heading direction of the road here, as a view angle in degrees
-     * @param offset how far this block is to the right of the centre line, in 256ths of a block
-     * @param shapes flattened polygons: a header (kind &lt;&lt; 8 | corners) then each corner as x &lt;&lt; 16 | z
+     * @param letter what the road has here, see {@link RoadType}
+     * @param s distance along the road
      */
-    public record Cell(int x, int z, int quarters, boolean sidewalk, char letter, double s, int heading, int offset,
-            int[] shapes) {
-        public int y() {
-            return Math.floorDiv(this.quarters - 1, 4);
-        }
-
-        /** 0 for a full block, otherwise how many quarter layers the surface block has. */
-        public int layers() {
-            return Math.floorMod(this.quarters, 4);
+    public record Cell(int x, int z, int quarters, char letter, double s) {
+        public boolean sidewalk() {
+            return this.letter == 's';
         }
     }
 
@@ -222,17 +200,13 @@ public final class RoadCurve {
         return v - 0.5 - this.columns.length() / 2;
     }
 
-    /** Every block of the road with the shapes it has to draw. Only for roads without a problem. */
+    /** Every block of the road. Empty if the road is too short or too long. */
     public List<Cell> cells() {
         Map<Long, Found> found = new LinkedHashMap<>();
         findCells(found);
-        if (!this.straight) {
-            addShapes(found);
-        }
         List<Cell> cells = new ArrayList<>(found.size());
         for (Found cell : found.values()) {
-            cells.add(new Cell(cell.x, cell.z, surfaceQuarters(cell.s), cell.sidewalk(), cell.letter, cell.s,
-                    cell.heading, cell.offset, cell.shapes.stream().mapToInt(Integer::intValue).toArray()));
+            cells.add(new Cell(cell.x, cell.z, surfaceQuarters(cell.s), cell.letter, cell.s));
         }
         return cells;
     }
@@ -243,13 +217,6 @@ public final class RoadCurve {
         char letter;
         double s;
         double distance;
-        int heading;
-        int offset;
-        final List<Integer> shapes = new ArrayList<>();
-
-        boolean sidewalk() {
-            return this.letter == 's';
-        }
     }
 
     private static long key(int x, int z) {
@@ -298,8 +265,6 @@ public final class RoadCurve {
                     cell.distance = distance;
                     cell.letter = !pastEnd && column >= 0 && column < width ? this.columns.charAt(column) : 0;
                     cell.s = a.s + (b.s - a.s) * held;
-                    cell.heading = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dirX, dirZ))), 360);
-                    cell.offset = (int) Math.round(right * UNITS);
                 }
             }
         }
@@ -308,145 +273,5 @@ public final class RoadCurve {
                 found.put(entry.getKey(), entry.getValue());
             }
         }
-    }
-
-    private void addShapes(Map<Long, Found> found) {
-        int width = this.columns.length();
-        // Surfaces first, then paint, then curbs, so each block lists them in drawing order.
-        for (int from = 0; from < width;) {
-            boolean sidewalk = this.columns.charAt(from) == 's';
-            int to = from + 1;
-            while (to < width && this.columns.charAt(to) == 's' == sidewalk) {
-                to++;
-            }
-            addBand(found, sidewalk ? SIDEWALK : ASPHALT, from, to, false);
-            from = to;
-        }
-        for (int column = 0; column < width; column++) {
-            char letter = this.columns.charAt(column);
-            int paint = switch (letter) {
-                case 'y', 'Y' -> YELLOW;
-                case 'd', 'e' -> WHITE;
-                default -> -1;
-            };
-            if (paint >= 0) {
-                addBand(found, paint, column + 0.5 - LINE_HALF, column + 0.5 + LINE_HALF,
-                        letter == 'y' || letter == 'd');
-            }
-        }
-        for (int column = 0; column < width; column++) {
-            int side = RoadType.curbSide(this.columns, column);
-            if (side != 0) {
-                double from = side < 0 ? column : column + 1 - CURB_WIDTH;
-                addBand(found, CURB, from, from + CURB_WIDTH, false);
-            }
-        }
-    }
-
-    /** Cuts a strip running along the road into the part that falls in each block. */
-    private void addBand(Map<Long, Found> found, int kind, double fromV, double toV, boolean dashed) {
-        double near = offsetAt(fromV);
-        double far = offsetAt(toV);
-        for (int i = 0; i + 1 < this.samples.size(); i++) {
-            Sample a = this.samples.get(i);
-            Sample b = this.samples.get(i + 1);
-            if (b.s - a.s < 1.0E-9) {
-                continue;
-            }
-            if (!dashed) {
-                addQuad(found, kind, a, b, 0, 1, near, far);
-                continue;
-            }
-            // One dash in the middle of every block of length, matching the straight line textures.
-            for (int dash = (int) Math.floor(a.s + 0.5) - 1; dash - 0.5 + DASH_FROM < b.s; dash++) {
-                double first = Math.max(a.s, dash - 0.5 + DASH_FROM);
-                double last = Math.min(b.s, dash - 0.5 + DASH_TO);
-                if (last > first) {
-                    addQuad(found, kind, a, b, (first - a.s) / (b.s - a.s), (last - a.s) / (b.s - a.s), near, far);
-                }
-            }
-        }
-    }
-
-    private void addQuad(Map<Long, Found> found, int kind, Sample a, Sample b, double t0, double t1, double near,
-            double far) {
-        double[][] first = across(a, near, far);
-        double[][] second = across(b, near, far);
-        double[][] quad = {
-                mix(first[0], second[0], t0), mix(first[1], second[1], t0),
-                mix(first[1], second[1], t1), mix(first[0], second[0], t1)};
-        double minX = Double.MAX_VALUE;
-        double maxX = -Double.MAX_VALUE;
-        double minZ = Double.MAX_VALUE;
-        double maxZ = -Double.MAX_VALUE;
-        for (double[] corner : quad) {
-            minX = Math.min(minX, corner[0]);
-            maxX = Math.max(maxX, corner[0]);
-            minZ = Math.min(minZ, corner[1]);
-            maxZ = Math.max(maxZ, corner[1]);
-        }
-        for (int x = (int) Math.floor(minX); x < maxX; x++) {
-            for (int z = (int) Math.floor(minZ); z < maxZ; z++) {
-                Found cell = found.get(key(x, z));
-                // A block already of this surface needs nothing drawn over it.
-                if (cell == null || kind == SIDEWALK && cell.sidewalk() || kind == ASPHALT && !cell.sidewalk()) {
-                    continue;
-                }
-                List<double[]> clipped = clip(quad, x, z);
-                if (clipped.size() < 3 || Math.abs(area(clipped)) < 2.0E-4) {
-                    continue;
-                }
-                cell.shapes.add(kind << 8 | clipped.size());
-                for (double[] corner : clipped) {
-                    cell.shapes.add((int) Math.round((corner[0] - x) * UNITS) << 16
-                            | (int) Math.round((corner[1] - z) * UNITS));
-                }
-            }
-        }
-    }
-
-    private static double[][] across(Sample sample, double near, double far) {
-        return new double[][] {
-                {sample.x - sample.dirZ * near, sample.z + sample.dirX * near},
-                {sample.x - sample.dirZ * far, sample.z + sample.dirX * far}};
-    }
-
-    private static double[] mix(double[] a, double[] b, double t) {
-        return new double[] {a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t};
-    }
-
-    /** The part of a polygon inside the block at (x, z). */
-    private static List<double[]> clip(double[][] polygon, int x, int z) {
-        List<double[]> points = new ArrayList<>(List.of(polygon));
-        for (int edge = 0; edge < 4 && !points.isEmpty(); edge++) {
-            int axis = edge / 2;
-            double limit = (axis == 0 ? x : z) + edge % 2;
-            double sign = edge % 2 == 0 ? 1 : -1;
-            List<double[]> kept = new ArrayList<>(points.size() + 1);
-            for (int i = 0; i < points.size(); i++) {
-                double[] from = points.get(i);
-                double[] to = points.get((i + 1) % points.size());
-                double inFrom = (from[axis] - limit) * sign;
-                double inTo = (to[axis] - limit) * sign;
-                if (inFrom >= 0) {
-                    kept.add(from);
-                }
-                if (inFrom >= 0 != inTo >= 0) {
-                    kept.add(mix(from, to, inFrom / (inFrom - inTo)));
-                }
-            }
-            points = kept;
-        }
-        return points;
-    }
-
-    private static double area(List<double[]> points) {
-        double twice = 0;
-        for (int i = 0; i < points.size(); i++) {
-            double[] a = points.get(i);
-            double[] b = points.get((i + 1) % points.size());
-            twice += a[0] * b[1] - b[0] * a[1];
-        }
-        return twice / 2;
     }
 }

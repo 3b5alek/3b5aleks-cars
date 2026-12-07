@@ -2,10 +2,8 @@ import io.github._3b5alek.cars_3b5alek.road.RoadCurve;
 import io.github._3b5alek.cars_3b5alek.road.RoadDirection;
 import io.github._3b5alek.cars_3b5alek.road.RoadType;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 
 /** Checks road geometry without the game. Run: java -cp build/classes/java/main tools/RoadCurveCheck.java */
 public class RoadCurveCheck {
@@ -22,11 +20,10 @@ public class RoadCurveCheck {
         check(columns(RoadType.SMALL_HIGHWAY).equals("eaaaaYaaaae"), "small highway");
         check(columns(RoadType.HIGHWAY).equals("eaaaadaaaaYaaaadaaaae"), "highway");
 
-        // A straight road: exact rectangle, no shapes.
+        // A straight road: an exact rectangle.
         RoadCurve straight = RoadCurve.between(0, 64, 0, 6, 10, 64, 0, 6, columns(RoadType.STREET));
         check(straight.problem() == RoadCurve.Problem.NONE && straight.isStraight(), "straight");
         check(straight.cells().size() == 11 * 11, "straight size " + straight.cells().size());
-        check(straight.cells().stream().allMatch(c -> c.shapes().length == 0), "straight shapes");
 
         check(RoadCurve.between(0, 64, 0, 6, -10, 64, 0, 6, "aaa").problem() == RoadCurve.Problem.BEHIND, "behind");
         check(RoadCurve.between(0, 64, 0, 6, 10, 70, 0, 6, "aaa").problem() == RoadCurve.Problem.TOO_STEEP, "steep");
@@ -76,26 +73,6 @@ public class RoadCurveCheck {
                 int now = curve.surfaceQuarters(s);
                 check(Math.abs(now - before) <= 1, "steep step " + at);
                 before = now;
-            }
-            // Shapes stay inside their block, and every painted line of the road appears somewhere.
-            Set<Integer> kinds = new HashSet<>();
-            for (RoadCurve.Cell cell : cells.values()) {
-                int[] data = cell.shapes();
-                for (int i = 0; i < data.length;) {
-                    int kind = data[i] >> 8;
-                    int corners = data[i++] & 0xFF;
-                    kinds.add(kind);
-                    check(corners >= 3 && corners <= 8, "corners " + at);
-                    for (int c = 0; c < corners; c++, i++) {
-                        int cx = data[i] >> 16;
-                        int cz = data[i] & 0xFFFF;
-                        check(cx >= 0 && cx <= RoadCurve.UNITS && cz >= 0 && cz <= RoadCurve.UNITS, "outside " + at);
-                    }
-                }
-            }
-            if (!curve.isStraight()) {
-                check(!(columns.contains("y") || columns.contains("Y")) || kinds.contains(RoadCurve.YELLOW), "yellow " + at);
-                check(!(columns.contains("s")) || kinds.contains(RoadCurve.CURB), "curb " + at);
             }
         }
         check(built > 500, "too few roads " + built);

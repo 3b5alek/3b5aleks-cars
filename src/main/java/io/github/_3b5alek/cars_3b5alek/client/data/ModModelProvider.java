@@ -6,7 +6,6 @@ import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
-import io.github._3b5alek.cars_3b5alek.road.RoadCurveBlock;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
 import io.github._3b5alek.cars_3b5alek.road.RoadShape;
 import io.github._3b5alek.cars_3b5alek.road.RoadSide;
@@ -91,14 +90,6 @@ public class ModModelProvider extends ModelProvider {
                                 oriented(layered.get(layers + suffix(line, shape)), line, facing))));
 
         registerSidewalks(blockModels);
-
-        // Curved road: the same plain shapes. The lines and curbs are added by CurveRoadModel while the game runs.
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.ASPHALT_CURVE.get())
-                .with(PropertyDispatch.initial(RoadCurveBlock.LAYERS).generate(layers -> BlockModelGenerators
-                        .plainVariant(layers == 4 ? full.get("") : layered.get(String.valueOf(layers))))));
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.SIDEWALK_CURVE.get())
-                .with(PropertyDispatch.initial(RoadCurveBlock.LAYERS).generate(layers -> BlockModelGenerators
-                        .plainVariant(id("block/" + (layers == 4 ? "sidewalk" : "sidewalk_layer_" + layers))))));
 
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT.get(), full.get(""));
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT_LAYER.get(), layered.get("1"));

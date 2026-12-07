@@ -30,4 +30,23 @@ public class AsphaltBlock extends Block {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(RoadLine.PROPERTY, RoadShape.PROPERTY, FACING);
     }
+
+    /** The facing of a painted block whose line shape is turned this many quarter turns clockwise from north. */
+    static Direction facing(int quarterTurns) {
+        return switch (Math.floorMod(quarterTurns, 4)) {
+            case 1 -> Direction.EAST;
+            case 2 -> Direction.SOUTH;
+            case 3 -> Direction.WEST;
+            default -> Direction.NORTH;
+        };
+    }
+
+    static int quarterTurns(Direction facing) {
+        return switch (facing) {
+            case EAST -> 1;
+            case SOUTH -> 2;
+            case WEST -> 3;
+            default -> 0;
+        };
+    }
 }
