@@ -107,6 +107,10 @@ public class PaintRollerItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack itemStack, int ticksRemaining) {
+        // In singleplayer the client shares this class and the player's UUID with the server, so keep out of STROKES.
+        if (level.isClientSide()) {
+            return;
+        }
         Stroke stroke = STROKES.get(entity.getUUID());
         if (stroke == null || stroke.level != level) {
             return;
@@ -134,6 +138,10 @@ public class PaintRollerItem extends Item {
 
     @Override
     public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity entity, int remainingTime) {
+        // The client releases first; removing here would delete the stroke before the server paints it.
+        if (level.isClientSide()) {
+            return false;
+        }
         Stroke stroke = STROKES.remove(entity.getUUID());
         if (stroke == null || stroke.level != level || !(entity instanceof Player player) || !player.mayBuild()) {
             return false;
