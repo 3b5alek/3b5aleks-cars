@@ -22,7 +22,7 @@ public final class ModDataComponents {
 
     /** What a Road Tool is set to build. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<RoadToolSettings>> ROAD_TOOL =
-            COMPONENTS.registerComponentType("road_tool", builder -> builder
+            COMPONENTS.registerComponentType("road_tool_settings", builder -> builder
                     .persistent(RoadToolSettings.CODEC)
                     .networkSynchronized(RoadToolSettings.STREAM_CODEC));
 

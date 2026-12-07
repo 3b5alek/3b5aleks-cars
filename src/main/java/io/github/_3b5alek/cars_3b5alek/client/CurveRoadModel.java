@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
  * block's own saved data. The shapes become part of the chunk's mesh, so they cost nothing extra per frame.
  */
 final class CurveRoadModel implements DynamicBlockStateModel {
-    private static final float SURFACE_LIFT = 0.001F;
-    private static final float PAINT_LIFT = 0.002F;
+    private static final float SURFACE_LIFT = 0.005F;
+    private static final float PAINT_LIFT = 0.01F;
     private static final float CURB_HEIGHT = 0.25F;
 
     private final BlockStateModel base;

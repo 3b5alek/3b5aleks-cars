@@ -15,12 +15,13 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Places a planned road: fills gaps below, clears the space above, then lays asphalt, sidewalk and curbs.
- * Where it crosses asphalt that is already there, it leaves a junction: plain asphalt with no lines or curbs.
+ * Where it crosses or meets asphalt that is already there, it leaves a junction: plain asphalt with no lines
+ * or curbs, and never any sidewalk on top of the old road.
  */
 public final class RoadBuilder {
     private static final int FILL_DEPTH = 16;
     private static final int CLEARANCE = 5;
-    /** This close to either end, a road joins what is there instead of making a junction. */
+    /** This close to an end that carries on from a road, lines are painted over what is there. */
     private static final double END_ZONE = 0.75;
 
     private RoadBuilder() {
@@ -40,11 +41,19 @@ public final class RoadBuilder {
 
     /** @return how many blocks with something inside (chests and the like) were left standing in the way */
     public static int build(ServerLevel level, RoadCurve curve, List<RoadCurve.Cell> cells, String columns) {
-        // Look for crossings before anything changes.
+        // Look at what is already there before anything changes.
+        boolean carriesOnAtStart = carriesOn(level, curve, false);
+        boolean carriesOnAtEnd = carriesOn(level, curve, true);
         Set<BlockPos> junction = new HashSet<>();
+        Set<BlockPos> oldRoad = new HashSet<>();
         for (RoadCurve.Cell cell : cells) {
-            if (cell.s() > END_ZONE && cell.s() < curve.length() - END_ZONE
-                    && isAsphalt(level.getBlockState(surface(cell)))) {
+            if (!isAsphalt(level.getBlockState(surface(cell)))) {
+                continue;
+            }
+            oldRoad.add(surface(cell));
+            boolean joining = cell.s() <= END_ZONE && carriesOnAtStart
+                    || cell.s() >= curve.length() - END_ZONE && carriesOnAtEnd;
+            if (!joining) {
                 junction.add(surface(cell));
             }
         }
@@ -74,14 +83,33 @@ public final class RoadBuilder {
             }
         }
         for (RoadCurve.Cell cell : cells) {
-            // A sidewalk never closes off a road it crosses.
-            if (cell.sidewalk() && !junction.contains(surface(cell))) {
+            // A sidewalk never closes off a road that is already there.
+            if (cell.sidewalk() && !oldRoad.contains(surface(cell))) {
                 kept += curve.isStraight()
                         ? straightSidewalk(level, cell, columns)
                         : curved(level, surface(cell), ModBlocks.SIDEWALK_CURVE.get(), cell);
             }
         }
         return kept;
+    }
+
+    /**
+     * Whether an old road merely ends where this one does. If asphalt or sidewalk also lies two blocks further
+     * into the new road, the old one is being met from the side or overlapped, not carried on.
+     */
+    private static boolean carriesOn(ServerLevel level, RoadCurve curve, boolean atEnd) {
+        double wanted = atEnd ? curve.length() - 2 : 2;
+        for (RoadCurve.Sample sample : curve.samples()) {
+            if (sample.s() >= wanted) {
+                int y = Math.floorDiv(curve.surfaceQuarters(sample.s()) - 1, 4);
+                BlockState state = level.getBlockState(BlockPos.containing(sample.x(), y, sample.z()));
+                return !isAsphalt(state) && !(state.getBlock() instanceof SidewalkBlock
+                        || state.getBlock() instanceof SidewalkLayerBlock
+                        || state.getBlock() instanceof CurbBlock
+                        || state.getBlock() instanceof RoadCurveBlock);
+            }
+        }
+        return false;
     }
 
     /** Asphalt of any kind, including the curved block. */

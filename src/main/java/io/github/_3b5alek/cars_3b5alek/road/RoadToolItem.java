@@ -40,33 +40,28 @@ public class RoadToolItem extends Item {
         return tool.getOrDefault(ModDataComponents.ROAD_TOOL.get(), RoadToolSettings.DEFAULT);
     }
 
-    /** The point a click on this block would choose. Used for building and for the preview, so they agree. */
+    /**
+     * The point a click on this block would choose. Used for building and for the preview, so they agree.
+     * Facing along a road carries on from its centre line; facing across it starts a branch at the clicked block.
+     */
     public static Anchor anchor(Level level, BlockPos clicked, Player player) {
         double yaw = player.getYRot();
+        Anchor free = new Anchor(clicked.immutable(), RoadDirection.fromYaw(yaw));
         if (level.getBlockEntity(clicked) instanceof RoadCurveBlockEntity curve) {
-            // Step sideways from this block back onto the centre line.
-            double forwardX = -Math.sin(Math.toRadians(curve.heading()));
-            double forwardZ = Math.cos(Math.toRadians(curve.heading()));
-            double offset = curve.offset() / (double) RoadCurve.UNITS;
-            BlockPos centre = BlockPos.containing(clicked.getX() + 0.5 + forwardZ * offset, clicked.getY(),
-                    clicked.getZ() + 0.5 - forwardX * offset);
-            return new Anchor(centre, RoadDirection.along(curve.heading(), yaw));
+            return facesAlong(curve.heading(), yaw) ? onCurve(clicked, curve, yaw) : free;
         }
         BlockState state = level.getBlockState(clicked);
         if (!(state.getBlock() instanceof AsphaltBlock)) {
-            return new Anchor(clicked.immutable(), RoadDirection.fromYaw(yaw));
+            return free;
         }
-        boolean painted = state.getValue(RoadLine.PROPERTY) != RoadLine.NONE
-                && state.getValue(RoadShape.PROPERTY) == RoadShape.STRAIGHT;
-        Direction road = painted
-                ? state.getValue(AsphaltBlock.FACING)
-                : Direction.fromYRot(yaw);
-        int direction = painted ? RoadDirection.along(road.toYRot(), yaw) : RoadDirection.fromYaw(yaw);
-        return new Anchor(centreLine(level, clicked, road.getClockWise()), direction);
-    }
-
-    /** The nearest block across the road that carries a centre line, or the clicked block itself. */
-    private static BlockPos centreLine(Level level, BlockPos clicked, Direction across) {
+        if (isPainted(state)) {
+            Direction road = state.getValue(AsphaltBlock.FACING);
+            if (!facesAlong(road.toYRot(), yaw)) {
+                return free;
+            }
+        }
+        // Look to both sides for the line that marks the middle of the road.
+        Direction across = Direction.fromYRot(yaw).getClockWise();
         boolean[] open = {true, true};
         for (int distance = 0; distance <= CENTRE_SEARCH; distance++) {
             for (int side = 0; side < 2; side++) {
@@ -74,18 +69,49 @@ public class RoadToolItem extends Item {
                     continue;
                 }
                 BlockPos pos = clicked.relative(side == 0 ? across : across.getOpposite(), distance);
-                BlockState state = level.getBlockState(pos);
-                if (!(state.getBlock() instanceof AsphaltBlock)) {
+                if (level.getBlockEntity(pos) instanceof RoadCurveBlockEntity curve) {
+                    return facesAlong(curve.heading(), yaw) ? onCurve(pos, curve, yaw) : free;
+                }
+                BlockState there = level.getBlockState(pos);
+                if (!(there.getBlock() instanceof AsphaltBlock)) {
                     open[side] = false;
                     continue;
                 }
-                RoadLine line = state.getValue(RoadLine.PROPERTY);
-                if (line == RoadLine.CENTRE_DASHED || line == RoadLine.CENTRE_SOLID) {
-                    return pos.immutable();
+                RoadLine line = there.getValue(RoadLine.PROPERTY);
+                if (isPainted(there) && (line == RoadLine.CENTRE_DASHED || line == RoadLine.CENTRE_SOLID)) {
+                    double road = there.getValue(AsphaltBlock.FACING).toYRot();
+                    return facesAlong(road, yaw)
+                            ? new Anchor(pos.immutable(), RoadDirection.along(road, yaw))
+                            : free;
                 }
             }
         }
-        return clicked.immutable();
+        if (isPainted(state)) {
+            return new Anchor(clicked.immutable(),
+                    RoadDirection.along(state.getValue(AsphaltBlock.FACING).toYRot(), yaw));
+        }
+        return free;
+    }
+
+    private static boolean isPainted(BlockState state) {
+        return state.getValue(RoadLine.PROPERTY) != RoadLine.NONE
+                && state.getValue(RoadShape.PROPERTY) == RoadShape.STRAIGHT;
+    }
+
+    /** True if the player looks roughly up or down this road rather than across it. */
+    private static boolean facesAlong(double roadYaw, double playerYaw) {
+        double difference = Math.floorMod(Math.round(playerYaw - roadYaw), 180L);
+        return Math.min(difference, 180 - difference) <= 60;
+    }
+
+    /** Steps sideways from a curve block back onto the centre line it remembers. */
+    private static Anchor onCurve(BlockPos pos, RoadCurveBlockEntity curve, double yaw) {
+        double forwardX = -Math.sin(Math.toRadians(curve.heading()));
+        double forwardZ = Math.cos(Math.toRadians(curve.heading()));
+        double offset = curve.offset() / (double) RoadCurve.UNITS;
+        BlockPos centre = BlockPos.containing(pos.getX() + 0.5 + forwardZ * offset, pos.getY(),
+                pos.getZ() + 0.5 - forwardX * offset);
+        return new Anchor(centre, RoadDirection.along(curve.heading(), yaw));
     }
 
     public static RoadCurve curve(Anchor start, Anchor end, String columns) {
