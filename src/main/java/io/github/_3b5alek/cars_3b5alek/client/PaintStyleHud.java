@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * While a paint roller is held, shows every line style as a picture above the hotbar and frames the chosen one.
+ * While sneaking with a paint roller, shows every line style as a picture above the hotbar and frames the chosen one.
  * It only draws: the style itself is changed by the server and arrives here on the roller.
  */
 @EventBusSubscriber(modid = CarsMod.MODID, value = Dist.CLIENT)
@@ -45,7 +45,8 @@ public final class PaintStyleHud {
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || player.isSpectator() || minecraft.gui.hud.isHidden()) {
+        if (player == null || player.isSpectator() || !player.isShiftKeyDown()
+                || minecraft.gui.hud.isHidden()) {
             return;
         }
         ItemStack roller = heldRoller(player);
