@@ -104,6 +104,11 @@ neoForge {
     }
 }
 
+// Gradle does not forward keyboard input by default; the dedicated server needs it for console commands
+tasks.withType(JavaExec).matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
+}
+
 // Sets up a dependency configuration called 'localRuntime'.
 // This configuration should be used instead of 'runtimeOnly' to declare
 // a dependency that will be present for runtime testing but that is
