@@ -6,7 +6,7 @@ import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
-import java.util.EnumMap;
+import io.github._3b5alek.cars_3b5alek.road.RoadShape;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -34,49 +34,59 @@ public class ModModelProvider extends ModelProvider {
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         Material plain = texture("asphalt");
 
-        // Full blocks: one model per line style.
-        Map<RoadLine, Identifier> full = new EnumMap<>(RoadLine.class);
+        // Full blocks: one model per line style and shape. Unpainted asphalt has a single model.
+        Map<String, Identifier> full = new HashMap<>();
+        full.put("", ModelTemplates.CUBE_ALL.create(id("block/asphalt"),
+                new TextureMapping().put(TextureSlot.ALL, plain), blockModels.modelOutput));
         for (RoadLine line : RoadLine.values()) {
-            Identifier target = id("block/asphalt" + suffix(line));
             if (line == RoadLine.NONE) {
-                full.put(line, ModelTemplates.CUBE_ALL.create(target,
-                        new TextureMapping().put(TextureSlot.ALL, plain), blockModels.modelOutput));
-            } else {
-                full.put(line, ModelTemplates.CUBE_BOTTOM_TOP.create(target,
+                continue;
+            }
+            for (RoadShape shape : RoadShape.values()) {
+                String suffix = suffix(line, shape);
+                full.put(suffix, ModelTemplates.CUBE_BOTTOM_TOP.create(id("block/asphalt" + suffix),
                         new TextureMapping()
-                                .put(TextureSlot.TOP, texture("asphalt" + suffix(line)))
+                                .put(TextureSlot.TOP, texture("asphalt" + suffix))
                                 .put(TextureSlot.BOTTOM, plain)
                                 .put(TextureSlot.SIDE, plain),
                         blockModels.modelOutput));
             }
         }
 
-        // Layers: one model per height and line style, on hand-written parent shapes.
+        // Layers: one model per height, line style and shape, on hand-written parent shapes.
         Map<String, Identifier> layered = new HashMap<>();
         for (int layers = 1; layers <= AsphaltLayerBlock.MAX_LAYERS; layers++) {
             ModelTemplate shape = new ModelTemplate(
                     Optional.of(id("block/template_asphalt_layer_" + layers)), Optional.empty(),
                     TextureSlot.TOP, TextureSlot.SIDE, TextureSlot.PARTICLE);
             for (RoadLine line : RoadLine.values()) {
-                TextureMapping textures = new TextureMapping()
-                        .put(TextureSlot.TOP, texture("asphalt" + suffix(line)))
-                        .put(TextureSlot.SIDE, plain)
-                        .put(TextureSlot.PARTICLE, plain);
-                layered.put(layers + suffix(line), shape.create(
-                        id("block/asphalt_layer_" + layers + suffix(line)), textures, blockModels.modelOutput));
+                for (RoadShape lineShape : RoadShape.values()) {
+                    String suffix = suffix(line, lineShape);
+                    if (layered.containsKey(layers + suffix)) {
+                        continue;
+                    }
+                    TextureMapping textures = new TextureMapping()
+                            .put(TextureSlot.TOP, texture("asphalt" + suffix))
+                            .put(TextureSlot.SIDE, plain)
+                            .put(TextureSlot.PARTICLE, plain);
+                    layered.put(layers + suffix, shape.create(
+                            id("block/asphalt_layer_" + layers + suffix), textures, blockModels.modelOutput));
+                }
             }
         }
 
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.ASPHALT.get())
-                .with(PropertyDispatch.initial(RoadLine.PROPERTY, AsphaltBlock.FACING)
-                        .generate((line, facing) -> oriented(full.get(line), line, facing))));
+                .with(PropertyDispatch.initial(RoadLine.PROPERTY, RoadShape.PROPERTY, AsphaltBlock.FACING)
+                        .generate((line, shape, facing) ->
+                                oriented(full.get(suffix(line, shape)), line, facing))));
 
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.ASPHALT_LAYER.get())
-                .with(PropertyDispatch.initial(AsphaltLayerBlock.LAYERS, RoadLine.PROPERTY, AsphaltBlock.FACING)
-                        .generate((layers, line, facing) ->
-                                oriented(layered.get(layers + suffix(line)), line, facing))));
+                .with(PropertyDispatch
+                        .initial(AsphaltLayerBlock.LAYERS, RoadLine.PROPERTY, RoadShape.PROPERTY, AsphaltBlock.FACING)
+                        .generate((layers, line, shape, facing) ->
+                                oriented(layered.get(layers + suffix(line, shape)), line, facing))));
 
-        blockModels.registerSimpleItemModel(ModBlocks.ASPHALT.get(), full.get(RoadLine.NONE));
+        blockModels.registerSimpleItemModel(ModBlocks.ASPHALT.get(), full.get(""));
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT_LAYER.get(), layered.get("1"));
         itemModels.generateFlatItem(ModItems.PAINT_ROLLER.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
     }
@@ -87,11 +97,21 @@ public class ModModelProvider extends ModelProvider {
             return BlockModelGenerators.createRotatedVariants(BlockModelGenerators.plainModel(model));
         }
         MultiVariant variant = BlockModelGenerators.plainVariant(model);
-        return facing.getAxis() == Direction.Axis.X ? variant.with(BlockModelGenerators.Y_ROT_90) : variant;
+        return switch (facing) {
+            case EAST -> variant.with(BlockModelGenerators.Y_ROT_90);
+            case SOUTH -> variant.with(BlockModelGenerators.Y_ROT_180);
+            case WEST -> variant.with(BlockModelGenerators.Y_ROT_270);
+            default -> variant;
+        };
     }
 
-    private static String suffix(RoadLine line) {
-        return line == RoadLine.NONE ? "" : "_" + line.getSerializedName();
+    /** Texture and model name ending: nothing for plain asphalt, and no shape word for a straight line. */
+    private static String suffix(RoadLine line, RoadShape shape) {
+        if (line == RoadLine.NONE) {
+            return "";
+        }
+        String base = "_" + line.getSerializedName();
+        return shape == RoadShape.STRAIGHT ? base : base + "_" + shape.getSerializedName();
     }
 
     private static Identifier id(String path) {

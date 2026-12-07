@@ -29,11 +29,30 @@ foreach ($i in 1..7) {
 foreach ($i in 1..9) { $plain.SetPixel($r.Next(16), $r.Next(16), (New-Grey ($r.Next(82, 100)))) }
 Save-Png $plain (Join-Path $assets 'textures\block\asphalt.png')
 
-# Yellow dashed centre line, running north-south (top to bottom of the texture)
-$dashed = New-Object System.Drawing.Bitmap $plain
-$r = New-Object System.Random 2
-foreach ($x in 7, 8) { foreach ($y in 3..12) { $n = $r.Next(-9, 6); $dashed.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, 229 + $n, 181 + $n, 41 + $n)) } }
-Save-Png $dashed (Join-Path $assets 'textures\block\asphalt_centre_dashed.png')
+# Yellow dashed centre line. Each shape runs from the block centre towards two of eight directions
+# (north is the top of the texture). The dash stops short of the block edge, so neighbours show a gap.
+$ends = @{ n = @(8, 0); s = @(8, 16); ne = @(16, 0); sw = @(0, 16); nw = @(0, 0) }
+$shapes = @{ '' = @('s', 'n'); '_diagonal' = @('sw', 'ne'); '_bend_left' = @('s', 'nw'); '_bend_right' = @('s', 'ne') }
+foreach ($name in $shapes.Keys) {
+    $tile = New-Object System.Drawing.Bitmap $plain
+    $r = New-Object System.Random 2
+    for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
+        $px = $x + 0.5 - 8; $py = $y + 0.5 - 8
+        foreach ($end in $shapes[$name]) {
+            $dx = $ends[$end][0] - 8; $dy = $ends[$end][1] - 8
+            $length = [math]::Sqrt($dx * $dx + $dy * $dy)
+            $along = ($px * $dx + $py * $dy) / $length
+            $across = [math]::Abs($px * $dy - $py * $dx) / $length
+            $dash = if ($length -gt 9) { 7.0 } else { 5.0 }
+            if ($along -ge -0.5 -and $along -le $dash -and $across -le 1.0) {
+                $n = $r.Next(-9, 6)
+                $tile.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, 229 + $n, 181 + $n, 41 + $n))
+                break
+            }
+        }
+    } }
+    Save-Png $tile (Join-Path $assets "textures\block\asphalt_centre_dashed$name.png")
+}
 
 # Paint roller item (placeholder drawing)
 $roller = New-Object System.Drawing.Bitmap 16, 16

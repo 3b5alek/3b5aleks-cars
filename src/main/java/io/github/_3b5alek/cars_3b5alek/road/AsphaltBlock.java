@@ -17,6 +17,7 @@ public class AsphaltBlock extends Block {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(RoadLine.PROPERTY, RoadLine.NONE)
+                .setValue(RoadShape.PROPERTY, RoadShape.STRAIGHT)
                 .setValue(FACING, Direction.NORTH));
     }
 
@@ -27,6 +28,6 @@ public class AsphaltBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(RoadLine.PROPERTY, FACING);
+        builder.add(RoadLine.PROPERTY, RoadShape.PROPERTY, FACING);
     }
 }

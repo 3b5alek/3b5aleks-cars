@@ -62,6 +62,7 @@ public class AsphaltLayerBlock extends AsphaltBlock {
         }
         return ModBlocks.ASPHALT.get().defaultBlockState()
                 .setValue(RoadLine.PROPERTY, existing.getValue(RoadLine.PROPERTY))
+                .setValue(RoadShape.PROPERTY, existing.getValue(RoadShape.PROPERTY))
                 .setValue(FACING, existing.getValue(FACING));
     }
 

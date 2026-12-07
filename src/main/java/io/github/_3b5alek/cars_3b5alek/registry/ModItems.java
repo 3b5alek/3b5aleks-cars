@@ -2,7 +2,9 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.component.UseEffects;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -16,7 +18,9 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("asphalt_layer", ModBlocks.ASPHALT_LAYER);
 
     public static final DeferredItem<PaintRollerItem> PAINT_ROLLER =
-            ITEMS.registerItem("paint_roller", PaintRollerItem::new, properties -> properties.durability(128));
+            ITEMS.registerItem("paint_roller", PaintRollerItem::new, properties -> properties.durability(128)
+                    // Holding the button to draw must not slow the player down.
+                    .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1.0F)));
 
     private ModItems() {
     }
