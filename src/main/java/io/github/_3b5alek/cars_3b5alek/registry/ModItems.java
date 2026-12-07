@@ -17,6 +17,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ASPHALT_LAYER =
             ITEMS.registerSimpleBlockItem("asphalt_layer", ModBlocks.ASPHALT_LAYER);
 
+    public static final DeferredItem<BlockItem> SIDEWALK =
+            ITEMS.registerSimpleBlockItem("sidewalk", ModBlocks.SIDEWALK);
+
+    public static final DeferredItem<BlockItem> CURB =
+            ITEMS.registerSimpleBlockItem("curb", ModBlocks.CURB);
+
     public static final DeferredItem<PaintRollerItem> PAINT_ROLLER =
             ITEMS.registerItem("paint_roller", PaintRollerItem::new, properties -> properties.durability(128)
                     // Holding the button to draw must not slow the player down.

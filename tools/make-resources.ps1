@@ -65,6 +65,24 @@ foreach ($style in $styles.Keys) {
     }
 }
 
+# Sidewalk "A, concrete slabs" (same pixels as the approved draft, seed 11) and the lighter curb concrete
+$r = New-Object System.Random 11
+$walk = New-Object System.Drawing.Bitmap 16, 16
+for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
+    $n = $r.Next(-4, 5)
+    $v = if (($x % 8) -eq 7 -or ($y % 8) -eq 7) { 122 } else { 158 + $n }
+    $walk.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, $v, $v, ($v - 4)))
+} }
+Save-Png $walk (Join-Path $assets 'textures\block\sidewalk.png')
+$r = New-Object System.Random 13
+$stone = New-Object System.Drawing.Bitmap 16, 16
+for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
+    $v = 208 + $r.Next(-5, 6)
+    if (($x % 8) -eq 7) { $v -= 34 }
+    $stone.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, $v, $v, ($v - 8)))
+} }
+Save-Png $stone (Join-Path $assets 'textures\block\curb.png')
+
 # Paint roller item (placeholder drawing)
 $roller = New-Object System.Drawing.Bitmap 16, 16
 $art = @(
@@ -114,7 +132,46 @@ $sides
 "@
 }
 
+# ---- Curb shape: a strip 4 wide and 4 high along the north side ----
+Write-Text (Join-Path $assets 'models\block\template_curb.json') @"
+{
+  "parent": "minecraft:block/block",
+  "textures": { "particle": "#all" },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 4, 4],
+      "faces": {
+        "down": { "uv": [0, 12, 16, 16], "texture": "#all", "cullface": "down" },
+        "up": { "uv": [0, 0, 16, 4], "texture": "#all" },
+        "north": { "uv": [0, 12, 16, 16], "texture": "#all", "cullface": "north" },
+        "south": { "uv": [0, 12, 16, 16], "texture": "#all" },
+        "west": { "uv": [0, 12, 4, 16], "texture": "#all", "cullface": "west" },
+        "east": { "uv": [12, 12, 16, 16], "texture": "#all", "cullface": "east" }
+      }
+    }
+  ]
+}
+"@
+
 # ---- Recipes (placeholders until balancing) ----
+Write-Text (Join-Path $data 'recipe\sidewalk.json') @"
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": ["minecraft:stone", "minecraft:sand", "minecraft:gravel"],
+  "result": { "id": "$($mod):sidewalk", "count": 4 }
+}
+"@
+Write-Text (Join-Path $data 'recipe\curb.json') @"
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": { "#": "$($mod):sidewalk" },
+  "pattern": ["###"],
+  "result": { "id": "$($mod):curb", "count": 12 }
+}
+"@
 Write-Text (Join-Path $data 'recipe\asphalt.json') @"
 {
   "type": "minecraft:crafting_shaped",
@@ -178,8 +235,24 @@ $counts,
 }
 "@
 
+foreach ($name in 'sidewalk', 'curb') {
+    Write-Text (Join-Path $data "loot_table\blocks\$name.json") @"
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [ { "type": "minecraft:item", "name": "$($mod):$name", "modifier": { "type": "minecraft:explosion_decay" } } ]
+    }
+  ],
+  "random_sequence": "$($mod):blocks/$name"
+}
+"@
+}
+
 # ---- Tags: labels on blocks ----
 $both = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`"]`n}"
-Write-Text (Join-Path $res 'data\minecraft\tags\block\mineable\pickaxe.json') $both
+$mineable = "{`n  `"values`": [`"$($mod):asphalt`", `"$($mod):asphalt_layer`", `"$($mod):sidewalk`", `"$($mod):curb`"]`n}"
+Write-Text (Join-Path $res 'data\minecraft\tags\block\mineable\pickaxe.json') $mineable
 Write-Text (Join-Path $data 'tags\block\fast_road.json') $both
 "resources written under $res"

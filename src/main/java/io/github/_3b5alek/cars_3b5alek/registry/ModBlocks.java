@@ -3,6 +3,8 @@ package io.github._3b5alek.cars_3b5alek.registry;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
+import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -17,6 +19,19 @@ public final class ModBlocks {
 
     public static final DeferredBlock<AsphaltLayerBlock> ASPHALT_LAYER =
             BLOCKS.registerBlock("asphalt_layer", AsphaltLayerBlock::new, ModBlocks::asphaltProperties);
+
+    public static final DeferredBlock<Block> SIDEWALK =
+            BLOCKS.registerSimpleBlock("sidewalk", ModBlocks::concreteProperties);
+
+    public static final DeferredBlock<CurbBlock> CURB =
+            BLOCKS.registerBlock("curb", CurbBlock::new, ModBlocks::concreteProperties);
+
+    private static BlockBehaviour.Properties concreteProperties(BlockBehaviour.Properties properties) {
+        return properties.mapColor(MapColor.STONE)
+                .strength(1.5F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.STONE);
+    }
 
     private static BlockBehaviour.Properties asphaltProperties(BlockBehaviour.Properties properties) {
         return properties.mapColor(MapColor.COLOR_GRAY)

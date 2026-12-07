@@ -17,6 +17,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("itemGroup." + CarsMod.MODID, "3b5alek's Cars");
         addBlock(ModBlocks.ASPHALT, "Asphalt");
         addBlock(ModBlocks.ASPHALT_LAYER, "Asphalt Layer");
+        addBlock(ModBlocks.SIDEWALK, "Sidewalk");
+        addBlock(ModBlocks.CURB, "Curb");
         addItem(ModItems.PAINT_ROLLER, "Paint Roller");
         addLine(RoadLine.CENTRE_DASHED, "Yellow", "dashed");
         addLine(RoadLine.CENTRE_SOLID, "Yellow", "solid");

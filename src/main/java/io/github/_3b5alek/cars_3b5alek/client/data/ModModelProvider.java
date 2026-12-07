@@ -5,6 +5,7 @@ import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
+import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
 import io.github._3b5alek.cars_3b5alek.road.RoadShape;
 import java.util.HashMap;
@@ -86,6 +87,20 @@ public class ModModelProvider extends ModelProvider {
                         .generate((layers, line, shape, facing) ->
                                 oriented(layered.get(layers + suffix(line, shape)), line, facing))));
 
+        Identifier sidewalk = ModelTemplates.CUBE_ALL.create(id("block/sidewalk"),
+                new TextureMapping().put(TextureSlot.ALL, texture("sidewalk")), blockModels.modelOutput);
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(
+                ModBlocks.SIDEWALK.get(), BlockModelGenerators.plainVariant(sidewalk)));
+        blockModels.registerSimpleItemModel(ModBlocks.SIDEWALK.get(), sidewalk);
+
+        // The curb strip is drawn along the north side and turned to its facing.
+        Identifier curb = new ModelTemplate(Optional.of(id("block/template_curb")), Optional.empty(), TextureSlot.ALL)
+                .create(id("block/curb"), new TextureMapping().put(TextureSlot.ALL, texture("curb")),
+                        blockModels.modelOutput);
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.CURB.get())
+                .with(PropertyDispatch.initial(CurbBlock.FACING).generate(facing -> turned(curb, facing))));
+        blockModels.registerSimpleItemModel(ModBlocks.CURB.get(), curb);
+
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT.get(), full.get(""));
         blockModels.registerSimpleItemModel(ModBlocks.ASPHALT_LAYER.get(), layered.get("1"));
         itemModels.generateFlatItem(ModItems.PAINT_ROLLER.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -96,6 +111,10 @@ public class ModModelProvider extends ModelProvider {
         if (line == RoadLine.NONE) {
             return BlockModelGenerators.createRotatedVariants(BlockModelGenerators.plainModel(model));
         }
+        return turned(model, facing);
+    }
+
+    private static MultiVariant turned(Identifier model, Direction facing) {
         MultiVariant variant = BlockModelGenerators.plainVariant(model);
         return switch (facing) {
             case EAST -> variant.with(BlockModelGenerators.Y_ROT_90);

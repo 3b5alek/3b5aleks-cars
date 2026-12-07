@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": ["minecraft:stone", "minecraft:sand", "minecraft:gravel"],
+  "result": { "id": "cars_3b5alek:sidewalk", "count": 4 }
+}
