@@ -1,0 +1,23 @@
+package io.github._3b5alek.cars_3b5alek.registry;
+
+import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.road.RoadLine;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Data components: extra information saved on one particular item stack. */
+public final class ModDataComponents {
+    public static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, CarsMod.MODID);
+
+    /** The line style a paint roller is set to. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RoadLine>> ROAD_LINE =
+            COMPONENTS.registerComponentType("road_line", builder -> builder
+                    .persistent(RoadLine.CODEC)
+                    .networkSynchronized(RoadLine.STREAM_CODEC));
+
+    private ModDataComponents() {
+    }
+}

@@ -16,6 +16,54 @@
       "model": "cars_3b5alek:block/asphalt_centre_dashed",
       "y": 90
     },
+    "facing=east,line=centre_solid,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_bend_left",
+      "y": 90
+    },
+    "facing=east,line=centre_solid,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_bend_right",
+      "y": 90
+    },
+    "facing=east,line=centre_solid,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_diagonal",
+      "y": 90
+    },
+    "facing=east,line=centre_solid,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid",
+      "y": 90
+    },
+    "facing=east,line=edge_solid,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_bend_left",
+      "y": 90
+    },
+    "facing=east,line=edge_solid,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_bend_right",
+      "y": 90
+    },
+    "facing=east,line=edge_solid,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_diagonal",
+      "y": 90
+    },
+    "facing=east,line=edge_solid,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid",
+      "y": 90
+    },
+    "facing=east,line=lane_dashed,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_bend_left",
+      "y": 90
+    },
+    "facing=east,line=lane_dashed,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_bend_right",
+      "y": 90
+    },
+    "facing=east,line=lane_dashed,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_diagonal",
+      "y": 90
+    },
+    "facing=east,line=lane_dashed,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed",
+      "y": 90
+    },
     "facing=east,line=none,shape=bend_left": [
       {
         "model": "cars_3b5alek:block/asphalt"
@@ -95,6 +143,42 @@
     },
     "facing=north,line=centre_dashed,shape=straight": {
       "model": "cars_3b5alek:block/asphalt_centre_dashed"
+    },
+    "facing=north,line=centre_solid,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_bend_left"
+    },
+    "facing=north,line=centre_solid,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_bend_right"
+    },
+    "facing=north,line=centre_solid,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_diagonal"
+    },
+    "facing=north,line=centre_solid,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid"
+    },
+    "facing=north,line=edge_solid,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_bend_left"
+    },
+    "facing=north,line=edge_solid,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_bend_right"
+    },
+    "facing=north,line=edge_solid,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_diagonal"
+    },
+    "facing=north,line=edge_solid,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid"
+    },
+    "facing=north,line=lane_dashed,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_bend_left"
+    },
+    "facing=north,line=lane_dashed,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_bend_right"
+    },
+    "facing=north,line=lane_dashed,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_diagonal"
+    },
+    "facing=north,line=lane_dashed,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed"
     },
     "facing=north,line=none,shape=bend_left": [
       {
@@ -180,6 +264,54 @@
       "model": "cars_3b5alek:block/asphalt_centre_dashed",
       "y": 180
     },
+    "facing=south,line=centre_solid,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_bend_left",
+      "y": 180
+    },
+    "facing=south,line=centre_solid,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_bend_right",
+      "y": 180
+    },
+    "facing=south,line=centre_solid,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_diagonal",
+      "y": 180
+    },
+    "facing=south,line=centre_solid,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid",
+      "y": 180
+    },
+    "facing=south,line=edge_solid,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_bend_left",
+      "y": 180
+    },
+    "facing=south,line=edge_solid,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_bend_right",
+      "y": 180
+    },
+    "facing=south,line=edge_solid,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_diagonal",
+      "y": 180
+    },
+    "facing=south,line=edge_solid,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid",
+      "y": 180
+    },
+    "facing=south,line=lane_dashed,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_bend_left",
+      "y": 180
+    },
+    "facing=south,line=lane_dashed,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_bend_right",
+      "y": 180
+    },
+    "facing=south,line=lane_dashed,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_diagonal",
+      "y": 180
+    },
+    "facing=south,line=lane_dashed,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed",
+      "y": 180
+    },
     "facing=south,line=none,shape=bend_left": [
       {
         "model": "cars_3b5alek:block/asphalt"
@@ -262,6 +394,54 @@
     },
     "facing=west,line=centre_dashed,shape=straight": {
       "model": "cars_3b5alek:block/asphalt_centre_dashed",
+      "y": 270
+    },
+    "facing=west,line=centre_solid,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_bend_left",
+      "y": 270
+    },
+    "facing=west,line=centre_solid,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_bend_right",
+      "y": 270
+    },
+    "facing=west,line=centre_solid,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid_diagonal",
+      "y": 270
+    },
+    "facing=west,line=centre_solid,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_centre_solid",
+      "y": 270
+    },
+    "facing=west,line=edge_solid,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_bend_left",
+      "y": 270
+    },
+    "facing=west,line=edge_solid,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_bend_right",
+      "y": 270
+    },
+    "facing=west,line=edge_solid,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid_diagonal",
+      "y": 270
+    },
+    "facing=west,line=edge_solid,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_edge_solid",
+      "y": 270
+    },
+    "facing=west,line=lane_dashed,shape=bend_left": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_bend_left",
+      "y": 270
+    },
+    "facing=west,line=lane_dashed,shape=bend_right": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_bend_right",
+      "y": 270
+    },
+    "facing=west,line=lane_dashed,shape=diagonal": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed_diagonal",
+      "y": 270
+    },
+    "facing=west,line=lane_dashed,shape=straight": {
+      "model": "cars_3b5alek:block/asphalt_lane_dashed",
       "y": 270
     },
     "facing=west,line=none,shape=bend_left": [

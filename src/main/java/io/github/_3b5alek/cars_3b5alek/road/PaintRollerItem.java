@@ -1,5 +1,7 @@
 package io.github._3b5alek.cars_3b5alek.road;
 
+import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,7 +10,9 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +29,7 @@ import net.minecraft.world.phys.HitResult;
 /**
  * Hold right-click on asphalt, sweep your view or walk along the road, then release to paint the whole path.
  * A tap paints one block. Starting while sneaking erases instead.
+ * Sneak + right-click away from asphalt switches the line style, which is saved on the roller.
  *
  * <p>The server follows the player's view and does all the painting, so a client cannot choose blocks by itself.
  */
@@ -41,12 +46,15 @@ public class PaintRollerItem extends Item {
         final List<StrokePath.Cell> path = new ArrayList<>();
         final Map<StrokePath.Cell, Integer> heights = new HashMap<>();
         final boolean erase;
+        /** The style chosen when the stroke started. */
+        final RoadLine line;
         final ServerLevel level;
         int lastY;
 
-        Stroke(ServerLevel level, boolean erase) {
+        Stroke(ServerLevel level, boolean erase, RoadLine line) {
             this.level = level;
             this.erase = erase;
+            this.line = line;
         }
 
         void add(BlockPos pos) {
@@ -87,12 +95,33 @@ public class PaintRollerItem extends Item {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel serverLevel) {
-            Stroke stroke = new Stroke(serverLevel, player.isSecondaryUseActive());
+            Stroke stroke = new Stroke(serverLevel, player.isSecondaryUseActive(), style(context.getItemInHand()));
             stroke.add(context.getClickedPos());
             STROKES.put(player.getUUID(), stroke);
         }
         player.startUsingItem(context.getHand());
         return InteractionResult.CONSUME;
+    }
+
+    /** Reached when the click was not on asphalt: in the air, or on any other block. */
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (!player.isSecondaryUseActive()) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide()) {
+            ItemStack roller = player.getItemInHand(hand);
+            RoadLine next = style(roller).nextPaint();
+            roller.set(ModDataComponents.ROAD_LINE.get(), next);
+            player.sendOverlayMessage(Component.translatable("message." + CarsMod.MODID + ".paint_style",
+                    Component.translatable("line." + CarsMod.MODID + "." + next.getSerializedName())));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** A new roller carries no style yet and paints the yellow dashed centre line. */
+    private static RoadLine style(ItemStack roller) {
+        return roller.getOrDefault(ModDataComponents.ROAD_LINE.get(), RoadLine.CENTRE_DASHED);
     }
 
     @Override
@@ -173,7 +202,7 @@ public class PaintRollerItem extends Item {
             BlockState state = stroke.level.getBlockState(pos);
             BlockState next = stroke.erase
                     ? state.setValue(RoadLine.PROPERTY, RoadLine.NONE).setValue(RoadShape.PROPERTY, RoadShape.STRAIGHT)
-                    : state.setValue(RoadLine.PROPERTY, RoadLine.CENTRE_DASHED)
+                    : state.setValue(RoadLine.PROPERTY, stroke.line)
                             .setValue(RoadShape.PROPERTY, pieces.get(i).shape())
                             .setValue(AsphaltBlock.FACING, facingFor(pieces.get(i).quarterTurns()));
             if (next != state) {

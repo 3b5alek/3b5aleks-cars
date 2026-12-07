@@ -1,0 +1,8 @@
+{
+  "parent": "cars_3b5alek:block/template_asphalt_layer_2",
+  "textures": {
+    "particle": "cars_3b5alek:block/asphalt",
+    "side": "cars_3b5alek:block/asphalt",
+    "top": "cars_3b5alek:block/asphalt_centre_solid_bend_left"
+  }
+}

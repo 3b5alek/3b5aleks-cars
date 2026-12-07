@@ -3,6 +3,7 @@ package io.github._3b5alek.cars_3b5alek;
 import com.mojang.logging.LogUtils;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModCreativeTabs;
+import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -19,6 +20,7 @@ public class CarsMod {
 
     public CarsMod(IEventBus modEventBus, ModContainer modContainer) {
         LOGGER.info("3b5alek's Cars is loading");
+        ModDataComponents.COMPONENTS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
