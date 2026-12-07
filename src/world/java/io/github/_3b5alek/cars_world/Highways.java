@@ -58,10 +58,10 @@ public final class Highways {
                 .executes(Highways::find));
     }
 
-    private static final ResourceKey<PlacedFeature> HIGHWAY = ResourceKey.create(Registries.PLACED_FEATURE,
+    public static final ResourceKey<PlacedFeature> HIGHWAY = ResourceKey.create(Registries.PLACED_FEATURE,
             Identifier.fromNamespaceAndPath(CarsWorldMod.MODID, "highway"));
 
-    /** Whether any biome of this world places highways; the default flat world places nothing. */
+    /** Whether any biome of this world places highways. */
     private static boolean generatesRoads(ServerLevel level) {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         return generator.getBiomeSource().possibleBiomes().stream()
@@ -77,7 +77,7 @@ public final class Highways {
         CommandSourceStack source = context.getSource();
         if (!generatesRoads(source.getServer().getLevel(Level.OVERWORLD))) {
             source.sendFailure(Component.literal("This world does not generate highways. "
-                    + "A flat world needs a preset with decorations."));
+                    + "Flat worlds topped with water or nothing have none."));
             return 0;
         }
         RoadNetwork network = network(source.getServer().getLevel(Level.OVERWORLD));

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "io.github._3b5alek.cars_world.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["FlatRoadsMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

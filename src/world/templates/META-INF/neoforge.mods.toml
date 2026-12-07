@@ -29,3 +29,6 @@ Add-on for 3b5alek's Cars: highways, streets, bridges, tunnels and building lots
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+[[mixins]]
+config="${world_mod_id}.mixins.json"
