@@ -81,6 +81,16 @@ public class PaintRollerItem extends Item {
         }
     }
 
+    /** Drops a half-drawn stroke, for a player who leaves while holding the button. */
+    static void forget(UUID player) {
+        STROKES.remove(player);
+    }
+
+    /** Drops every stroke when a server stops; singleplayer would otherwise keep the old world in memory. */
+    static void forgetAll() {
+        STROKES.clear();
+    }
+
     public PaintRollerItem(Item.Properties properties) {
         super(properties);
     }
