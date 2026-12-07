@@ -90,6 +90,23 @@ public final class Highways {
                 }
             }
         }
+        // City lots are rare, so look further for one, ring by ring.
+        for (int ring = 3; ring <= 5 && found[5] == null; ring++) {
+            for (int i = ci - ring; i <= ci + ring; i++) {
+                for (int j = cj - ring; j <= cj + ring; j++) {
+                    if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) != ring) {
+                        continue;
+                    }
+                    for (boolean east : new boolean[] {true, false}) {
+                        for (RoadNetwork.Branch branch : network.highway(i, j, east).branches()) {
+                            if (branch.lotHalf() > 40) {
+                                point(found, closest, 5, branch.road(), branch.road().length() - 4, x, z);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         for (int kind = 0; kind < NAMES.length; kind++) {
             int[] at = found[kind];
             String text = at == null ? NAMES[kind] + ": none nearby"

@@ -647,7 +647,7 @@ public final class RoadNetwork {
                 }
                 double nearest = flat.nearest(village.x(), village.z())[1];
                 // The closest spot beside the village where the highway runs on the ground.
-                for (int offset = 0; offset <= 128; offset += 8) {
+                for (int offset = 0; offset <= 200; offset += 8) {
                     Road street = null;
                     double at = 0;
                     for (int sign : new int[] {1, -1}) {
@@ -693,7 +693,7 @@ public final class RoadNetwork {
             ends.sort(Comparator.<double[]>comparingDouble(e -> e[2]).thenComparingDouble(e -> e[0])
                     .thenComparingDouble(e -> e[1]));
             String columns = RoadType.STREET.columns(RoadType.STREET.defaultWidth());
-            for (double[] end : ends.subList(0, Math.min(8, ends.size()))) {
+            for (double[] end : ends.subList(0, Math.min(32, ends.size()))) {
                 if (end[2] < HALF + 8 || end[2] > VILLAGE_RANGE + 60) {
                     continue;
                 }
@@ -711,7 +711,7 @@ public final class RoadNetwork {
                     dz = (end[1] - start.z()) / end[2];
                 }
                 Road street = new Road(bezier(start.x(), start.z(), nx, nz, end[0], end[1], dx, dz), columns);
-                if (touchesBuildings(street, village)) {
+                if (touchesBuildings(street, village) || meetsHighwayAgain(flat, street)) {
                     continue;
                 }
                 double fromHeight = flat.quarters(at) / 4.0;
@@ -727,6 +727,19 @@ public final class RoadNetwork {
                 return street;
             }
             return null;
+        }
+
+        /** A street may leave its highway once; it must not run back into it or into another one. */
+        private boolean meetsHighwayAgain(Road flat, Road street) {
+            for (double s = HALF + 14; s <= street.length; s += 6) {
+                RoadCurve.Sample sample = street.sample(s);
+                int x = (int) Math.floor(sample.x());
+                int z = (int) Math.floor(sample.z());
+                if (flat.nearest(x, z)[0] < HALF + 6 || nearOtherHighway(x, z, HALF + 8)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private boolean touchesBuildings(Road street, Village village) {

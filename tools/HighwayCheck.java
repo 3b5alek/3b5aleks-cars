@@ -74,6 +74,7 @@ public class HighwayCheck {
         int tunnels = 0, bridges = 0, highways = 0, villageStreets = 0, villagesSeen = 0;
         int[] lots = new int[3];
         long slowest = 0;
+        double steepHighway = 0, steepStreet = 0;
         for (long seed = 1; seed <= 12; seed++) {
             currentSeed = seed;
             RoadNetwork network = network(seed);
@@ -96,6 +97,9 @@ public class HighwayCheck {
                         RoadNetwork.Mode last = RoadNetwork.Mode.GROUND;
                         for (double s = 0; s <= road.length(); s += 1) {
                             RoadNetwork.Mode mode = road.mode(s);
+                            if (s >= 4) {
+                                steepHighway = Math.max(steepHighway, Math.abs(road.quarters(s) - road.quarters(s - 4)) / 16.0);
+                            }
                             if (mode != last) {
                                 tunnels += mode == RoadNetwork.Mode.TUNNEL ? 1 : 0;
                                 bridges += mode == RoadNetwork.Mode.BRIDGE ? 1 : 0;
@@ -127,6 +131,9 @@ public class HighwayCheck {
                                     "street starts at another height, seed " + seed + ": " + street.quarters(0)
                                             + " / " + road.quarters(branch.at()));
                             double step = 0;
+                            for (double s = 4; s <= street.length(); s += 1) {
+                                steepStreet = Math.max(steepStreet, Math.abs(street.quarters(s) - street.quarters(s - 4)) / 16.0);
+                            }
                             for (double s = 0; s <= street.length(); s += 1) {
                                 var sample = street.sample(s);
                                 int x = (int) Math.floor(sample.x());
@@ -165,6 +172,8 @@ public class HighwayCheck {
         System.out.println("highways " + highways + ", tunnels " + tunnels + ", bridges " + bridges
                 + ", village streets " + villageStreets + " (villages about " + villagesSeen + "), lots small/mid/city "
                 + lots[0] + "/" + lots[1] + "/" + lots[2] + ", slowest first chunk " + slowest / 1_000_000 + " ms");
+        System.out.println("steepest highway 1 in " + Math.round(10 / steepHighway) / 10.0 + ", street 1 in "
+                + Math.round(10 / steepStreet) / 10.0);
         System.out.println(failures == 0 ? "OK" : failures + " failures");
         if (args.length > 0) {
             draw(args[0], 6);
