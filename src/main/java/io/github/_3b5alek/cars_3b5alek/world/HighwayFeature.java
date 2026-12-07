@@ -60,9 +60,9 @@ public final class HighwayFeature implements Feature {
     }
 
     /**
-     * A tree near a chunk border hangs over the next chunk, whose road may already be there. Every chunk gets this
-     * pass after its own trees, so it removes the leaves it may have put over a neighbouring road. Writing one
-     * chunk away is allowed at this stage.
+     * Trees, ice spikes and the like grow from one chunk into the next, whose road may already be there. Every
+     * chunk gets this pass after its own decorations, so it removes whatever it may have put over a neighbouring
+     * road. Writing one chunk away is allowed at this stage.
      */
     private static void trimAround(WorldGenLevel level, HighwayPlan plan, int chunkX, int chunkZ) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -74,14 +74,13 @@ public final class HighwayFeature implements Feature {
                     if (column == null || !column.road() || column.mode() == HighwayPlan.Mode.TUNNEL) {
                         continue;
                     }
+                    int x = (chunkX + dx << 4) + (n & 15);
+                    int z = (chunkZ + dz << 4) + (n >> 4);
                     int y = Math.floorDiv(column.quarters() - 1, 4);
-                    for (int up = 1; up <= HEADROOM; up++) {
-                        pos.set((chunkX + dx << 4) + (n & 15), y + up, (chunkZ + dz << 4) + (n >> 4));
-                        BlockState state = level.getBlockState(pos);
-                        if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(Blocks.VINE)) {
-                            set(level, pos, Blocks.AIR.defaultBlockState());
-                        }
-                    }
+                    int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                    set(level, pos.set(x, y, z),
+                            RoadBuilder.asphalt(Math.floorMod(column.quarters(), 4), column.line()));
+                    clear(level, pos, x, y + 1, top, z);
                 }
             }
         }
