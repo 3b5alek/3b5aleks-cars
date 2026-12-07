@@ -41,6 +41,13 @@ public class CarEntity extends VehicleEntity {
 
     /** A car takes about twice the beating a boat does. */
     private static final float TOUGHNESS = 2.0F;
+    /** No single blow does more than this (after toughness), so even an axe needs several. */
+    private static final float MOST_PER_HIT = 1.5F;
+    /**
+     * How fast dents are forgotten, per tick. A punch adds 5 and punches are 5 ticks apart,
+     * so this has to be well below 1 or fists could never break the car (it breaks above 40).
+     */
+    private static final float DAMAGE_FADE = 0.25F;
 
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
@@ -53,7 +60,7 @@ public class CarEntity extends VehicleEntity {
             this.setHurtTime(this.getHurtTime() - 1);
         }
         if (this.getDamage() > 0) {
-            this.setDamage(this.getDamage() - 1);
+            this.setDamage(Math.max(0, this.getDamage() - DAMAGE_FADE));
         }
         super.tick();
         if (this.isLocalInstanceAuthoritative()) {
@@ -139,7 +146,7 @@ public class CarEntity extends VehicleEntity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return super.hurtServer(level, source, damage / TOUGHNESS);
+        return super.hurtServer(level, source, Math.min(MOST_PER_HIT, damage / TOUGHNESS));
     }
 
     @Override
