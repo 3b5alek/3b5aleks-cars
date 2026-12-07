@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cars_3b5alek:asphalt_layer",
+          "modifier": [
+            { "type": "minecraft:set_count", "count": 2, "condition": { "type": "minecraft:match_block", "blocks": "cars_3b5alek:asphalt_layer", "state": { "layers": "2" } } },
+            { "type": "minecraft:set_count", "count": 3, "condition": { "type": "minecraft:match_block", "blocks": "cars_3b5alek:asphalt_layer", "state": { "layers": "3" } } },
+            { "type": "minecraft:explosion_decay" }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cars_3b5alek:blocks/asphalt_layer"
+}

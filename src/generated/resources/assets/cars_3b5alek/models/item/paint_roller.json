@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "cars_3b5alek:item/paint_roller"
+  }
+}

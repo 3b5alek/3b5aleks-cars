@@ -1,0 +1,250 @@
+{
+  "variants": {
+    "facing=east,layers=1,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_1_centre_dashed",
+      "y": 90
+    },
+    "facing=east,layers=1,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 270
+      }
+    ],
+    "facing=east,layers=2,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_2_centre_dashed",
+      "y": 90
+    },
+    "facing=east,layers=2,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 270
+      }
+    ],
+    "facing=east,layers=3,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_3_centre_dashed",
+      "y": 90
+    },
+    "facing=east,layers=3,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 270
+      }
+    ],
+    "facing=north,layers=1,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_1_centre_dashed"
+    },
+    "facing=north,layers=1,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 270
+      }
+    ],
+    "facing=north,layers=2,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_2_centre_dashed"
+    },
+    "facing=north,layers=2,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 270
+      }
+    ],
+    "facing=north,layers=3,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_3_centre_dashed"
+    },
+    "facing=north,layers=3,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 270
+      }
+    ],
+    "facing=south,layers=1,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_1_centre_dashed"
+    },
+    "facing=south,layers=1,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 270
+      }
+    ],
+    "facing=south,layers=2,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_2_centre_dashed"
+    },
+    "facing=south,layers=2,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 270
+      }
+    ],
+    "facing=south,layers=3,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_3_centre_dashed"
+    },
+    "facing=south,layers=3,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 270
+      }
+    ],
+    "facing=west,layers=1,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_1_centre_dashed",
+      "y": 90
+    },
+    "facing=west,layers=1,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_1",
+        "y": 270
+      }
+    ],
+    "facing=west,layers=2,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_2_centre_dashed",
+      "y": 90
+    },
+    "facing=west,layers=2,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_2",
+        "y": 270
+      }
+    ],
+    "facing=west,layers=3,line=centre_dashed": {
+      "model": "cars_3b5alek:block/asphalt_layer_3_centre_dashed",
+      "y": 90
+    },
+    "facing=west,layers=3,line=none": [
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3"
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 90
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 180
+      },
+      {
+        "model": "cars_3b5alek:block/asphalt_layer_3",
+        "y": 270
+      }
+    ]
+  }
+}

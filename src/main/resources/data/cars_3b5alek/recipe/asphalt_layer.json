@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": { "#": "cars_3b5alek:asphalt" },
+  "pattern": ["###"],
+  "result": { "id": "cars_3b5alek:asphalt_layer", "count": 12 }
+}

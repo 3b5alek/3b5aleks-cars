@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": { "G": "minecraft:gravel", "C": "minecraft:coal" },
+  "pattern": [" G ", "GCG", " G "],
+  "result": { "id": "cars_3b5alek:asphalt", "count": 8 }
+}

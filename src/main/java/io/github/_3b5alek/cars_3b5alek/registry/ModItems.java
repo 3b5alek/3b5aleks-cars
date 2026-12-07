@@ -1,0 +1,23 @@
+package io.github._3b5alek.cars_3b5alek.registry;
+
+import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
+import net.minecraft.world.item.BlockItem;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CarsMod.MODID);
+
+    public static final DeferredItem<BlockItem> ASPHALT =
+            ITEMS.registerSimpleBlockItem("asphalt", ModBlocks.ASPHALT);
+
+    public static final DeferredItem<BlockItem> ASPHALT_LAYER =
+            ITEMS.registerSimpleBlockItem("asphalt_layer", ModBlocks.ASPHALT_LAYER);
+
+    public static final DeferredItem<PaintRollerItem> PAINT_ROLLER =
+            ITEMS.registerItem("paint_roller", PaintRollerItem::new, properties -> properties.durability(128));
+
+    private ModItems() {
+    }
+}
