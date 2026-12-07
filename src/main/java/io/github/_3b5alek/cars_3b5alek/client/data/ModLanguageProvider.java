@@ -18,14 +18,15 @@ public class ModLanguageProvider extends LanguageProvider {
         addBlock(ModBlocks.ASPHALT, "Asphalt");
         addBlock(ModBlocks.ASPHALT_LAYER, "Asphalt Layer");
         addItem(ModItems.PAINT_ROLLER, "Paint Roller");
-        add("message." + CarsMod.MODID + ".paint_style", "Paint style: %s");
-        addLine(RoadLine.CENTRE_DASHED, "Yellow dashed centre line");
-        addLine(RoadLine.CENTRE_SOLID, "Yellow solid centre line");
-        addLine(RoadLine.LANE_DASHED, "White dashed lane divider");
-        addLine(RoadLine.EDGE_SOLID, "White solid edge line");
+        addLine(RoadLine.CENTRE_DASHED, "Yellow", "dashed");
+        addLine(RoadLine.CENTRE_SOLID, "Yellow", "solid");
+        addLine(RoadLine.LANE_DASHED, "White", "dashed");
+        addLine(RoadLine.EDGE_SOLID, "White", "solid");
     }
 
-    private void addLine(RoadLine line, String name) {
-        add("line." + CarsMod.MODID + "." + line.getSerializedName(), name);
+    /** The two short words shown under a style's picture. */
+    private void addLine(RoadLine line, String colour, String kind) {
+        add("line." + CarsMod.MODID + "." + line.getSerializedName() + ".colour", colour);
+        add("line." + CarsMod.MODID + "." + line.getSerializedName() + ".kind", kind);
     }
 }

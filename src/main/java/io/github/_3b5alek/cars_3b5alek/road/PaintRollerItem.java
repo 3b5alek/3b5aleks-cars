@@ -1,6 +1,5 @@
 package io.github._3b5alek.cars_3b5alek.road;
 
-import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,7 +9,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -111,16 +109,13 @@ public class PaintRollerItem extends Item {
         }
         if (!level.isClientSide()) {
             ItemStack roller = player.getItemInHand(hand);
-            RoadLine next = style(roller).nextPaint();
-            roller.set(ModDataComponents.ROAD_LINE.get(), next);
-            player.sendOverlayMessage(Component.translatable("message." + CarsMod.MODID + ".paint_style",
-                    Component.translatable("line." + CarsMod.MODID + "." + next.getSerializedName())));
+            roller.set(ModDataComponents.ROAD_LINE.get(), style(roller).nextPaint());
         }
         return InteractionResult.SUCCESS;
     }
 
-    /** A new roller carries no style yet and paints the yellow dashed centre line. */
-    private static RoadLine style(ItemStack roller) {
+    /** The style on this roller. A new one carries none yet and paints the yellow dashed centre line. */
+    public static RoadLine style(ItemStack roller) {
         return roller.getOrDefault(ModDataComponents.ROAD_LINE.get(), RoadLine.CENTRE_DASHED);
     }
 

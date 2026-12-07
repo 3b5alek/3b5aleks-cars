@@ -3,9 +3,12 @@
   "block.cars_3b5alek.asphalt_layer": "Asphalt Layer",
   "item.cars_3b5alek.paint_roller": "Paint Roller",
   "itemGroup.cars_3b5alek": "3b5alek's Cars",
-  "line.cars_3b5alek.centre_dashed": "Yellow dashed centre line",
-  "line.cars_3b5alek.centre_solid": "Yellow solid centre line",
-  "line.cars_3b5alek.edge_solid": "White solid edge line",
-  "line.cars_3b5alek.lane_dashed": "White dashed lane divider",
-  "message.cars_3b5alek.paint_style": "Paint style: %s"
+  "line.cars_3b5alek.centre_dashed.colour": "Yellow",
+  "line.cars_3b5alek.centre_dashed.kind": "dashed",
+  "line.cars_3b5alek.centre_solid.colour": "Yellow",
+  "line.cars_3b5alek.centre_solid.kind": "solid",
+  "line.cars_3b5alek.edge_solid.colour": "White",
+  "line.cars_3b5alek.edge_solid.kind": "solid",
+  "line.cars_3b5alek.lane_dashed.colour": "White",
+  "line.cars_3b5alek.lane_dashed.kind": "dashed"
 }
