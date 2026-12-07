@@ -3,6 +3,6 @@
   "textures": {
     "bottom": "cars_3b5alek:block/sidewalk",
     "side": "cars_3b5alek:block/sidewalk",
-    "top": "cars_3b5alek:block/sidewalk_corner"
+    "top": "cars_3b5alek:block/sidewalk_corner_west"
   }
 }

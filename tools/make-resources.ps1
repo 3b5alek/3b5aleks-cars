@@ -83,12 +83,21 @@ for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
 } }
 Save-Png $stone (Join-Path $assets 'textures\block\curb.png')
 
-# Half and half corner: asphalt in the north-east triangle, sidewalk in the rest. The curb covers the seam.
-$half = New-Object System.Drawing.Bitmap $walk
-for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
-    if ($x -gt $y) { $half.SetPixel($x, $y, $plain.GetPixel($x, $y)) }
-} }
-Save-Png $half (Join-Path $assets 'textures\block\sidewalk_corner.png')
+# Half and half corners, one texture per direction. They are not rotated in game, so the slab joints stay
+# lined up with the neighbouring sidewalk. "north" means road to the north and the next side clockwise (east).
+$roadSide = @{
+    north = { param($x, $y) $x -gt $y }
+    east  = { param($x, $y) ($x + $y) -gt 15 }
+    south = { param($x, $y) $y -gt $x }
+    west  = { param($x, $y) ($x + $y) -lt 15 }
+}
+foreach ($facing in $roadSide.Keys) {
+    $half = New-Object System.Drawing.Bitmap $walk
+    for ($x = 0; $x -lt 16; $x++) { for ($y = 0; $y -lt 16; $y++) {
+        if (& $roadSide[$facing] $x $y) { $half.SetPixel($x, $y, $plain.GetPixel($x, $y)) }
+    } }
+    Save-Png $half (Join-Path $assets "textureslock\sidewalk_corner_$facing.png")
+}
 
 # Paint roller item (placeholder drawing)
 $roller = New-Object System.Drawing.Bitmap 16, 16
@@ -139,10 +148,9 @@ $sides
 "@
 }
 
-# ---- Curb shapes. Straight runs along north; the corner cuts across from west to south (road north and east). ----
-# Boxes are x0, z0, x1, z1. CurbBlock builds its hit box from the same numbers.
-$straight = @(, @(0, 0, 16, 4))
-$corner = @(0..5 | ForEach-Object { , @((2 * $_), (2 * $_), (2 * $_ + 2), (2 * $_ + 4)) }) + , @(12, 12, 16, 16)
+# ---- Curb shapes. Straight runs along north. The corner is one strip turned 45 degrees, from the west face to
+# the south face (road north and east). It sits a hair lower so it does not flicker where it meets a straight curb.
+# CurbBlock has a stepped hit box for the corner. ----
 $faces = 'down', 'up', 'north', 'south', 'west', 'east'
 foreach ($shape in 'curb', 'curb_corner') {
     if ($shape -eq 'curb') { $boxes = $straight } else { $boxes = $corner }
@@ -153,9 +161,15 @@ foreach ($shape in 'curb', 'curb_corner') {
             $sides = ($faces | ForEach-Object { "`"$_`": { `"texture`": `"#base`" }" }) -join ', '
             $elements += "    { `"from`": [0, 0, 0], `"to`": [16, $y, 16], `"faces`": { $sides } }"
         }
-        $sides = ($faces | ForEach-Object { "`"$_`": { `"texture`": `"#all`" }" }) -join ', '
-        foreach ($box in $boxes) {
-            $elements += "    { `"from`": [$($box[0]), $y, $($box[1])], `"to`": [$($box[2]), $($y + 4), $($box[3])], `"faces`": { $sides } }"
+        # UVs are written out: automatic ones would reach outside the texture for the long turned strip.
+        $sides = ($faces | ForEach-Object {
+            $uv = if ($_ -eq 'west' -or $_ -eq 'east') { '[0, 0, 4, 4]' } else { '[0, 0, 16, 4]' }
+            "`"$_`": { `"uv`": $uv, `"texture`": `"#all`" }" }) -join ', '
+        if ($shape -eq 'curb') {
+            $elements += "    { `"from`": [0, $y, 0], `"to`": [16, $($y + 4), 4], `"faces`": { $sides } }"
+        } else {
+            $turn = "`"rotation`": { `"origin`": [7, 0, 9], `"axis`": `"y`", `"angle`": -45 }"
+            $elements += "    { `"from`": [-4.314, $y, 7], `"to`": [18.314, $($y + 3.98), 11], $turn, `"faces`": { $sides } }"
         }
         $name = "template_$shape" + $(if ($base -gt 0) { "_$base" } else { '' })
         $textures = if ($base -gt 0) { "`"base`": `"$($mod):block/sidewalk`", `"particle`": `"#base`"" } else { "`"particle`": `"#all`"" }

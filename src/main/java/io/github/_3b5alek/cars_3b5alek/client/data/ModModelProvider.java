@@ -100,17 +100,20 @@ public class ModModelProvider extends ModelProvider {
         Material concrete = texture("sidewalk");
         Identifier sidewalk = ModelTemplates.CUBE_ALL.create(id("block/sidewalk"),
                 new TextureMapping().put(TextureSlot.ALL, concrete), blockModels.modelOutput);
-        // Half sidewalk, half asphalt: drawn for a road to the north and east, then turned.
-        Identifier corner = ModelTemplates.CUBE_BOTTOM_TOP.create(id("block/sidewalk_corner"),
-                new TextureMapping()
-                        .put(TextureSlot.TOP, texture("sidewalk_corner"))
-                        .put(TextureSlot.BOTTOM, concrete)
-                        .put(TextureSlot.SIDE, concrete),
-                blockModels.modelOutput);
+        // Half sidewalk, half asphalt: one model per direction, never rotated, so the slab joints line up.
+        Map<Direction, Identifier> corners = new HashMap<>();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            String name = "sidewalk_corner_" + facing.getSerializedName();
+            corners.put(facing, ModelTemplates.CUBE_BOTTOM_TOP.create(id("block/" + name),
+                    new TextureMapping()
+                            .put(TextureSlot.TOP, texture(name))
+                            .put(TextureSlot.BOTTOM, concrete)
+                            .put(TextureSlot.SIDE, concrete),
+                    blockModels.modelOutput));
+        }
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.SIDEWALK.get())
-                .with(PropertyDispatch.initial(RoadSide.PROPERTY).generate(road -> road.isCorner()
-                        ? turned(corner, road.facing())
-                        : BlockModelGenerators.plainVariant(sidewalk))));
+                .with(PropertyDispatch.initial(RoadSide.PROPERTY).generate(road -> BlockModelGenerators.plainVariant(
+                        road.isCorner() ? corners.get(road.facing()) : sidewalk))));
         blockModels.registerSimpleItemModel(ModBlocks.SIDEWALK.get(), sidewalk);
 
         Map<Integer, Identifier> slabs = new HashMap<>();
