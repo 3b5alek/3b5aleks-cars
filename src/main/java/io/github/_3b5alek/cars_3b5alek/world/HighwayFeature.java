@@ -5,6 +5,7 @@ import io.github._3b5alek.cars_3b5alek.road.RoadBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -14,17 +15,20 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
- * Places the part of the highways that lies in one chunk. The game runs it once for every new chunk, after the
- * trees, and it only ever writes inside that chunk.
- *
- * <p>The tunnel and bridge blocks here are plain stand-ins until their look is chosen.
+ * Places the part of the road network that lies in one chunk. The game runs it once for every new chunk, after
+ * the trees and villages.
  */
 public final class HighwayFeature implements Feature {
     public static final MapCodec<HighwayFeature> CODEC = MapCodec.unit(HighwayFeature::new);
 
+    /** Open space kept above a road in the open, at least. */
     private static final int HEADROOM = 6;
-    private static final int PIER_EVERY = 24;
-    private static final int LIGHT_EVERY = 8;
+    /** Open blocks between a tunnel's road and its ceiling. */
+    private static final int TUNNEL_HEIGHT = 7;
+    /** Length of one bridge arch with its pier, and how far the arch comes down to the pier. */
+    private static final int ARCH = 24;
+    private static final int PIER = 3;
+    private static final int ARCH_DEPTH = 6;
 
     @Override
     public MapCodec<HighwayFeature> codec() {
@@ -33,27 +37,29 @@ public final class HighwayFeature implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        if (level.getLevel().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+        if (level.getLevel().dimension() != Level.OVERWORLD) {
             return false;
         }
-        HighwayPlan plan = Highways.plan(level.getLevel());
-        trimAround(level, plan, origin.getX() >> 4, origin.getZ() >> 4);
-        HighwayPlan.Column[] columns = plan.chunk(origin.getX() >> 4, origin.getZ() >> 4);
+        RoadNetwork network = Highways.network(level.getLevel());
+        int chunkX = origin.getX() >> 4;
+        int chunkZ = origin.getZ() >> 4;
+        trimAround(level, network, chunkX, chunkZ);
+        RoadNetwork.Column[] columns = network.chunk(chunkX, chunkZ);
         if (columns == null) {
             return false;
         }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int n = 0; n < 256; n++) {
-            HighwayPlan.Column column = columns[n];
+            RoadNetwork.Column column = columns[n];
             if (column == null) {
                 continue;
             }
-            int x = (origin.getX() & ~15) + (n & 15);
-            int z = (origin.getZ() & ~15) + (n >> 4);
-            if (column.road()) {
-                road(level, pos, x, z, column);
-            } else {
-                side(level, pos, x, z, column);
+            int x = (chunkX << 4) + (n & 15);
+            int z = (chunkZ << 4) + (n >> 4);
+            switch (column.kind()) {
+                case ASPHALT, SIDEWALK -> road(level, pos, x, z, column);
+                case LOT -> lot(level, pos, x, z, column);
+                case VERGE -> verge(level, pos, x, z, column);
             }
         }
         return true;
@@ -62,81 +68,123 @@ public final class HighwayFeature implements Feature {
     /**
      * Trees, ice spikes and the like grow from one chunk into the next, whose road may already be there. Every
      * chunk gets this pass after its own decorations, so it removes whatever it may have put over a neighbouring
-     * road. Writing one chunk away is allowed at this stage.
+     * road or lot. Writing one chunk away is allowed at this stage.
      */
-    private static void trimAround(WorldGenLevel level, HighwayPlan plan, int chunkX, int chunkZ) {
+    private static void trimAround(WorldGenLevel level, RoadNetwork network, int chunkX, int chunkZ) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                HighwayPlan.Column[] columns = dx == 0 && dz == 0 ? null : plan.chunk(chunkX + dx, chunkZ + dz);
+                RoadNetwork.Column[] columns = dx == 0 && dz == 0 ? null : network.chunk(chunkX + dx, chunkZ + dz);
                 for (int n = 0; columns != null && n < 256; n++) {
-                    HighwayPlan.Column column = columns[n];
-                    if (column == null || !column.road() || column.mode() == HighwayPlan.Mode.TUNNEL) {
+                    RoadNetwork.Column column = columns[n];
+                    if (column == null || column.kind() == RoadNetwork.Kind.VERGE
+                            || column.mode() == RoadNetwork.Mode.TUNNEL) {
                         continue;
                     }
                     int x = (chunkX + dx << 4) + (n & 15);
                     int z = (chunkZ + dz << 4) + (n >> 4);
                     int y = Math.floorDiv(column.quarters() - 1, 4);
                     int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                    set(level, pos.set(x, y, z),
-                            RoadBuilder.asphalt(Math.floorMod(column.quarters(), 4), column.line()));
                     clear(level, pos, x, y + 1, top, z);
+                    if (column.road()) {
+                        surface(level, pos, x, y, z, column);
+                    }
                 }
             }
+        }
+    }
+
+    /** The asphalt or sidewalk itself, with its paint or curb. */
+    private static void surface(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z,
+            RoadNetwork.Column column) {
+        int layers = Math.floorMod(column.quarters(), 4);
+        if (column.kind() == RoadNetwork.Kind.ASPHALT) {
+            set(level, pos.set(x, y, z), RoadBuilder.asphalt(layers, column.line()));
+            return;
+        }
+        BlockState[] sidewalk = RoadBuilder.sidewalk(layers, column.curbSides());
+        set(level, pos.set(x, y, z), sidewalk[0]);
+        if (sidewalk[1] != null) {
+            set(level, pos.set(x, y + 1, z), sidewalk[1]);
         }
     }
 
     private static void road(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z,
-            HighwayPlan.Column column) {
+            RoadNetwork.Column column) {
         int y = Math.floorDiv(column.quarters() - 1, 4);
-        int layers = Math.floorMod(column.quarters(), 4);
         // Read the heights before changing anything in this column.
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-        set(level, pos.set(x, y, z), RoadBuilder.asphalt(layers, column.line()));
         switch (column.mode()) {
             case TUNNEL -> {
+                surface(level, pos, x, y, z, column);
                 fillBelow(level, pos, x, y - 1, z, Blocks.STONE.defaultBlockState(), 4);
-                for (int up = 1; up < HEADROOM; up++) {
+                for (int up = 1; up <= TUNNEL_HEIGHT; up++) {
                     set(level, pos.set(x, y + up, z), Blocks.CAVE_AIR.defaultBlockState());
                 }
-                boolean light = column.across() < 0.75 && Math.floorMod((int) column.s(), LIGHT_EVERY) == 0;
-                set(level, pos.set(x, y + HEADROOM, z), light ? Blocks.SEA_LANTERN.defaultBlockState()
-                        : Blocks.STONE_BRICKS.defaultBlockState());
+                // Concrete box: dark corners under the ceiling and two long light strips in it.
+                if (column.across() >= RoadNetwork.HIGHWAY.length() / 2 - 0.5) {
+                    set(level, pos.set(x, y + TUNNEL_HEIGHT, z), Blocks.CONCRETE.gray().defaultBlockState());
+                }
+                boolean light = Math.abs(column.across() - 6) < 0.75;
+                set(level, pos.set(x, y + TUNNEL_HEIGHT + 1, z), light ? Blocks.SEA_LANTERN.defaultBlockState()
+                        : Blocks.CONCRETE.lightGray().defaultBlockState());
+                if (column.portal()) {
+                    set(level, pos.set(x, y + TUNNEL_HEIGHT + 2, z), Blocks.CONCRETE.gray().defaultBlockState());
+                    set(level, pos.set(x, y + TUNNEL_HEIGHT + 3, z), Blocks.CONCRETE.gray().defaultBlockState());
+                }
             }
             case BRIDGE -> {
-                set(level, pos.set(x, y - 1, z), Blocks.SMOOTH_STONE.defaultBlockState());
                 clear(level, pos, x, y + 1, Math.max(top, y + HEADROOM), z);
-                if (Math.floorMod((int) column.s(), PIER_EVERY) < 3 && column.across() < 3.5) {
-                    fillBelow(level, pos, x, y - 2, z, Blocks.STONE_BRICKS.defaultBlockState(), 160);
-                }
+                surface(level, pos, x, y, z, column);
+                double half = column.highway() ? RoadNetwork.HIGHWAY.length() / 2 : 4;
+                arch(level, pos, x, y, z, column, column.across() < 1.5 || column.across() > half - 2.5);
             }
             case GROUND -> {
                 fillBelow(level, pos, x, y - 1, z, Blocks.STONE.defaultBlockState(), 24);
                 clear(level, pos, x, y + 1, Math.max(top, y + HEADROOM), z);
+                surface(level, pos, x, y, z, column);
             }
         }
     }
 
-    /** The strip beside the road: tunnel walls, bridge rails, or sloped sides of a cutting or embankment. */
-    private static void side(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z,
-            HighwayPlan.Column column) {
+    /** Stone under a bridge deck: a curved arch between piers that reach down to the ground. */
+    private static void arch(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z,
+            RoadNetwork.Column column, boolean standing) {
+        int phase = Math.floorMod((int) column.s(), ARCH);
+        BlockState bricks = Blocks.STONE_BRICKS.defaultBlockState();
+        double fromMiddle = Math.abs(phase + 0.5 - (ARCH + PIER) / 2.0) / ((ARCH - PIER) / 2.0);
+        int depth = 1 + (int) Math.round(ARCH_DEPTH * Math.min(1, fromMiddle * fromMiddle));
+        for (int down = 1; down <= depth; down++) {
+            set(level, pos.set(x, y - down, z), bricks);
+        }
+        if (phase < PIER && standing) {
+            fillBelow(level, pos, x, y - depth - 1, z, bricks, 160);
+        }
+    }
+
+    /** Beside a road or lot: tunnel walls, bridge parapets, or the sloped sides of a cutting or bank. */
+    private static void verge(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z,
+            RoadNetwork.Column column) {
         int y = Math.floorDiv(column.quarters() - 1, 4);
         switch (column.mode()) {
             case TUNNEL -> {
-                if (column.edge() <= 1) {
-                    for (int up = 0; up <= HEADROOM; up++) {
-                        set(level, pos.set(x, y + up, z), Blocks.STONE_BRICKS.defaultBlockState());
-                    }
+                int top = TUNNEL_HEIGHT + (column.portal() ? 3 : 1);
+                for (int up = 0; up <= top; up++) {
+                    // An orange band along the walls, and a darker frame around the mouth.
+                    Block block = column.edge() <= 1 && up == 3 ? Blocks.CONCRETE.orange()
+                            : column.portal() && (column.edge() > 1 || up > TUNNEL_HEIGHT) ? Blocks.CONCRETE.gray()
+                                    : Blocks.CONCRETE.lightGray();
+                    set(level, pos.set(x, y + up, z), block.defaultBlockState());
                 }
             }
             case BRIDGE -> {
-                if (column.edge() <= 1) {
-                    set(level, pos.set(x, y - 1, z), Blocks.SMOOTH_STONE.defaultBlockState());
-                    set(level, pos.set(x, y, z), Blocks.SMOOTH_STONE.defaultBlockState());
-                    set(level, pos.set(x, y + 1, z), Blocks.STONE_BRICK_WALL.defaultBlockState());
-                    // Walls join up with their neighbours once the chunk is finished.
-                    level.getChunk(pos).markPosForPostProcessing(pos);
-                }
+                set(level, pos.set(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
+                arch(level, pos, x, y, z, column, true);
+                boolean post = Math.floorMod((int) column.s(), 2) == 0;
+                set(level, pos.set(x, y + 1, z), post ? Blocks.STONE_BRICKS.defaultBlockState()
+                        : Blocks.STONE_BRICK_WALL.defaultBlockState());
+                // Walls join up with their neighbours once the chunk is finished.
+                level.getChunk(pos).markPosForPostProcessing(pos);
             }
             case GROUND -> slope(level, pos, x, z, y, column.edge());
         }
@@ -144,19 +192,50 @@ public final class HighwayFeature implements Feature {
 
     private static void slope(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int y, int edge) {
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        BlockState[] ground = natural(level, pos, x, z);
         int ceiling = y + edge - 1;
         if (top - 1 > ceiling) {
             clear(level, pos, x, ceiling + 1, top, z);
-            if (level.getBlockState(pos.set(x, ceiling, z)).is(Blocks.DIRT)) {
-                set(level, pos, Blocks.GRASS_BLOCK.defaultBlockState());
+            if (!isOpen(level.getBlockState(pos.set(x, ceiling, z)))) {
+                set(level, pos, ground[0]);
             }
         }
         // Where the ground falls away, an earth bank slopes down from the road.
         int bank = y - edge;
         if (isOpen(level.getBlockState(pos.set(x, bank, z)))) {
-            fillBelow(level, pos, x, bank - 1, z, Blocks.DIRT.defaultBlockState(), 12);
-            set(level, pos.set(x, bank, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            fillBelow(level, pos, x, bank - 1, z, ground[1], 12);
+            set(level, pos.set(x, bank, z), ground[0]);
         }
+    }
+
+    /** Level ground to build on, covered the way the land around it is. */
+    private static void lot(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z,
+            RoadNetwork.Column column) {
+        int y = Math.floorDiv(column.quarters() - 1, 4);
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        BlockState[] ground = natural(level, pos, x, z);
+        fillBelow(level, pos, x, y - 1, z, ground[1], 24);
+        set(level, pos.set(x, y, z), ground[0]);
+        clear(level, pos, x, y + 1, Math.max(top, y + HEADROOM), z);
+    }
+
+    /** What the land here is covered with, and what lies under that: {top, below}. */
+    private static BlockState[] natural(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+        for (int down = 0; down < 24 && isOpen(level.getBlockState(pos.set(x, y, z))); down++) {
+            y--;
+        }
+        BlockState found = level.getBlockState(pos.set(x, y, z));
+        if (found.is(Blocks.SAND)) {
+            return new BlockState[] {found, Blocks.SANDSTONE.defaultBlockState()};
+        }
+        if (found.is(Blocks.RED_SAND)) {
+            return new BlockState[] {found, Blocks.TERRACOTTA.defaultBlockState()};
+        }
+        if (found.is(Blocks.SNOW_BLOCK) || found.is(Blocks.PODZOL) || found.is(Blocks.MYCELIUM)) {
+            return new BlockState[] {found, Blocks.DIRT.defaultBlockState()};
+        }
+        return new BlockState[] {Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState()};
     }
 
     /** Air, water, plants and trees: things a road is not built on. */

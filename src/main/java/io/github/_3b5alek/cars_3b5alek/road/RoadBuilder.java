@@ -199,7 +199,28 @@ public final class RoadBuilder {
             return place(level, pos, asphalt(layers, result.column().line()));
         }
 
-        RoadSide road = RoadSide.of(sides(result.curbSides()));
+        BlockState[] sidewalk = sidewalk(layers, result.curbSides());
+        BlockState curb = sidewalk[1];
+        int kept = place(level, pos, sidewalk[0]);
+        if (layers != 0) {
+            return kept;
+        }
+        if (curb != null && (curbAbove || level.getBlockState(pos.above()).isAir())) {
+            kept += place(level, pos.above(), curb);
+        } else if (curb == null && curbAbove) {
+            place(level, pos.above(), Blocks.AIR.defaultBlockState());
+        }
+        return kept;
+    }
+
+    /**
+     * The blocks of one column of sidewalk.
+     *
+     * @param curbSides which sides touch asphalt, as in {@link RoadRaster}
+     * @return the surface block, and the curb standing on it or null
+     */
+    public static BlockState[] sidewalk(int layers, int curbSides) {
+        RoadSide road = RoadSide.of(sides(curbSides));
         BlockState curb = road.facing() == null ? null : ModBlocks.CURB.get().defaultBlockState()
                 .setValue(CurbBlock.FACING, road.facing())
                 // Cut corners exist only on full-height sidewalk.
@@ -207,16 +228,11 @@ public final class RoadBuilder {
                 .setValue(CurbBlock.BASE, layers);
         if (layers != 0) {
             // On a slope the curb holds the sidewalk layers itself.
-            return place(level, pos, curb != null ? curb
-                    : ModBlocks.SIDEWALK_LAYER.get().defaultBlockState().setValue(SidewalkLayerBlock.LAYERS, layers));
+            return new BlockState[] {curb != null ? curb
+                    : ModBlocks.SIDEWALK_LAYER.get().defaultBlockState().setValue(SidewalkLayerBlock.LAYERS, layers),
+                    null};
         }
-        int kept = place(level, pos, ModBlocks.SIDEWALK.get().defaultBlockState().setValue(RoadSide.PROPERTY, road));
-        if (curb != null && (curbAbove || level.getBlockState(pos.above()).isAir())) {
-            kept += place(level, pos.above(), curb);
-        } else if (curb == null && curbAbove) {
-            place(level, pos.above(), Blocks.AIR.defaultBlockState());
-        }
-        return kept;
+        return new BlockState[] {ModBlocks.SIDEWALK.get().defaultBlockState().setValue(RoadSide.PROPERTY, road), curb};
     }
 
     private static Set<Direction> sides(int mask) {

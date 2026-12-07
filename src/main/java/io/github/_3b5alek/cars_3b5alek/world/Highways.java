@@ -12,24 +12,32 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-/** Connects the {@link HighwayPlan} to a running world, and offers the /highway command to find the roads. */
+/** Connects the {@link RoadNetwork} to a running world, and offers the /highway command to find things. */
 public final class Highways {
     private static volatile Held held;
 
-    private record Held(ServerLevel level, HighwayPlan plan) {
+    private record Held(ServerLevel level, RoadNetwork network) {
     }
 
     private Highways() {
     }
 
-    public static synchronized HighwayPlan plan(ServerLevel level) {
-        if (held == null || held.level != level) {
-            ChunkGenerator generator = level.getChunkSource().getGenerator();
-            RandomState random = level.getChunkSource().randomState();
-            held = new Held(level, new HighwayPlan(level.getSeed(), generator.getSeaLevel(),
-                    (x, z) -> generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random)));
+    public static RoadNetwork network(ServerLevel level) {
+        Held current = held;
+        if (current != null && current.level == level) {
+            return current.network;
         }
-        return held.plan;
+        synchronized (Highways.class) {
+            if (held == null || held.level != level) {
+                ChunkGenerator generator = level.getChunkSource().getGenerator();
+                RandomState random = level.getChunkSource().randomState();
+                VillageFinder villages = new VillageFinder(level);
+                held = new Held(level, new RoadNetwork(level.getSeed(), generator.getSeaLevel(),
+                        (x, z) -> generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random),
+                        villages::within));
+            }
+            return held.network;
+        }
     }
 
     public static void forget(ServerStoppedEvent event) {
@@ -42,46 +50,50 @@ public final class Highways {
                 .executes(Highways::find));
     }
 
-    /** Tells where the nearest junction, tunnel and bridge are. */
+    private static final String[] NAMES = {"Junction", "Tunnel entrance", "Bridge", "Village street", "Building lot",
+            "City lot"};
+
+    /** Tells where the nearest of each interesting thing is. */
     private static int find(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
-        ServerLevel level = source.getServer().getLevel(Level.OVERWORLD);
-        HighwayPlan plan = plan(level);
+        RoadNetwork network = network(source.getServer().getLevel(Level.OVERWORLD));
         double x = source.getPosition().x;
         double z = source.getPosition().z;
-        int ci = (int) Math.floor(x / HighwayPlan.SPACING);
-        int cj = (int) Math.floor(z / HighwayPlan.SPACING);
+        int ci = (int) Math.floor(x / RoadNetwork.SPACING);
+        int cj = (int) Math.floor(z / RoadNetwork.SPACING);
 
-        int[] blocks = new int[HighwayPlan.Mode.values().length];
-        String[] names = {"Junction", "Tunnel entrance", "Bridge"};
-        int[][] found = new int[3][];
-        double[] closest = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
+        int[][] found = new int[NAMES.length][];
+        double[] closest = new double[NAMES.length];
+        java.util.Arrays.fill(closest, Double.MAX_VALUE);
+        int[] blocks = new int[RoadNetwork.Mode.values().length];
         for (int i = ci - 2; i <= ci + 2; i++) {
             for (int j = cj - 2; j <= cj + 2; j++) {
                 for (boolean east : new boolean[] {true, false}) {
-                    HighwayPlan.Segment segment = plan.segment(i, j, east);
-                    HighwayPlan.Node node = segment.from();
+                    RoadNetwork.Highway highway = network.highway(i, j, east);
+                    RoadNetwork.Node node = highway.from();
                     consider(found, closest, 0, node.x(), node.height(), node.z(), x, z);
-                    HighwayPlan.Mode before = HighwayPlan.Mode.GROUND;
-                    for (double s = 0; s <= segment.length(); s += 4) {
-                        HighwayPlan.Mode mode = segment.mode(s);
+                    RoadNetwork.Road road = highway.road();
+                    RoadNetwork.Mode before = RoadNetwork.Mode.GROUND;
+                    for (double s = 0; s <= road.length(); s += 4) {
+                        RoadNetwork.Mode mode = road.mode(s);
                         blocks[mode.ordinal()]++;
-                        if (mode != before && mode != HighwayPlan.Mode.GROUND) {
+                        if (mode != before && mode != RoadNetwork.Mode.GROUND) {
                             // A little before the start of the stretch, so the view is from outside.
-                            var sample = segment.sample(s - 8);
-                            consider(found, closest, mode == HighwayPlan.Mode.TUNNEL ? 1 : 2,
-                                    (int) Math.floor(sample.x()), Math.floorDiv(segment.quarters(s - 8) + 3, 4),
-                                    (int) Math.floor(sample.z()), x, z);
+                            point(found, closest, mode == RoadNetwork.Mode.TUNNEL ? 1 : 2, road, s - 8, x, z);
                         }
                         before = mode;
+                    }
+                    for (RoadNetwork.Branch branch : highway.branches()) {
+                        int kind = branch.village() != null ? 3 : branch.lotHalf() > 40 ? 5 : 4;
+                        point(found, closest, kind, branch.road(), branch.road().length() - 4, x, z);
                     }
                 }
             }
         }
-        for (int kind = 0; kind < names.length; kind++) {
+        for (int kind = 0; kind < NAMES.length; kind++) {
             int[] at = found[kind];
-            String text = at == null ? names[kind] + ": none nearby"
-                    : names[kind] + ": /tp @s " + at[0] + " " + (at[1] + 1) + " " + at[2];
+            String text = at == null ? NAMES[kind] + ": none nearby"
+                    : NAMES[kind] + ": /tp @s " + at[0] + " " + (at[1] + 1) + " " + at[2];
             source.sendSuccess(() -> Component.literal(text), false);
         }
         int all = Math.max(1, blocks[0] + blocks[1] + blocks[2]);
@@ -89,6 +101,13 @@ public final class Highways {
                 + 100 * blocks[1] / all + "% tunnel, " + 100 * blocks[2] / all + "% bridge";
         source.sendSuccess(() -> Component.literal(share), false);
         return 1;
+    }
+
+    private static void point(int[][] found, double[] closest, int kind, RoadNetwork.Road road, double s, double x,
+            double z) {
+        var sample = road.sample(s);
+        consider(found, closest, kind, (int) Math.floor(sample.x()), Math.floorDiv(road.quarters(s) + 3, 4),
+                (int) Math.floor(sample.z()), x, z);
     }
 
     private static void consider(int[][] found, double[] closest, int kind, int x, int y, int z, double fromX,
