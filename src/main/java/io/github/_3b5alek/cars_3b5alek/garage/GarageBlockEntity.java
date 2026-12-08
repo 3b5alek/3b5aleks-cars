@@ -109,7 +109,8 @@ public class GarageBlockEntity extends BlockEntity {
             }
         }
         slots.refresh();
-        extras = new CarExtras(input.getIntOr("Fuel", 0), input.getStringOr("Plate", ""));
+        // A save from before fuel existed counts as a full tank, as cars on the road do.
+        extras = new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", ""));
     }
 
     @Override
