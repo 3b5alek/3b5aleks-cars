@@ -40,7 +40,7 @@ public final class ModCreativeTabs {
         for (CarCategory category : CarCategory.values()) {
             names.add(category.id());
         }
-        names.addAll(List.of("garage", "frames", "drive", "body", "components"));
+        names.addAll(List.of("garage", "boats", "frames", "drive", "body", "components"));
         return List.copyOf(names);
     }
 
@@ -67,10 +67,11 @@ public final class ModCreativeTabs {
             }
             group(output, category.id(), cars);
         }
-        group(output, "garage", stacks(ModItems.GARAGE_BENCH.get(), ModItems.OIL_DEPOSIT.get(), ModItems.PUMP_JACK.get(),
+        group(output, "garage", stacks(ModItems.GARAGE_BENCH.get(), ModItems.LARGE_GARAGE_BENCH.get(),
+                ModItems.OIL_DEPOSIT.get(), ModItems.PUMP_JACK.get(),
                 ModItems.REFINERY.get(), ModItems.FUEL_STATION.get(), ModItems.EMPTY_CAN.get(),
-                ModItems.CRUDE_CAN.get(), ModItems.FUEL_CAN.get(),
-                ModItems.SPEEDBOAT.get()));
+                ModItems.CRUDE_CAN.get(), ModItems.FUEL_CAN.get()));
+        group(output, "boats", ModItems.BOATS.values().stream().map(item -> new ItemStack(item.get())).toList());
         group(output, "frames", parts(CarPartKind.Slot.FRAME));
         group(output, "drive", parts(CarPartKind.Slot.ENGINE, CarPartKind.Slot.GEARBOX, CarPartKind.Slot.TURBO,
                 CarPartKind.Slot.WHEEL, CarPartKind.Slot.TANK));

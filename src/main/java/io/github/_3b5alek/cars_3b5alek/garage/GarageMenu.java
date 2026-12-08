@@ -60,6 +60,7 @@ public class GarageMenu extends AbstractContainerMenu {
     public static final int NO_CAR = 2;
     public static final int HAS_RIDER = 3;
     public static final int BOOT_FULL = 4;
+    public static final int TOO_BIG_HERE = 5;
 
     private final Container parts;
     private final ContainerData data;
@@ -183,13 +184,19 @@ public class GarageMenu extends AbstractContainerMenu {
             return false;
         }
         if (slot == CarPartKind.Slot.FRAME) {
-            return onlyFrame();
+            return onlyFrame() && takes(CarBody.values()[part.kind.value]);
         }
         ItemStack frame = parts.getItem(CarPartKind.Slot.FRAME.ordinal());
         if (!(frame.getItem() instanceof CarPartItem body)) {
             return false;
         }
         return slot != CarPartKind.Slot.STORAGE || part.kind.value <= CarBody.values()[body.kind.value].maxStorage;
+    }
+
+    /** Whether this garage's floor is big enough. */
+    private boolean takes(CarBody body) {
+        GarageBlockEntity bench = garage != null ? garage : seen;
+        return bench == null || bench.takes(body);
     }
 
     private class PartSlot extends Slot {
@@ -213,7 +220,7 @@ public class GarageMenu extends AbstractContainerMenu {
 
         @Override
         public int getMaxStackSize() {
-            return kind.count;
+            return kind == CarPartKind.Slot.WHEEL ? copy().capacity(kind) : kind.count;
         }
     }
 
@@ -270,6 +277,10 @@ public class GarageMenu extends AbstractContainerMenu {
         }
         CarBuild build = CarItem.build(car);
         CarExtras extras = CarItem.extras(car);
+        if (!takes(build.body())) {
+            notice = TOO_BIG_HERE;
+            return false;
+        }
         car.shrink(1);
         garage.hold(build, extras);
         return true;
@@ -329,7 +340,8 @@ public class GarageMenu extends AbstractContainerMenu {
             return false;
         }
         CarEntity car = GarageBenchBlock.carOnFloor(player.level(), garage);
-        notice = car == null ? NO_CAR : !car.getPassengers().isEmpty() ? HAS_RIDER : !car.isBootEmpty() ? BOOT_FULL : 0;
+        notice = car == null ? NO_CAR : !takes(car.getBuild().body()) ? TOO_BIG_HERE
+                : !car.getPassengers().isEmpty() ? HAS_RIDER : !car.isBootEmpty() ? BOOT_FULL : 0;
         if (car == null || notice != 0) {
             return false;
         }

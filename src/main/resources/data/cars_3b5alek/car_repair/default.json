@@ -20,6 +20,202 @@
       "item": "minecraft:iron_ingot",
       "count": 3
     },
+    "frame_scooter": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "frame_street_bike": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "frame_sport_bike": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "frame_chopper": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "frame_dirt_bike": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "frame_touring_bike": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "frame_quad": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "frame_electric_bike": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "frame_city_mini": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_hot_hatch": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_estate": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_taxi": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_police": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_muscle": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_grand_tourer": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_supercar": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_hypercar": {
+      "item": "minecraft:diamond",
+      "count": 2
+    },
+    "frame_rally": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_drag": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_formula": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_electric_sports": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_compact_suv": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_large_suv": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_jeep": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_pickup": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_double_cab": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_buggy": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_monster": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_safari": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_small_van": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_cargo_van": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_camper": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_ambulance": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_ice_cream": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_minibus": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_school_bus": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_city_bus": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_coach": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_double_decker": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_box_truck": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_flatbed": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_dump_truck": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_tanker": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_fire_truck": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_tow_truck": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_garbage_truck": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_cement_mixer": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_tractor": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
+    "frame_semi_tractor": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
+    },
     "engine_1": {
       "item": "minecraft:iron_ingot",
       "count": 4

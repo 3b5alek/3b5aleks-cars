@@ -65,6 +65,11 @@ public abstract class CraftEntity extends VehicleEntity {
         return motion.x * ahead.x + motion.z * ahead.z;
     }
 
+    /** Whether it can go into the inventory as it is. */
+    protected boolean mayPickUp(Player player) {
+        return true;
+    }
+
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (player.isSpectator()) {
@@ -73,6 +78,9 @@ public abstract class CraftEntity extends VehicleEntity {
         if (player.isSecondaryUseActive()) {
             if (!player.getItemInHand(hand).isEmpty() || this.isVehicle()) {
                 return InteractionResult.PASS;
+            }
+            if (!mayPickUp(player)) {
+                return InteractionResult.SUCCESS;
             }
             if (this.level() instanceof ServerLevel) {
                 ItemStack item = new ItemStack(this.getDropItem());

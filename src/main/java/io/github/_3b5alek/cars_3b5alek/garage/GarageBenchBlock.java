@@ -55,8 +55,12 @@ public class GarageBenchBlock extends Block implements EntityBlock {
 
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 16, 16);
 
-    public GarageBenchBlock(Properties properties) {
+    /** The large garage's floor is 5 by 9 blocks, for buses and trucks; the other is 3 by 5. */
+    public final boolean large;
+
+    public GarageBenchBlock(Properties properties, boolean large) {
         super(properties);
+        this.large = large;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SIDE, false));
     }
 
@@ -137,6 +141,11 @@ public class GarageBenchBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         GarageBlockEntity garage = garage(level, pos, state);
+        if (!level.isClientSide() && garage != null && stack.getItem() instanceof CarItem
+                && !garage.takes(CarItem.build(stack).body())) {
+            player.sendOverlayMessage(text("too_big"));
+            return InteractionResult.SUCCESS;
+        }
         // A whole car in the hand goes straight onto an empty holder, then the screen shows it.
         if (!level.isClientSide() && garage != null && stack.getItem() instanceof CarItem
                 && garage.assembly().isEmpty()) {
@@ -218,10 +227,14 @@ public class GarageBenchBlock extends Block implements EntityBlock {
     /** The car standing on this bench's floor, if one is: its middle must be on the floor. */
     static @Nullable CarEntity carOnFloor(Level level, GarageBlockEntity garage) {
         Vec3 middle = garage.carPosition();
-        for (CarEntity car : level.getEntitiesOfClass(CarEntity.class, new AABB(middle, middle).inflate(3, 1.5, 3))) {
+        boolean large = garage.large();
+        double reach = large ? 5 : 3;
+        for (CarEntity car : level.getEntitiesOfClass(CarEntity.class,
+                new AABB(middle, middle).inflate(reach, 1.5, reach))) {
             // Turn the offset back so that z runs along the floor.
             Vec3 at = car.position().subtract(middle).yRot((float) Math.toRadians(garage.carYaw()));
-            if (!car.isRemoved() && Math.abs(at.x) <= 1.75 && Math.abs(at.z) <= 2.75) {
+            // Half the floor, and a little past its edge.
+            if (!car.isRemoved() && Math.abs(at.x) <= (large ? 2.75 : 1.75) && Math.abs(at.z) <= (large ? 4.75 : 2.75)) {
                 return car;
             }
         }

@@ -42,7 +42,7 @@ public final class Assembly {
             return Problem.TOO_BIG;
         }
         CarPartKind there = find(part.slot);
-        boolean full = count(part.slot) >= part.slot.count;
+        boolean full = count(part.slot) >= capacity(part.slot);
         return there == part && full ? Problem.ALREADY_IN : Problem.NONE;
     }
 
@@ -86,7 +86,7 @@ public final class Assembly {
         }
         parts.removeIf(there -> there.slot == slot);
         if (part != null) {
-            for (int i = 0; i < Math.min(count, slot.count); i++) {
+            for (int i = 0; i < Math.min(count, capacity(slot)); i++) {
                 parts.add(Math.min(at, parts.size()), part);
             }
         }
@@ -103,7 +103,7 @@ public final class Assembly {
         parts.add(of(CarPartKind.Slot.PANELS, build.panels()));
         parts.add(CarPartKind.CAR_GLASS);
         parts.add(CarPartKind.CAR_LIGHTS);
-        for (int wheel = 0; wheel < CarPartKind.Slot.WHEEL.count; wheel++) {
+        for (int wheel = 0; wheel < build.body().wheels; wheel++) {
             parts.add(of(CarPartKind.Slot.WHEEL, build.wheels()));
         }
         if (build.turbo() > 0) {
@@ -139,11 +139,16 @@ public final class Assembly {
     public List<CarPartKind.Slot> missing() {
         List<CarPartKind.Slot> missing = new ArrayList<>();
         for (CarPartKind.Slot slot : CarPartKind.Slot.values()) {
-            if (slot.needed && count(slot) < slot.count) {
+            if (slot.needed && count(slot) < capacity(slot)) {
                 missing.add(slot);
             }
         }
         return missing;
+    }
+
+    /** How many items a place takes on this body: bikes have two wheels. */
+    public int capacity(CarPartKind.Slot slot) {
+        return slot == CarPartKind.Slot.WHEEL ? body().wheels : slot.count;
     }
 
     public int count(CarPartKind.Slot slot) {
@@ -188,7 +193,9 @@ public final class Assembly {
                 case PANELS -> 1 << CarShape.PANELS;
                 case GLASS -> 1 << CarShape.GLASS;
                 case LIGHTS -> 1 << CarShape.LIGHTS;
-                case WHEEL -> ((1 << count) - 1) << CarShape.FIRST_WHEEL;
+                // A third axle comes with the full set of wheels.
+                case WHEEL -> ((1 << count) - 1) << CarShape.FIRST_WHEEL
+                        | (count == capacity(slot) ? CarShape.THIRD_AXLE : 0);
                 case TURBO -> 1 << CarShape.TURBO;
                 case SPOILER -> 1 << CarShape.SPOILER;
                 case STORAGE -> 1 << CarShape.STORAGE;

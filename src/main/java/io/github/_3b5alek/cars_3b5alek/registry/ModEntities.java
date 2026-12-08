@@ -1,8 +1,11 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
-import io.github._3b5alek.cars_3b5alek.craft.BoatEntity;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.craft.BoatEntity;
+import io.github._3b5alek.cars_3b5alek.craft.BoatType;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -21,12 +24,19 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .updateInterval(1));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<BoatEntity>> SPEEDBOAT = ENTITIES.registerEntityType(
-            "speedboat", BoatEntity::new, MobCategory.MISC, builder -> builder
-                    .sized(2.0F, 0.9F)
+    /** One entity type per boat; they differ only in their numbers. */
+    public static final Map<BoatType, DeferredHolder<EntityType<?>, EntityType<BoatEntity>>> BOATS =
+            new EnumMap<>(BoatType.class);
+
+    static {
+        for (BoatType boat : BoatType.values()) {
+            BOATS.put(boat, ENTITIES.registerEntityType(boat.id, BoatEntity::new, MobCategory.MISC, builder -> builder
+                    .sized(boat.boxWidth, boat.boxHeight)
                     .noLootTable()
                     .clientTrackingRange(10)
-                    .updateInterval(1));
+                    .updateInterval(1)));
+        }
+    }
 
     private ModEntities() {
     }

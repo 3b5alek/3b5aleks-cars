@@ -21,7 +21,9 @@ import java.util.stream.Collectors;
 public class CarShapeCheck {
     public static void main(String[] args) throws Exception {
         int failed = 0;
-        List<String> lines = Files.readAllLines(Path.of("tools/car-model-reference.txt"));
+        // The first five cars have more sample builds, written by export-car-models.py.
+        List<String> lines = new java.util.ArrayList<>(Files.readAllLines(Path.of("tools/car-model-reference.txt")));
+        lines.addAll(Files.readAllLines(Path.of("tools/vehicle-model-reference.txt")));
         int mostSolid = 0;
         int mostGlass = 0;
         for (String line : lines) {
@@ -31,8 +33,8 @@ public class CarShapeCheck {
                     Path.of("src/main/resources/assets/cars_3b5alek/car_models", body.id + ".json"))).getAsJsonObject();
             var driver = model.getAsJsonArray("driver");
             if (model.get("length").getAsInt() != body.length || model.get("maxStorage").getAsInt() != body.maxStorage
-                    || driver.get(0).getAsInt() != body.driverX || driver.get(1).getAsInt() != body.driverY
-                    || driver.get(2).getAsInt() != body.driverZ) {
+                    || driver.get(0).getAsInt() != body.seat(0)[0] || driver.get(1).getAsInt() != body.seat(0)[1]
+                    || driver.get(2).getAsInt() != body.seat(0)[2]) {
                 System.out.println("CarBody." + body + " does not match its drawing");
                 failed++;
             }
@@ -56,9 +58,9 @@ public class CarShapeCheck {
                 failed++;
             }
             if (build.equals(CarBuild.basic(body))) {
-                for (int row = 0; row < 5; row++) {
-                    double from = body.length * row / 5.0;
-                    double to = body.length * (row + 1) / 5.0;
+                for (int row = 0; row < body.rows(); row++) {
+                    double from = (double) body.length * row / body.rows();
+                    double to = (double) body.length * (row + 1) / body.rows();
                     int top = cubes.keySet().stream().filter(k -> CarShape.z(k) >= from && CarShape.z(k) < to)
                             .mapToInt(k -> CarShape.y(k) + 1).max().orElse(0);
                     if (top != body.rowHeight(row)) {
@@ -68,7 +70,7 @@ public class CarShapeCheck {
                 }
             }
             int inGroups = 0;
-            for (int group = 0; group <= CarShape.STORAGE; group++) {
+            for (int group = 0; group <= 16; group++) {
                 inGroups += CarShape.compose(model, build, 1 << group).size();
             }
             if (inGroups != cubes.size()) {
@@ -76,14 +78,23 @@ public class CarShapeCheck {
                 failed++;
             }
             // Each wheel is drawn turning on its own, so its group must be a disc and nothing else.
-            for (int wheel = 0; wheel < 4; wheel++) {
-                var round = CarShape.compose(model, build, 1 << CarShape.FIRST_WHEEL + wheel).keySet();
+            int found = 0;
+            for (int group : CarShape.WHEEL_GROUPS) {
+                var round = CarShape.compose(model, build, 1 << group).keySet();
+                if (round.isEmpty()) {
+                    continue;
+                }
+                found++;
                 var tall = round.stream().mapToInt(CarShape::y).summaryStatistics();
                 var deep = round.stream().mapToInt(CarShape::z).summaryStatistics();
-                if (round.isEmpty() || tall.getMax() - tall.getMin() != deep.getMax() - deep.getMin()) {
-                    System.out.println("Wheel " + wheel + " is not round: " + line);
+                if (tall.getMax() - tall.getMin() != deep.getMax() - deep.getMin()) {
+                    System.out.println("Wheel group " + group + " is not round: " + line);
                     failed++;
                 }
+            }
+            if (found < body.wheels) {
+                System.out.println("Only " + found + " wheels: " + line);
+                failed++;
             }
             CarMesh mesh = CarMesh.of(cubes);
             long drawn = area(mesh.solid()) + area(mesh.glass());

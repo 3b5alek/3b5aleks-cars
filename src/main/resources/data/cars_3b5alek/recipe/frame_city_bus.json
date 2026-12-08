@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_block",
+    "minecraft:red_dye",
+    "minecraft:bell"
+  ],
+  "result": {
+    "id": "cars_3b5alek:frame_city_bus"
+  }
+}

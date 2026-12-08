@@ -101,10 +101,10 @@ public class CarEntity extends VehicleEntity {
     private Entity lastHitter;
 
     /**
-     * What is in the boot. Only the first nine slots per storage level are ever shown. It lives on
+     * What is in the boot. Only the slots the storage level gives are ever shown. It lives on
      * the car in the world, never on the car item: a broken car drops its contents.
      */
-    private final SimpleContainer storage = new SimpleContainer(27) {
+    private final SimpleContainer storage = new SimpleContainer(54) {
         /** Closes the screen once the car is gone or far away, so nothing can be taken twice. */
         @Override
         public boolean stillValid(Player player) {
@@ -185,7 +185,7 @@ public class CarEntity extends VehicleEntity {
     /** The boxes the car would fill at this spot and angle. Also used to see if there is room to place one. */
     public static List<AABB> boxes(CarBuild build, Vec3 at, float yRot) {
         List<AABB> boxes = new ArrayList<>(CarFootprint.BOXES);
-        double half = CarFootprint.SIDE / 2;
+        double half = CarFootprint.side(build.body()) / 2;
         for (int i = 0; i < CarFootprint.BOXES; i++) {
             double[] offset = CarFootprint.offset(build.body(), i, yRot);
             double x = at.x + offset[0];
@@ -546,7 +546,7 @@ public class CarEntity extends VehicleEntity {
 
     /** A click on one of the boxes: the rearmost pair is the boot, if the car has one. */
     InteractionResult interactPart(int row, Player player, InteractionHand hand, Vec3 location) {
-        if (row == CarFootprint.ALONG - 1 && this.getBuild().storage() > 0 && !player.isSecondaryUseActive()
+        if (row == this.getBuild().body().rows() - 1 && this.getBuild().storage() > 0 && !player.isSecondaryUseActive()
                 && !player.getItemInHand(hand).is(ModItems.FUEL_CAN.get())) {
             if (!this.level().isClientSide()) {
                 openStorage(player);
@@ -557,11 +557,16 @@ public class CarEntity extends VehicleEntity {
     }
 
     private void openStorage(Player player) {
-        int rows = this.getBuild().storage();
+        CarBuild build = this.getBuild();
+        // Vans and trucks get two rows for each level, up to a double chest.
+        int rows = Math.min(6, build.storage() * build.body().rowsPerLevel);
         MenuType<ChestMenu> type = switch (rows) {
             case 1 -> MenuType.GENERIC_9x1;
             case 2 -> MenuType.GENERIC_9x2;
-            default -> MenuType.GENERIC_9x3;
+            case 3 -> MenuType.GENERIC_9x3;
+            case 4 -> MenuType.GENERIC_9x4;
+            case 5 -> MenuType.GENERIC_9x5;
+            default -> MenuType.GENERIC_9x6;
         };
         player.openMenu(new SimpleMenuProvider(
                 (id, inventory, who) -> new ChestMenu(type, id, inventory, this.storage, rows),
@@ -635,7 +640,7 @@ public class CarEntity extends VehicleEntity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return this.getPassengers().isEmpty();
+        return this.getPassengers().size() < this.getBuild().body().seatCount();
     }
 
     public float getTiltPitch(float partialTicks) {
@@ -660,7 +665,8 @@ public class CarEntity extends VehicleEntity {
     /** Ground height under an axle (both wheels averaged), from the car's base, or NaN if none is near. */
     private double groundBelow(double ahead) {
         double total = 0;
-        for (double side : new double[] {-0.8, 0.8}) {
+        double track = this.getBuild().body().width / 45.0;
+        for (double side : new double[] {-track, track}) {
             Vec3 at = this.position().add(new Vec3(side, 0, ahead).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
             AABB column = new AABB(at.x - 0.01, at.y - 1.6, at.z - 0.01, at.x + 0.01, at.y + 0.05, at.z + 0.01);
             double highest = Double.NaN;
@@ -675,25 +681,25 @@ public class CarEntity extends VehicleEntity {
         return total / 2;
     }
 
-    /** Puts the driver in the drawn seat, which differs per body and rides up on off-road wheels. */
+    /** Puts everyone in a drawn seat, the driver first. Seats ride up on off-road wheels. */
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         CarBuild build = this.getBuild();
         CarBody body = build.body();
-        double ahead = (body.length / 2.0 - body.driverZ) / 16.0;
+        int[] seat = body.seat(this.getPassengers().indexOf(passenger));
+        double ahead = (body.length / 2.0 - seat[2]) / 16.0;
         // The seat goes down and up with the drawn car (only clients lean it).
-        return new Vec3((CarBody.CENTRE_X - body.driverX) / 16.0,
-                (body.driverY + build.lift()) / 16.0 + this.tilt.heightAt(ahead), ahead)
+        return new Vec3((body.centreX - seat[0]) / 16.0,
+                (seat[1] + build.lift()) / 16.0 + this.tilt.heightAt(ahead), ahead)
                 .yRot(-this.getYRot() * Mth.DEG_TO_RAD);
     }
-
-    /** How far from the middle of the car you stand after getting out: past the widest body. */
-    private static final double[] STEP_OUT = {1.8, -1.8, 2.4, -2.4};
 
     /** Out of the driver's door, else the other side, else wherever vanilla would put you. */
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        for (double side : STEP_OUT) {
+        // Just past the side of the car, and a little further if that is taken.
+        double clear = this.getBuild().body().width / 32.0 + 0.675;
+        for (double side : new double[] {clear, -clear, clear + 0.6, -clear - 0.6}) {
             Vec3 at = this.position().add(new Vec3(side, 0, 0).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
             for (int down = 0; down <= 1; down++) {
                 BlockPos block = BlockPos.containing(at.x, this.getY() + 0.5 - down, at.z);

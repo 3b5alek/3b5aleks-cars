@@ -104,7 +104,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.CRUDE_CAN.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ModItems.SPEEDBOAT.get(), ModelTemplates.FLAT_ITEM);
+        ModItems.BOATS.values().forEach(boat -> itemModels.generateFlatItem(boat.get(), ModelTemplates.FLAT_ITEM));
         blockModels.createTrivialCube(ModBlocks.OIL_DEPOSIT.get());
         machine(blockModels, ModBlocks.PUMP_JACK.get(), "pump_jack");
         machine(blockModels, ModBlocks.REFINERY.get(), "refinery");
@@ -113,6 +113,8 @@ public class ModModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
         blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
         itemModels.generateFlatItem(ModItems.GARAGE_BENCH.get(), ModelTemplates.FLAT_ITEM);
+        blockModels.createParticleOnlyBlock(ModBlocks.LARGE_GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
+        itemModels.generateFlatItem(ModItems.LARGE_GARAGE_BENCH.get(), ModelTemplates.FLAT_ITEM);
         ModItems.COMPONENTS.forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));
         // A broken part is the part's own icon with a crack over it.
         ModItems.BROKEN.forEach((kind, item) -> itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(

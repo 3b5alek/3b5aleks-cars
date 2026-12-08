@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:red_dye",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "cars_3b5alek:frame_street_bike"
+  }
+}

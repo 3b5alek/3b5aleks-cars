@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github._3b5alek.cars_3b5alek.client.vehicle.CarModels;
 import io.github._3b5alek.cars_3b5alek.client.vehicle.CarRenderer;
+import io.github._3b5alek.cars_3b5alek.craft.BoatType;
 import io.github._3b5alek.cars_3b5alek.craft.CraftEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -18,24 +19,21 @@ public class CraftRenderer extends EntityRenderer<CraftEntity, CraftRenderer.Sta
         float yRot;
     }
 
-    private final String model;
-    /** The grid point drawn at the entity's position: the middle across and along. */
-    private final float middleX;
-    private final float middleZ;
+    private final BoatType boat;
 
-    public CraftRenderer(EntityRendererProvider.Context context, String model, float middleX, float middleZ) {
+    public CraftRenderer(EntityRendererProvider.Context context, BoatType boat) {
         super(context);
-        this.model = model;
-        this.middleX = middleX;
-        this.middleZ = middleZ;
-        this.shadowRadius = 1.3F;
+        this.boat = boat;
+        this.shadowRadius = boat.boxWidth / 1.6F;
     }
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
-        CarRenderer.submit(CarModels.craft(model), middleX, 0, middleZ, state.lightCoords, poseStack, collector);
+        // The drawing's middle goes where the entity is.
+        CarRenderer.submit(CarModels.craft(boat.id), boat.middleX, 0, boat.middleZ, state.lightCoords, poseStack,
+                collector);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }
@@ -43,7 +41,7 @@ public class CraftRenderer extends EntityRenderer<CraftEntity, CraftRenderer.Sta
     /** Much bigger than the box it collides with; without this it vanishes at screen edges. */
     @Override
     protected AABB getBoundingBoxForCulling(CraftEntity entity, float partialTicks) {
-        return super.getBoundingBoxForCulling(entity, partialTicks).inflate(3.5, 1.8, 3.5);
+        return super.getBoundingBoxForCulling(entity, partialTicks).inflate(boat.reach, 4, boat.reach);
     }
 
     @Override

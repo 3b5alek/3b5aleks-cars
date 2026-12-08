@@ -1,6 +1,6 @@
 """
-Turns the boat drawing (design/drafts/v4/others.py) into the model files the game loads,
-and makes its item icon.
+Turns the boat drawings (design/drafts/v4/boats.py) into the model files the game loads,
+and makes their item icons.
 
     python export-craft-models.py
 """
@@ -12,7 +12,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "design/drafts/v4"))
-import others  # noqa: E402
+import boats  # noqa: E402
 
 ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
 GLASS_ALPHA = 115
@@ -44,9 +44,10 @@ def export(name, make):
 def icon(name, cells):
     """The side view, nose to the left, shrunk to 16 pixels."""
     zs, ys = [k[2] for k in cells], [k[1] for k in cells]
-    side = Image.new("RGBA", (max(zs) - min(zs) + 1, max(ys) - min(ys) + 1))
+    first, top = min(zs), max(ys)
+    side = Image.new("RGBA", (max(zs) - first + 1, top - min(ys) + 1))
     for (x, y, z), (rgb, alpha) in sorted(cells.items(), reverse=True):
-        side.putpixel((z - min(zs), max(ys) - y), (int(rgb[0]), int(rgb[1]), int(rgb[2]), 255))
+        side.putpixel((z - first, top - y), (int(rgb[0]), int(rgb[1]), int(rgb[2]), 255))
     scale = 16 / max(side.size)
     small = side.resize((max(1, round(side.width * scale)), max(1, round(side.height * scale))), Image.BOX)
     small.putalpha(small.getchannel("A").point(lambda a: 255 if a > 90 else 0))
@@ -55,4 +56,6 @@ def icon(name, cells):
     picture.save(ASSETS / "textures/item" / f"{name}.png")
 
 
-export("speedboat", others.boat)
+for name in ("rowboat", "jet_ski", "speedboat", "fishing_boat", "pontoon", "patrol_boat", "cabin_cruiser",
+             "tugboat", "yacht"):
+    export(name, boats.speedboat if name == "speedboat" else getattr(boats, "tug" if name == "tugboat" else name))

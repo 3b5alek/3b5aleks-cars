@@ -1,9 +1,11 @@
 package io.github._3b5alek.cars_3b5alek.client.data;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.craft.BoatType;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
@@ -23,10 +25,11 @@ public class ModLanguageProvider extends LanguageProvider {
         add("itemGroup." + CarsMod.MODID + ".group.5", "Vans and buses");
         add("itemGroup." + CarsMod.MODID + ".group.6", "Trucks");
         add("itemGroup." + CarsMod.MODID + ".group.7", "Garage");
-        add("itemGroup." + CarsMod.MODID + ".group.8", "Car frames");
-        add("itemGroup." + CarsMod.MODID + ".group.9", "Engine and wheels");
-        add("itemGroup." + CarsMod.MODID + ".group.10", "Body and inside");
-        add("itemGroup." + CarsMod.MODID + ".group.11", "Components");
+        add("itemGroup." + CarsMod.MODID + ".group.8", "Boats");
+        add("itemGroup." + CarsMod.MODID + ".group.9", "Car frames");
+        add("itemGroup." + CarsMod.MODID + ".group.10", "Engine and wheels");
+        add("itemGroup." + CarsMod.MODID + ".group.11", "Body and inside");
+        add("itemGroup." + CarsMod.MODID + ".group.12", "Components");
         add("car_set." + CarsMod.MODID + ".speed", "%s (Speed set)");
         add("car_set." + CarsMod.MODID + ".offroad", "%s (Off-road set)");
         addBlock(ModBlocks.ASPHALT, "Asphalt");
@@ -37,11 +40,9 @@ public class ModLanguageProvider extends LanguageProvider {
         addItem(ModItems.PAINT_ROLLER, "Paint Roller");
         addItem(ModItems.ROAD_TOOL, "Road Tool");
         addItem(ModItems.CAR, "Car");
-        add("item." + CarsMod.MODID + ".frame_roadster", "Roadster Frame");
-        add("item." + CarsMod.MODID + ".frame_hatchback", "Hatchback Frame");
-        add("item." + CarsMod.MODID + ".frame_sedan", "Sedan Frame");
-        add("item." + CarsMod.MODID + ".frame_coupe", "Sports Coupe Frame");
-        add("item." + CarsMod.MODID + ".frame_classic", "Classic Car Frame");
+        for (CarBody body : CarBody.values()) {
+            add("item." + CarsMod.MODID + ".frame_" + body.id, body.title + " Frame");
+        }
         add("item." + CarsMod.MODID + ".steel_plate", "Steel Plate");
         add("item." + CarsMod.MODID + ".wiring", "Wiring Loom");
         add("item." + CarsMod.MODID + ".bearing", "Bearing");
@@ -73,8 +74,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("pump." + CarsMod.MODID + ".stored", "%s cans ready. Oil %s blocks down");
         add("station." + CarsMod.MODID + ".holds", "The station holds %s minutes of fuel");
         add("station." + CarsMod.MODID + ".filled", "Car fuel %s%%. Station holds %s minutes");
-        add("item." + CarsMod.MODID + ".speedboat", "Speedboat");
-        add("entity." + CarsMod.MODID + ".speedboat", "Speedboat");
+        for (BoatType boat : BoatType.values()) {
+            add("item." + CarsMod.MODID + "." + boat.id, boat.title);
+            add("entity." + CarsMod.MODID + "." + boat.id, boat.title);
+        }
         add("hud." + CarsMod.MODID + ".speed", "%s km/h");
         add("car." + CarsMod.MODID + ".fuel", "Fuel %s%%");
         add("car_part." + CarsMod.MODID + ".tank", "Fuel tank level %s");
@@ -143,12 +146,12 @@ public class ModLanguageProvider extends LanguageProvider {
         add("garage." + CarsMod.MODID + ".slot.lights", "lights");
         add("garage." + CarsMod.MODID + ".slot.wheel", "wheels");
         addBlock(ModBlocks.GARAGE_BENCH, "Garage Workbench");
+        addBlock(ModBlocks.LARGE_GARAGE_BENCH, "Large Garage Workbench");
+        add("garage." + CarsMod.MODID + ".too_big", "Too big: use a large garage");
         add("entity." + CarsMod.MODID + ".car", "Car");
-        add("car." + CarsMod.MODID + ".roadster", "Roadster");
-        add("car." + CarsMod.MODID + ".hatchback", "Hatchback");
-        add("car." + CarsMod.MODID + ".sedan", "Sedan");
-        add("car." + CarsMod.MODID + ".coupe", "Sports Coupe");
-        add("car." + CarsMod.MODID + ".classic", "Classic Car");
+        for (CarBody body : CarBody.values()) {
+            add("car." + CarsMod.MODID + "." + body.id, body.title);
+        }
         add("car." + CarsMod.MODID + ".storage", "Car storage");
         add("car." + CarsMod.MODID + ".empty_storage", "Empty the storage before picking the car up");
         add("item." + CarsMod.MODID + ".broken_part", "Broken %s");

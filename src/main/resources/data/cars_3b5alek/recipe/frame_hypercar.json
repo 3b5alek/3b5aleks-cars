@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:netherite_ingot",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:gold_block",
+    "minecraft:gold_block",
+    "cars_3b5alek:carbon_sheet",
+    "cars_3b5alek:reinforced_plate"
+  ],
+  "result": {
+    "id": "cars_3b5alek:frame_hypercar"
+  }
+}

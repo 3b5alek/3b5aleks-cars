@@ -17,7 +17,8 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GarageBlockEntity>> GARAGE =
             BLOCK_ENTITIES.register("garage_bench",
-                    () -> new BlockEntityType<>(GarageBlockEntity::new, ModBlocks.GARAGE_BENCH.get()));
+                    () -> new BlockEntityType<>(GarageBlockEntity::new, ModBlocks.GARAGE_BENCH.get(),
+                            ModBlocks.LARGE_GARAGE_BENCH.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpJackBlockEntity>> PUMP_JACK =
             BLOCK_ENTITIES.register("pump_jack",

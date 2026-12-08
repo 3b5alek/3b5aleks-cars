@@ -43,13 +43,15 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         // The nose is toward +Z here, and a positive turn about X would push it down.
         poseStack.rotateDegrees(Axis.XP, -(float) Math.toDegrees(state.pitch));
         float middle = state.build.body().length / 2.0F;
-        submit(car.body(), CarBody.CENTRE_X, 0, middle, state.lightCoords, poseStack, collector);
+        int centre = state.build.body().centreX;
+        submit(car.body(), centre, 0, middle, state.lightCoords, poseStack, collector);
         submitPlate(state.build, state.plate, middle, 0, state.lightCoords, poseStack, collector);
         for (int i = 0; i < car.wheels().size(); i++) {
             CarModels.Wheel wheel = car.wheels().get(i);
             poseStack.pushPose();
-            poseStack.translate((CarBody.CENTRE_X - wheel.x()) / 16.0F, wheel.y() / 16.0F, (middle - wheel.z()) / 16.0F);
-            if (i < 2) {
+            poseStack.translate((centre - wheel.x()) / 16.0F, wheel.y() / 16.0F, (middle - wheel.z()) / 16.0F);
+            // Wheels ahead of the middle steer.
+            if (wheel.z() < middle) {
                 poseStack.rotateDegrees(Axis.YP, -state.steer);
             }
             // Rolling forward carries the top of the wheel toward the nose.

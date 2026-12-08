@@ -1,6 +1,7 @@
 package io.github._3b5alek.cars_3b5alek.vehicle;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +15,7 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
         Map<String, Double> bodyAcceleration, List<Double> engineSpeed, List<Double> gearboxSpeed,
         List<Double> turboAcceleration, List<Double> panelAcceleration, List<Double> panelDamage,
         List<Double> spoilerSlide, double spoilerFromSpeed, List<Wheel> wheels, double hitMinSpeed, double hitDamage,
-        double fallLimit) {
+        double fallLimit, Map<String, Double> bodySpeed) {
 
     public record Wheel(double roadSlide, double otherSlide, double otherSpeed) {
         static final Codec<Wheel> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -43,7 +44,7 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
             Codec.DOUBLE.fieldOf("other_speed").forGetter(CarStats::otherSpeed),
             Codec.DOUBLE.fieldOf("reverse_speed").forGetter(CarStats::reverseSpeed),
             Codec.DOUBLE.fieldOf("acceleration").forGetter(CarStats::acceleration),
-            Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("body_acceleration").forGetter(CarStats::bodyAcceleration),
+            BodyNumbers.CODEC.forGetter(stats -> new BodyNumbers(stats.bodySpeed(), stats.bodyAcceleration())),
             levels(3).fieldOf("engine_speed").forGetter(CarStats::engineSpeed),
             levels(3).fieldOf("gearbox_speed").forGetter(CarStats::gearboxSpeed),
             levels(4).fieldOf("turbo_acceleration").forGetter(CarStats::turboAcceleration),
@@ -57,12 +58,26 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
             Codec.DOUBLE.optionalFieldOf("hit_damage", 14.0).forGetter(CarStats::hitDamage),
             // A drop of more than this many blocks takes the car apart.
             Codec.DOUBLE.optionalFieldOf("fall_limit", 6.0).forGetter(CarStats::fallLimit)
-    ).apply(i, CarStats::new));
+    ).apply(i, (road, other, reverse, pull, bodies, engine, gearbox, turbo, panelPull, panelDamage, slide, slideFrom,
+            wheels, hitSpeed, hitDamage, fall) -> new CarStats(road, other, reverse, pull, bodies.acceleration(), engine,
+            gearbox, turbo, panelPull, panelDamage, slide, slideFrom, wheels, hitSpeed, hitDamage, fall,
+            bodies.speed())));
+
+    /** The two per-body tables, read side by side from the same file. */
+    private record BodyNumbers(Map<String, Double> speed, Map<String, Double> acceleration) {
+        static final MapCodec<BodyNumbers> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("body_speed", Map.of())
+                        .forGetter(BodyNumbers::speed),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("body_acceleration")
+                        .forGetter(BodyNumbers::acceleration)
+        ).apply(i, BodyNumbers::new));
+    }
 
     /** Used only if the data file is missing or broken: every part the same. */
     static final CarStats PLAIN = new CarStats(0.70, 0.35, 0.15, 0.012, Map.of(),
             flat(3), flat(3), flat(4), flat(4), flat(4), flat(4), 0.4,
-            List.of(new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1)), 0.15, 14, 6);
+            List.of(new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1)), 0.15, 14, 6,
+            Map.of());
 
     private static List<Double> flat(int count) {
         return java.util.Collections.nCopies(count, 1.0);
@@ -74,7 +89,8 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
      */
     public int[] ratings(CarBuild build) {
         Tuning car = tune(build);
-        double bestSpeed = max(engineSpeed) * max(gearboxSpeed);
+        double bestSpeed = max(engineSpeed) * max(gearboxSpeed)
+                * bodySpeed.values().stream().mapToDouble(d -> d).max().orElse(1);
         double bestPull = acceleration * bodyAcceleration.values().stream().mapToDouble(d -> d).max().orElse(1)
                 * max(turboAcceleration) * max(panelAcceleration);
         double bestOther = otherSpeed * bestSpeed * wheels.stream().mapToDouble(Wheel::otherSpeed).max().orElse(1);
@@ -93,7 +109,8 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
 
     public Tuning tune(CarBuild build) {
         Wheel wheel = wheels.get(build.wheels());
-        double speed = engineSpeed.get(build.engine() - 1) * gearboxSpeed.get(build.gearbox() - 1);
+        double speed = engineSpeed.get(build.engine() - 1) * gearboxSpeed.get(build.gearbox() - 1)
+                * bodySpeed.getOrDefault(build.body().id, 1.0);
         double pull = acceleration * bodyAcceleration.getOrDefault(build.body().id, 1.0)
                 * turboAcceleration.get(build.turbo()) * panelAcceleration.get(build.panels());
         return new Tuning(roadSpeed * speed, otherSpeed * speed * wheel.otherSpeed(), reverseSpeed, pull,

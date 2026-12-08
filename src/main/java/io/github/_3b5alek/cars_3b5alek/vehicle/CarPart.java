@@ -36,7 +36,7 @@ public class CarPart extends PartEntity<CarEntity> {
         if (car == null) {
             return super.getDimensions(pose);
         }
-        return EntityDimensions.scalable((float) CarFootprint.SIDE,
+        return EntityDimensions.scalable((float) CarFootprint.side(car.getBuild().body()),
                 (float) CarFootprint.height(car.getBuild(), this.index));
     }
 
@@ -63,7 +63,8 @@ public class CarPart extends PartEntity<CarEntity> {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-        return this.getParent().interactPart(CarFootprint.row(this.index), player, hand, location);
+        return this.getParent().interactPart(CarFootprint.row(this.getParent().getBuild().body(), this.index),
+                player, hand, location);
     }
 
     @Override

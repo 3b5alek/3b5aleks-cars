@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_block",
+    "minecraft:iron_block",
+    "minecraft:yellow_dye",
+    "minecraft:hopper"
+  ],
+  "result": {
+    "id": "cars_3b5alek:frame_dump_truck"
+  }
+}

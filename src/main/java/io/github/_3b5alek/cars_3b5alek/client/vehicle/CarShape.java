@@ -48,6 +48,10 @@ public final class CarShape {
     public static final int TURBO = 12;
     public static final int SPOILER = 13;
     public static final int STORAGE = 14;
+    /** The two wheels of a third axle, where there is one. */
+    public static final int THIRD_AXLE = 3 << 15;
+    public static final int[] WHEEL_GROUPS = {8, 9, 10, 11, 15, 16};
+    public static final int ALL_WHEELS = 0xF << FIRST_WHEEL | THIRD_AXLE;
 
     /** The whole car: position to ARGB colour. */
     public static Map<Integer, Integer> compose(JsonObject model, CarBuild build) {
@@ -78,8 +82,10 @@ public final class CarShape {
             apply(cubes, patches, "spoiler" + build.spoiler(), lift);
         }
         if (build.storage() > 0) {
-            apply(cubes, patches,
-                    "storage" + build.storage() + "_panels" + build.panels() + "_spoiler" + build.spoiler(), lift);
+            // The first five cars have a boot picture for each mix of panels and spoiler.
+            String boot = "storage" + build.storage();
+            String mixed = boot + "_panels" + build.panels() + "_spoiler" + build.spoiler();
+            apply(cubes, patches, patches.has(mixed) ? mixed : boot, lift);
         }
         JsonArray groups = model.getAsJsonArray("groups");
         cubes.values().removeIf(entry -> (groupMask & 1 << groups.get(entry).getAsInt()) == 0);

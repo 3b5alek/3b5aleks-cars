@@ -199,6 +199,8 @@ public class GarageScreen extends AbstractContainerScreen<GarageMenu> {
                 return text("has_rider");
             case GarageMenu.BOOT_FULL:
                 return text("boot_full");
+            case GarageMenu.TOO_BIG_HERE:
+                return text("too_big");
             default:
                 break;
         }

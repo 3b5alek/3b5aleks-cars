@@ -52,11 +52,18 @@ public final class ModBlocks {
     }
 
     public static final DeferredBlock<GarageBenchBlock> GARAGE_BENCH =
-            BLOCKS.registerBlock("garage_bench", GarageBenchBlock::new, properties -> properties
-                    .mapColor(MapColor.COLOR_RED)
-                    .strength(2.0F, 6.0F)
-                    .sound(SoundType.METAL)
-                    .noOcclusion());
+            BLOCKS.registerBlock("garage_bench", properties -> new GarageBenchBlock(properties, false),
+                    ModBlocks::benchProperties);
+    public static final DeferredBlock<GarageBenchBlock> LARGE_GARAGE_BENCH =
+            BLOCKS.registerBlock("large_garage_bench", properties -> new GarageBenchBlock(properties, true),
+                    ModBlocks::benchProperties);
+
+    private static BlockBehaviour.Properties benchProperties(BlockBehaviour.Properties properties) {
+        return properties.mapColor(MapColor.COLOR_RED)
+                .strength(2.0F, 6.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion();
+    }
 
     private static BlockBehaviour.Properties concreteProperties(BlockBehaviour.Properties properties) {
         return properties.mapColor(MapColor.STONE)

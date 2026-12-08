@@ -28,7 +28,7 @@ class CarPictureRenderer extends PictureInPictureRenderer<CarPicture> {
         poseStack.rotateDegrees(Axis.XP, -16);
         poseStack.rotateDegrees(Axis.YP, picture.turn());
         poseStack.translate(0, -(1.0F + picture.build().lift() / 32.0F), 0);
-        CarRenderer.submit(CarModels.partial(picture.build(), picture.groups()), CarBody.CENTRE_X, 0,
+        CarRenderer.submit(CarModels.partial(picture.build(), picture.groups()), picture.build().body().centreX, 0,
                 picture.build().body().length / 2.0F, LIGHT, poseStack, collector);
         CarRenderer.submitPlate(picture.build(), picture.plate(), picture.build().body().length / 2.0F, 0, LIGHT,
                 poseStack, collector);

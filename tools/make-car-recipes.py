@@ -16,6 +16,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from vehicles import VEHICLES  # noqa: E402
 DATA = ROOT / "src/main/resources/data/cars_3b5alek"
 MOD = "cars_3b5alek:"
 FAMILIES = ("engine", "gearbox", "turbo", "spoiler")
@@ -68,6 +70,47 @@ COMPONENTS = {
 }
 
 
+# The frames after the first five: metal by class, then a dye and one thing that says which vehicle.
+FRAME_METAL = {"MOTORBIKE": [(3, IRON)], "SMALL": [(6, IRON)], "FAST": [(6, IRON), GOLD],
+               "OFFROAD": [(7, IRON)], "VAN_AND_BUS": [(5, IRON), IRON_BLOCK], "TRUCK": [(4, IRON), (2, IRON_BLOCK)]}
+SIGNATURE = {
+    "scooter": ("cyan", "stick"), "street_bike": ("red", "stick"), "sport_bike": ("blue", "feather"),
+    "chopper": ("black", "leather"), "dirt_bike": ("lime", "dried_kelp"), "touring_bike": ("purple", "chest"),
+    "quad": ("orange", "slime_ball"), "electric_bike": ("white", "redstone_block"),
+    "city_mini": ("cyan", "button"), "hot_hatch": ("red", "blaze_powder"), "estate": ("green", "chest"),
+    "taxi": ("yellow", "clock"), "police": ("blue", "redstone_lamp"),
+    "muscle": ("orange", "blaze_rod"), "grand_tourer": ("gray", "leather"), "supercar": ("lime", "diamond"),
+    "rally": ("blue", "slime_ball"), "drag": ("red", "firework_rocket"), "formula": ("red", "feather"),
+    "electric_sports": ("white", "redstone_block"),
+    "compact_suv": ("green", "compass"), "large_suv": ("black", "chest"), "jeep": ("green", "lead"),
+    "pickup": ("red", "barrel"), "double_cab": ("light_blue", "barrel"), "buggy": ("orange", "iron_bars"),
+    "monster": ("purple", "slime_block"), "safari": ("brown", "spyglass"),
+    "small_van": ("blue", "barrel"), "cargo_van": ("white", "barrel"), "camper": ("white", "white_wool"),
+    "ambulance": ("red", "golden_apple"), "ice_cream": ("pink", "snow_block"), "minibus": ("light_gray", "bell"),
+    "school_bus": ("yellow", "bell"), "city_bus": ("red", "bell"), "coach": ("blue", "bell"),
+    "double_decker": ("red", "ladder"),
+    "box_truck": ("blue", "chest"), "flatbed": ("green", "chain"), "dump_truck": ("yellow", "hopper"),
+    "tanker": ("light_gray", "cauldron"), "fire_truck": ("red", "water_bucket"), "tow_truck": ("orange", "chain"),
+    "garbage_truck": ("green", "composter"), "cement_mixer": ("orange", "cauldron"), "tractor": ("green", "iron_hoe"),
+    "semi_tractor": ("blue", "lead"),
+}
+
+
+def new_frames():
+    result = {}
+    for ident, _, _, category, *_ in VEHICLES:
+        if ident == "hypercar":
+            # The very expensive one.
+            result["frame_hypercar"] = of(vanilla("netherite_ingot"), (4, DIAMOND), (2, GOLD_BLOCK),
+                                          m("carbon_sheet"), m("reinforced_plate"))
+            continue
+        dye, thing = SIGNATURE[ident]
+        thing = "stone_button" if thing == "button" else thing
+        result[f"frame_{ident}"] = of(*FRAME_METAL[category], vanilla(dye + "_dye"),
+                                      vanilla("iron_chain" if thing == "chain" else thing))
+    return result
+
+
 def part_levels(name, first, second, third):
     return {f"{name}_1": first, f"{name}_2": of(m(f"{name}_1"), *second), f"{name}_3": of(m(f"{name}_2"), *third)}
 
@@ -76,10 +119,12 @@ HARD, TOUGH = (2, m("hardened_plate")), (2, m("reinforced_plate"))
 
 PARTS = {
     "garage_bench": of((4, IRON), vanilla("red_dye"), vanilla("crafting_table"), CHEST),
+    "large_garage_bench": of(m("garage_bench"), (4, IRON_BLOCK), (2, IRON), (2, vanilla("blue_dye"))),
     # The dye is the colour each body is drawn in.
     **{f"frame_{body}": of((6, IRON), vanilla(dye)) for body, dye in (
         ("roadster", "red_dye"), ("hatchback", "blue_dye"), ("sedan", "light_gray_dye"),
         ("coupe", "yellow_dye"), ("classic", "brown_dye"))},
+    **new_frames(),
     **part_levels("engine",
                   of(m("engine_block"), (2, m("piston_set")), (2, m("spark_plugs")), m("crankshaft")),
                   [(2, m("piston_set")), (2, m("spark_plugs")), m("crankshaft"), HARD],
@@ -122,6 +167,8 @@ RECIPES = {**COMPONENTS, **PARTS}
 # What mends a broken part at the garage workbench: its main material, more or rarer by level.
 REPAIR = {
     **{f"frame_{body}": (IRON, 3) for body in ("roadster", "hatchback", "sedan", "coupe", "classic")},
+    **{f"frame_{v[0]}": (IRON, 2 if v[3] == "MOTORBIKE" else 5 if v[3] == "TRUCK" else 3) for v in VEHICLES},
+    "frame_hypercar": (DIAMOND, 2),
     "engine_1": (IRON, 4), "engine_2": (GOLD, 4), "engine_3": (DIAMOND, 2),
     "gearbox_1": (IRON, 3), "gearbox_2": (GOLD, 3), "gearbox_3": (DIAMOND, 1),
     "turbo_1": (COPPER, 4), "turbo_2": (GOLD, 3), "turbo_3": (DIAMOND, 2),
@@ -162,7 +209,7 @@ def check():
         for level in (2, 3):
             lower, higher = total(f"{family}_{level - 1}"), total(f"{family}_{level}")
             assert not lower - higher and sum((higher - lower).values()) > 0, f"{family}_{level} is not dearer"
-    parts = set(PARTS) - {"garage_bench"}
+    parts = set(PARTS) - {"garage_bench", "large_garage_bench"}
     assert set(REPAIR) == parts, f"repair costs missing or extra: {set(REPAIR) ^ parts}"
 
 

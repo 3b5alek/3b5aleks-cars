@@ -1,8 +1,9 @@
 package io.github._3b5alek.cars_3b5alek.client.vehicle;
 
-import io.github._3b5alek.cars_3b5alek.craft.CraftEntity;
-import io.github._3b5alek.cars_3b5alek.client.craft.CraftRenderer;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.client.craft.CraftRenderer;
+import io.github._3b5alek.cars_3b5alek.craft.BoatType;
+import io.github._3b5alek.cars_3b5alek.craft.CraftEntity;
 import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import net.minecraft.client.Minecraft;
@@ -45,8 +46,9 @@ public final class CarClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CAR.get(), CarRenderer::new);
-        // The numbers are the middle of the drawing, across and along.
-        event.registerEntityRenderer(ModEntities.SPEEDBOAT.get(),
-                context -> new CraftRenderer(context, "speedboat", 18, 42));
+        for (BoatType boat : BoatType.values()) {
+            event.registerEntityRenderer(ModEntities.BOATS.get(boat).get(),
+                    context -> new CraftRenderer(context, boat));
+        }
     }
 }

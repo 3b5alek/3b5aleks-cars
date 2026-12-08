@@ -38,11 +38,11 @@ public final class CarModels {
         return PARTIALS.computeIfAbsent(new Partial(build.looks(), groups), key -> make(key.build(), key.groups()));
     }
 
-    /** A piece of the garage itself: "base" (floor and bench) or "stands". */
-    public static CarMesh garage(String piece) {
-        return GARAGE.computeIfAbsent(piece, name -> {
+    /** A piece of a garage drawing: "base" (floor and bench) or "stands". */
+    public static CarMesh garage(String model, String piece) {
+        return GARAGE.computeIfAbsent(model + "/" + piece, name -> {
             try {
-                return CarMesh.of(CarShape.plain(read("garage"), name));
+                return CarMesh.of(CarShape.plain(read(model), piece));
             } catch (RuntimeException e) {
                 CarsMod.LOGGER.error("Could not build the garage model", e);
                 return NOTHING;
@@ -66,21 +66,20 @@ public final class CarModels {
     record Wheel(CarMesh mesh, float x, float y, float z, float radius) {
     }
 
-    /** A car on the road: everything that stays still, and the four wheels (front pair first). */
+    /** A car on the road: everything that stays still, and its wheels. */
     record Driving(CarMesh body, List<Wheel> wheels) {
     }
 
     static Driving driving(CarBuild build) {
         return DRIVING.computeIfAbsent(build.looks(), key -> {
-            int allWheels = 0xF << CarShape.FIRST_WHEEL;
-            List<Wheel> wheels = new ArrayList<>(4);
-            for (int i = 0; i < 4; i++) {
-                Wheel wheel = wheel(key, 1 << CarShape.FIRST_WHEEL + i);
+            List<Wheel> wheels = new ArrayList<>(CarShape.WHEEL_GROUPS.length);
+            for (int group : CarShape.WHEEL_GROUPS) {
+                Wheel wheel = wheel(key, 1 << group);
                 if (wheel != null) {
                     wheels.add(wheel);
                 }
             }
-            return new Driving(make(key, ~allWheels), wheels);
+            return new Driving(make(key, ~CarShape.ALL_WHEELS), wheels);
         });
     }
 

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:lime_dye",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "cars_3b5alek:frame_dirt_bike"
+  }
+}
