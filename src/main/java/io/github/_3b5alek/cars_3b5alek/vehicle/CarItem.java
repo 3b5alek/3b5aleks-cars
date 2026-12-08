@@ -79,6 +79,9 @@ public class CarItem extends Item {
         if (build.gearbox() > 1) {
             lines.accept(line("gearbox", build.gearbox()));
         }
+        if (build.tank() > 1) {
+            lines.accept(line("tank", build.tank()));
+        }
         if (build.turbo() > 0) {
             lines.accept(line("turbo", build.turbo()));
         }

@@ -7,6 +7,7 @@ import io.github._3b5alek.cars_3b5alek.garage.CarPartItem;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import java.util.EnumMap;
 import java.util.List;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
 import net.minecraft.world.item.Item;
 import java.util.Map;
 import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
@@ -56,6 +57,11 @@ public final class ModItems {
 
     public static final DeferredItem<TabLabelItem> TAB_LABEL =
             ITEMS.registerItem("tab_label", TabLabelItem::new, properties -> properties.stacksTo(1));
+
+    public static final DeferredItem<Item> EMPTY_CAN =
+            ITEMS.registerSimpleItem("empty_can", properties -> properties.stacksTo(16));
+    public static final DeferredItem<FuelCanItem> FUEL_CAN =
+            ITEMS.registerItem("fuel_can", FuelCanItem::new, properties -> properties.stacksTo(1));
 
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));

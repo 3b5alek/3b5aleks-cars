@@ -102,6 +102,8 @@ PARTS = {
                   [(2, CHEST), (3, IRON_BLOCK), (2, GOLD)],
                   [(2, CHEST), (3, GOLD_BLOCK), (2, DIAMOND)]),
     "fuel_tank": of((3, IRON), vanilla("bucket")),
+    "fuel_tank_2": of(m("fuel_tank"), (3, IRON), m("steel_plate")),
+    "fuel_tank_3": of(m("fuel_tank_2"), (2, GOLD), m("hardened_plate")),
     "car_seats": of((3, vanilla("leather")), IRON),
     "steel_panels": of((5, IRON), vanilla("flint")),
     **part_levels("light_panels",
@@ -126,7 +128,7 @@ REPAIR = {
     "spoiler_1": (COAL, 4), "spoiler_2": (GOLD, 2), "spoiler_3": (DIAMOND, 1),
     "storage_1": (CHEST, 1), "storage_2": (IRON_BLOCK, 1), "storage_3": (GOLD_BLOCK, 1),
     "light_panels_1": (COAL, 4), "light_panels_2": (GOLD, 2), "light_panels_3": (DIAMOND, 1),
-    "fuel_tank": (IRON, 2), "car_seats": (vanilla("leather"), 2), "steel_panels": (IRON, 3),
+    "fuel_tank": (IRON, 2), "fuel_tank_2": (IRON, 4), "fuel_tank_3": (GOLD, 2), "car_seats": (vanilla("leather"), 2), "steel_panels": (IRON, 3),
     "car_glass": (PANE, 2), "car_lights": (vanilla("glowstone_dust"), 2),
     "basic_wheel": (KELP, 2), "sports_wheel": (KELP, 2), "offroad_wheel": (KELP, 4),
 }

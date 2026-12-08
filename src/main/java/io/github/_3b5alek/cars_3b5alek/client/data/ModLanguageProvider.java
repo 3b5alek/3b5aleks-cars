@@ -59,6 +59,14 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item." + CarsMod.MODID + ".turbine", "Turbine");
         add("item." + CarsMod.MODID + ".carbon_sheet", "Carbon Fibre Sheet");
         add("item." + CarsMod.MODID + ".fuel_tank", "Fuel Tank");
+        add("item." + CarsMod.MODID + ".fuel_tank_2", "Large Fuel Tank");
+        add("item." + CarsMod.MODID + ".fuel_tank_3", "Long Range Fuel Tank");
+        add("item." + CarsMod.MODID + ".empty_can", "Empty Jerry Can");
+        add("item." + CarsMod.MODID + ".fuel_can", "Fuel Can");
+        add("item." + CarsMod.MODID + ".fuel_can.holds", "About %s minutes of driving");
+        add("hud." + CarsMod.MODID + ".speed", "%s km/h");
+        add("car." + CarsMod.MODID + ".fuel", "Fuel %s%%");
+        add("car_part." + CarsMod.MODID + ".tank", "Fuel tank level %s");
         add("item." + CarsMod.MODID + ".car_seats", "Car Seats");
         add("item." + CarsMod.MODID + ".steel_panels", "Steel Body Panels");
         add("item." + CarsMod.MODID + ".car_glass", "Car Windows");
@@ -90,7 +98,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("screen." + CarsMod.MODID + ".garage.remove_all.tip", "Puts every part back in your inventory");
         add("screen." + CarsMod.MODID + ".garage.empty", "Add a frame or a whole car");
         add("screen." + CarsMod.MODID + ".garage.add_frame", "Add a frame");
-        add("screen." + CarsMod.MODID + ".garage.complete", "Ready to drive");
+        add("screen." + CarsMod.MODID + ".garage.complete", "Ready, fuel %s%%");
         add("screen." + CarsMod.MODID + ".garage.missing", "Parts missing: %s");
         add("screen." + CarsMod.MODID + ".garage.floor_blocked", "Floor is blocked");
         add("screen." + CarsMod.MODID + ".garage.hold_more_wheels", "Hold 4 wheels");

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:fuel_tank_2",
+    "minecraft:gold_ingot",
+    "minecraft:gold_ingot",
+    "cars_3b5alek:hardened_plate"
+  ],
+  "result": {
+    "id": "cars_3b5alek:fuel_tank_3"
+  }
+}

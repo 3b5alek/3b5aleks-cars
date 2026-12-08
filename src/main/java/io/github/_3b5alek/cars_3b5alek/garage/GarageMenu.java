@@ -3,6 +3,7 @@ package io.github._3b5alek.cars_3b5alek.garage;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github._3b5alek.cars_3b5alek.fuel.FuelStatsLoader;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.registry.ModMenus;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
@@ -53,6 +54,8 @@ public class GarageMenu extends AbstractContainerMenu {
     /** Numbers sent to the screen: five ratings now, five with the held part, and a notice. */
     public static final int RATINGS = 5;
     public static final int NOTICE = RATINGS * 2;
+    private static final int FUEL = NOTICE + 1;
+    private static final int NUMBERS = FUEL + 1;
     public static final int NO_ROOM = 1;
     public static final int NO_CAR = 2;
     public static final int HAS_RIDER = 3;
@@ -69,7 +72,7 @@ public class GarageMenu extends AbstractContainerMenu {
 
     /** On the client, which is only told where the bench is. */
     public GarageMenu(int id, Inventory inventory, BlockPos at) {
-        this(id, inventory, new SimpleContainer(PART_SLOTS), null, new SimpleContainerData(NOTICE + 1));
+        this(id, inventory, new SimpleContainer(PART_SLOTS), null, new SimpleContainerData(NUMBERS));
         this.seen = inventory.player.level().getBlockEntity(at) instanceof GarageBlockEntity found ? found : null;
     }
 
@@ -102,6 +105,10 @@ public class GarageMenu extends AbstractContainerMenu {
                     return notice;
                 }
                 Assembly car = copy();
+                if (index == FUEL) {
+                    return car.count(CarPartKind.Slot.TANK) == 0 || garage == null ? 0
+                            : FuelStatsLoader.current().percent(car.build(), garage.extras().fuel());
+                }
                 if (index >= RATINGS) {
                     ItemStack held = GarageMenu.this.getCarried();
                     if (held.getItem() instanceof CarPartItem part && mayPlace(part.kind.slot, held)) {
@@ -119,7 +126,7 @@ public class GarageMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return NOTICE + 1;
+                return NUMBERS;
             }
         };
     }
@@ -138,6 +145,10 @@ public class GarageMenu extends AbstractContainerMenu {
 
     public int rating(int index) {
         return data.get(index);
+    }
+
+    public int fuelPercent() {
+        return data.get(FUEL);
     }
 
     public int notice() {

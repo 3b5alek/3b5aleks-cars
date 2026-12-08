@@ -67,7 +67,7 @@ public final class ModCreativeTabs {
             }
             group(output, category.id(), cars);
         }
-        group(output, "garage", stacks(ModItems.GARAGE_BENCH.get()));
+        group(output, "garage", stacks(ModItems.GARAGE_BENCH.get(), ModItems.EMPTY_CAN.get(), ModItems.FUEL_CAN.get()));
         group(output, "frames", parts(CarPartKind.Slot.FRAME));
         group(output, "drive", parts(CarPartKind.Slot.ENGINE, CarPartKind.Slot.GEARBOX, CarPartKind.Slot.TURBO,
                 CarPartKind.Slot.WHEEL, CarPartKind.Slot.TANK));

@@ -593,6 +593,19 @@ COMPONENTS = (steel_plate, wiring, bearing, hardened_plate, reinforced_plate, en
               spoiler_mount)
 
 
+def can(body, light, dark):
+    picture = blank()
+    draw = ImageDraw.Draw(picture)
+    draw.rectangle((3, 4, 12, 14), fill=body + (255,))
+    draw.rectangle((3, 13, 12, 14), fill=dark + (255,))
+    draw.line((4, 5, 4, 12), fill=light + (255,))
+    draw.line((6, 7, 10, 11), fill=dark + (255,))
+    draw.line((10, 7, 6, 11), fill=dark + (255,))
+    draw.rectangle((4, 2, 7, 3), fill=body + (255,))
+    draw.rectangle((10, 2, 11, 3), fill=(30, 30, 34, 255))
+    return outlined(picture)
+
+
 def crack():
     """Laid over a part's icon to show it is broken."""
     picture = blank()
@@ -610,6 +623,11 @@ def icons():
     result.update(fuel_tank=fuel_tank(), car_seats=car_seats(), steel_panels=steel_panels(),
                   car_glass=car_glass(), car_lights=car_lights(), garage_bench=garage_bench())
     result.update({make.__name__: make() for make in COMPONENTS})
+    # Bigger tanks: the same tank with level dots; the first one keeps its plain look.
+    for level in (2, 3):
+        result[f"fuel_tank_{level}"] = dots(fuel_tank(), level)
+    result["empty_can"] = can((110, 116, 124), (160, 166, 176), (74, 78, 86))
+    result["fuel_can"] = can((70, 126, 84), (112, 178, 126), (46, 86, 60))
     result["crack"] = crack()
     for kind in ("basic", "sports", "offroad"):
         result[f"{kind}_wheel"] = wheel(kind)

@@ -41,6 +41,12 @@ public final class ModDataComponents {
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** How much is left in a jerry can. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CAN_FUEL =
+            COMPONENTS.registerComponentType("can_fuel", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** A car item's fuel and number plate. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CarExtras>> CAR_EXTRAS =
             COMPONENTS.registerComponentType("car_extras", builder -> builder

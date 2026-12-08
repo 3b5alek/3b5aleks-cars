@@ -99,6 +99,8 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.PAINT_ROLLER.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.ROAD_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.CAR.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
         // Invisible: the creative tab draws its headings over these.
         itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
         blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);

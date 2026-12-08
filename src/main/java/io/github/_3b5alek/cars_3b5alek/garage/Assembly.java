@@ -98,7 +98,7 @@ public final class Assembly {
         parts.add(of(CarPartKind.Slot.FRAME, build.body().ordinal()));
         parts.add(of(CarPartKind.Slot.ENGINE, build.engine()));
         parts.add(of(CarPartKind.Slot.GEARBOX, build.gearbox()));
-        parts.add(CarPartKind.FUEL_TANK);
+        parts.add(of(CarPartKind.Slot.TANK, build.tank() - 1));
         parts.add(CarPartKind.CAR_SEATS);
         parts.add(of(CarPartKind.Slot.PANELS, build.panels()));
         parts.add(CarPartKind.CAR_GLASS);
@@ -168,7 +168,7 @@ public final class Assembly {
         return new CarBuild(body(), value(CarPartKind.Slot.WHEEL, 0), value(CarPartKind.Slot.ENGINE, 1),
                 value(CarPartKind.Slot.TURBO, 0), value(CarPartKind.Slot.SPOILER, 0),
                 value(CarPartKind.Slot.PANELS, 0), value(CarPartKind.Slot.STORAGE, 0),
-                value(CarPartKind.Slot.GEARBOX, 1));
+                value(CarPartKind.Slot.GEARBOX, 1), value(CarPartKind.Slot.TANK, 0) + 1);
     }
 
     /** Which of the model's part groups to draw on the holder. */

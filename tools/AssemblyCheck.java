@@ -61,7 +61,7 @@ public class AssemblyCheck {
         // Every car that can exist must come apart and go back together as itself.
         int builds = 0;
         for (CarBody body : CarBody.values()) {
-            for (int packed = 0; packed < 1 << 14; packed++) {
+            for (int packed = 0; packed < 1 << 16; packed++) {
                 CarBuild build = CarBuild.unpack(body.ordinal() | packed << 4);
                 car.takeApart(build);
                 Assembly again = new Assembly();

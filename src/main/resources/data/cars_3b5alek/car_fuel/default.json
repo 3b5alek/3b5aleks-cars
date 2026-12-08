@@ -1,0 +1,10 @@
+{
+  "capacity": [120000, 180000, 240000],
+  "engine_use": [1.0, 1.08, 1.18],
+  "turbo_use": [1.0, 1.04, 1.08, 1.12],
+  "body_use": { "roadster": 1.0, "hatchback": 0.9, "sedan": 1.05, "coupe": 1.0, "classic": 1.15 },
+  "empty_speed": 0.08,
+  "can_size": 30000,
+  "crude_yield": 30000,
+  "bamboo_yield": 600
+}

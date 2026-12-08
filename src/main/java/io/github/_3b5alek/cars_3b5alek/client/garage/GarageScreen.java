@@ -213,7 +213,7 @@ public class GarageScreen extends AbstractContainerScreen<GarageMenu> {
             return text("add_frame");
         }
         List<CarPartKind.Slot> missing = car.missing();
-        return missing.isEmpty() ? text("complete") : text("missing", missing.size());
+        return missing.isEmpty() ? text("complete", this.menu.fuelPercent()) : text("missing", missing.size());
     }
 
     @Override

@@ -8,6 +8,10 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelStats;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelStatsLoader;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -84,6 +88,8 @@ public class CarEntity extends VehicleEntity {
             Identifier.fromNamespaceAndPath(CarsMod.MODID, "car_hit"));
 
     private static final EntityDataAccessor<Integer> DATA_BUILD =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_FUEL_PERCENT =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> DATA_PLATE =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
@@ -194,6 +200,30 @@ public class CarEntity extends VehicleEntity {
         super.defineSynchedData(entityData);
         entityData.define(DATA_BUILD, 0);
         entityData.define(DATA_PLATE, "");
+        entityData.define(DATA_FUEL_PERCENT, 100);
+    }
+
+    /** Fuel burnt but not yet taken off the tank, as use per tick is rarely a whole number. */
+    private double burnt;
+
+    /** For the dial; the server keeps the exact amount. */
+    public int getFuelPercent() {
+        return this.entityData.get(DATA_FUEL_PERCENT);
+    }
+
+    private void showFuel() {
+        this.entityData.set(DATA_FUEL_PERCENT, FuelStatsLoader.current().percent(this.getBuild(), this.fuel));
+    }
+
+    /** Pours fuel in; returns how much fitted. */
+    public int addFuel(int offered) {
+        FuelStats stats = FuelStatsLoader.current();
+        CarBuild build = this.getBuild();
+        int in = stats.level(build, this.fuel);
+        int used = Math.clamp(stats.capacity(build) - in, 0, offered);
+        this.fuel = in + used;
+        showFuel();
+        return used;
     }
 
     /** What is in the tank, or CarExtras.FULL. Only the server keeps this. */
@@ -210,6 +240,9 @@ public class CarEntity extends VehicleEntity {
     public void setExtras(CarExtras extras) {
         this.fuel = extras.fuel();
         this.entityData.set(DATA_PLATE, extras.plate());
+        if (!this.level().isClientSide()) {
+            showFuel();
+        }
     }
 
     public boolean isBootEmpty() {
@@ -289,6 +322,7 @@ public class CarEntity extends VehicleEntity {
                 .is(FAST_ROAD);
 
         CarStats.Tuning car = CarStatsLoader.current().tune(this.getBuild());
+        car = burnFuel(car, input);
         Vec3 motion = this.getDeltaMovement();
         Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
         double speed = motion.x * ahead.x + motion.z * ahead.z;
@@ -312,6 +346,27 @@ public class CarEntity extends VehicleEntity {
         this.setDeltaMovement(ahead.x * speed + sideways.x, motion.y, ahead.z * speed + sideways.z);
         this.applyGravity();
         moveWholeCar();
+    }
+
+    /**
+     * Takes this tick's fuel while a pedal is held (creative drivers use none), and slows an empty
+     * car to a crawl.
+     */
+    private CarStats.Tuning burnFuel(CarStats.Tuning car, Input input) {
+        if (!(this.getFirstPassenger() instanceof ServerPlayer driver) || driver.hasInfiniteMaterials()) {
+            return car;
+        }
+        FuelStats stats = FuelStatsLoader.current();
+        CarBuild build = this.getBuild();
+        int in = stats.level(build, this.fuel);
+        if (in > 0 && (input.forward() || input.backward())) {
+            this.burnt += stats.use(build);
+            int whole = (int) this.burnt;
+            this.burnt -= whole;
+            this.fuel = Math.max(0, in - whole);
+            showFuel();
+        }
+        return stats.level(build, this.fuel) > 0 ? car : car.crawling(stats.emptySpeed());
     }
 
     /**
@@ -491,7 +546,8 @@ public class CarEntity extends VehicleEntity {
 
     /** A click on one of the boxes: the rearmost pair is the boot, if the car has one. */
     InteractionResult interactPart(int row, Player player, InteractionHand hand, Vec3 location) {
-        if (row == CarFootprint.ALONG - 1 && this.getBuild().storage() > 0 && !player.isSecondaryUseActive()) {
+        if (row == CarFootprint.ALONG - 1 && this.getBuild().storage() > 0 && !player.isSecondaryUseActive()
+                && !player.getItemInHand(hand).is(ModItems.FUEL_CAN.get())) {
             if (!this.level().isClientSide()) {
                 openStorage(player);
             }
@@ -542,6 +598,13 @@ public class CarEntity extends VehicleEntity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(ModItems.FUEL_CAN.get()) && !player.isSpectator()) {
+            if (!this.level().isClientSide()) {
+                pourFrom(player, hand, held);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (player.isSecondaryUseActive() && hand == InteractionHand.MAIN_HAND
                 && player.getItemInHand(hand).isEmpty() && this.getPassengers().isEmpty() && !player.isSpectator()) {
             return pickUp(player);
@@ -557,6 +620,17 @@ public class CarEntity extends VehicleEntity {
             player.startRiding(this);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private void pourFrom(Player player, InteractionHand hand, ItemStack can) {
+        int used = addFuel(FuelCanItem.amount(can));
+        if (used > 0 && !player.hasInfiniteMaterials()) {
+            player.setItemInHand(hand, FuelCanItem.after(can, used));
+        }
+        if (used > 0) {
+            this.playSound(SoundEvents.BUCKET_EMPTY, 0.7F, 1.2F);
+        }
+        player.sendOverlayMessage(Component.translatable("car." + CarsMod.MODID + ".fuel", getFuelPercent()));
     }
 
     @Override

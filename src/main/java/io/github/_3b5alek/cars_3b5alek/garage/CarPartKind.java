@@ -17,6 +17,8 @@ public enum CarPartKind {
     GEARBOX_2(Slot.GEARBOX, 2),
     GEARBOX_3(Slot.GEARBOX, 3),
     FUEL_TANK(Slot.TANK, 0),
+    FUEL_TANK_2(Slot.TANK, 1),
+    FUEL_TANK_3(Slot.TANK, 2),
     CAR_SEATS(Slot.SEATS, 0),
     STEEL_PANELS(Slot.PANELS, 0),
     LIGHT_PANELS_1(Slot.PANELS, 1),

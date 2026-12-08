@@ -27,6 +27,11 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
     /** What one particular car can do. */
     public record Tuning(double roadSpeed, double otherSpeed, double reverseSpeed, double acceleration,
             double roadSlide, double otherSlide, double spoilerSlide, double spoilerFromSpeed, double damage) {
+        /** The same car with an empty tank: it can only creep. */
+        Tuning crawling(double speed) {
+            return new Tuning(speed, speed, speed, acceleration, roadSlide, otherSlide, spoilerSlide,
+                    spoilerFromSpeed, damage);
+        }
     }
 
     private static Codec<List<Double>> levels(int count) {
