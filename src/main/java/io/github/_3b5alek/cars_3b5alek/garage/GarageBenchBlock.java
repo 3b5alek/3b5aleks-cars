@@ -89,6 +89,19 @@ public class GarageBenchBlock extends Block implements EntityBlock {
         return state;
     }
 
+    /** In creative, breaking the second half must not drop a spare bench from the first. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && player.preventsBlockDrops() && state.getValue(SIDE)) {
+            BlockPos main = pos.relative(toOtherHalf(state));
+            if (level.getBlockState(main).is(this)) {
+                level.setBlock(main, Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
