@@ -32,14 +32,14 @@ public final class ModCreativeTabs {
 
     /**
      * The five basic cars, then ready-made examples to look at until the workbench can build them.
-     * Arguments of CarBuild: body, wheels, engine, turbo, spoiler, panels, storage.
+     * Arguments of CarBuild: body, wheels, engine, turbo, spoiler, panels, storage, gearbox.
      */
     private static void addCars(CreativeModeTab.Output output) {
         for (CarBody body : CarBody.values()) {
             output.accept(CarItem.stack(CarBuild.basic(body)));
         }
         for (CarBuild example : new CarBuild[] {
-                new CarBuild(CarBody.COUPE, 1, 3, 3, 3, 3, 0),
+                new CarBuild(CarBody.COUPE, 1, 3, 3, 3, 3, 0, 3),
                 new CarBuild(CarBody.SEDAN, 2, 3, 2, 0, 0, 0),
                 new CarBuild(CarBody.CLASSIC, 0, 3, 3, 0, 0, 0),
                 new CarBuild(CarBody.ROADSTER, 1, 2, 1, 2, 2, 0),

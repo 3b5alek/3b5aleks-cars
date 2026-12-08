@@ -47,8 +47,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.entity.PartEntity;
 
 /**
- * A car: one seat, arcade driving. What it is made of (see CarBuild) only changes its looks and
- * seat so far.
+ * A car: one seat, arcade driving. What it is made of (see CarBuild) changes its looks, size and,
+ * through CarStats, how it drives.
  *
  * The server does all the moving. It reads which keys the driver holds (vanilla already sends
  * them) and clients only show the result. That is unlike a boat, where the driver's own game
@@ -181,6 +181,7 @@ public class CarEntity extends VehicleEntity {
         boolean fastRoad = this.level().getBlockState(BlockPos.containing(this.getX(), this.getY() - 0.05, this.getZ()))
                 .is(FAST_ROAD);
 
+        CarStats.Tuning car = CarStatsLoader.current().tune(this.getBuild());
         Vec3 motion = this.getDeltaMovement();
         Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
         double speed = motion.x * ahead.x + motion.z * ahead.z;
@@ -188,13 +189,13 @@ public class CarEntity extends VehicleEntity {
 
         // In the air the wheels can neither push nor steer.
         if (this.onGround()) {
-            speed = Driving.speed(speed, input.forward(), input.backward(), fastRoad);
+            speed = Driving.speed(car, speed, input.forward(), input.backward(), fastRoad);
             float turned = this.getYRot() + Driving.turn(speed, input.left(), input.right());
             if (turned != this.getYRot() && canTurnTo(turned)) {
                 this.setYRot(turned);
             }
             ahead = Vec3.directionFromRotation(0, this.getYRot());
-            sideways = sideways.scale(fastRoad ? Driving.SLIDE_ROAD : Driving.SLIDE_ELSEWHERE);
+            sideways = sideways.scale(Driving.slide(car, speed, fastRoad));
         }
         if (this.isInWater()) {
             speed *= 0.8;
@@ -386,7 +387,9 @@ public class CarEntity extends VehicleEntity {
         }
         this.lastHitTime = level.getGameTime();
         this.lastHitter = source.getDirectEntity();
-        return super.hurtServer(level, source, Math.min(MOST_PER_HIT, damage / TOUGHNESS));
+        // Light panels break sooner.
+        float fragility = (float) CarStatsLoader.current().tune(this.getBuild()).damage();
+        return super.hurtServer(level, source, Math.min(MOST_PER_HIT, damage / TOUGHNESS) * fragility);
     }
 
     @Override

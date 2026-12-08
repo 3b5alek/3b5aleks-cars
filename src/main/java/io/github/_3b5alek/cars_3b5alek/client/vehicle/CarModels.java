@@ -25,7 +25,7 @@ final class CarModels {
     }
 
     static CarMesh mesh(CarBuild build) {
-        return MESHES.computeIfAbsent(build, CarModels::make);
+        return MESHES.computeIfAbsent(build.looks(), CarModels::make);
     }
 
     private static CarMesh make(CarBuild build) {

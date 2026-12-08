@@ -50,6 +50,9 @@ public class CarItem extends Item {
         CarBuild build = build(stack);
         lines.accept(line("wheels." + build.wheels()));
         lines.accept(line("engine", build.engine()));
+        if (build.gearbox() > 1) {
+            lines.accept(line("gearbox", build.gearbox()));
+        }
         if (build.turbo() > 0) {
             lines.accept(line("turbo", build.turbo()));
         }

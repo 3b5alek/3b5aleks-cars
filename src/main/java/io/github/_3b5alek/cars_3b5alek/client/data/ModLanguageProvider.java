@@ -35,6 +35,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("car_part." + CarsMod.MODID + ".wheels.2", "Off-road wheels");
         add("car_part." + CarsMod.MODID + ".engine", "Engine level %s");
         add("car_part." + CarsMod.MODID + ".turbo", "Turbo level %s");
+        add("car_part." + CarsMod.MODID + ".gearbox", "Gearbox level %s");
         add("car_part." + CarsMod.MODID + ".spoiler", "Spoiler level %s");
         add("car_part." + CarsMod.MODID + ".panels", "Light panels level %s");
         add("car_part." + CarsMod.MODID + ".storage", "Storage size %s");
