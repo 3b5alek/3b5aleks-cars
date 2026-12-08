@@ -2,7 +2,11 @@
   "block.cars_3b5alek.asphalt": "Asphalt",
   "block.cars_3b5alek.asphalt_layer": "Asphalt Layer",
   "block.cars_3b5alek.curb": "Curb",
+  "block.cars_3b5alek.fuel_station": "Fuel Station",
   "block.cars_3b5alek.garage_bench": "Garage Workbench",
+  "block.cars_3b5alek.oil_deposit": "Oil Deposit",
+  "block.cars_3b5alek.pump_jack": "Pump Jack",
+  "block.cars_3b5alek.refinery": "Refinery",
   "block.cars_3b5alek.sidewalk": "Sidewalk",
   "block.cars_3b5alek.sidewalk_layer": "Sidewalk Layer",
   "car.cars_3b5alek.classic": "Classic Car",
@@ -57,6 +61,7 @@
   "item.cars_3b5alek.carbon_sheet": "Carbon Fibre Sheet",
   "item.cars_3b5alek.clutch": "Clutch",
   "item.cars_3b5alek.crankshaft": "Crankshaft",
+  "item.cars_3b5alek.crude_can": "Can of Crude Oil",
   "item.cars_3b5alek.empty_can": "Empty Jerry Can",
   "item.cars_3b5alek.engine_1": "Engine 1",
   "item.cars_3b5alek.engine_2": "Engine 2",
@@ -124,6 +129,8 @@
   "line.cars_3b5alek.edge_solid.kind": "solid",
   "line.cars_3b5alek.lane_dashed.colour": "White",
   "line.cars_3b5alek.lane_dashed.kind": "dashed",
+  "pump.cars_3b5alek.dry": "No oil below",
+  "pump.cars_3b5alek.stored": "%s cans ready. Oil %s blocks down",
   "road_tool.cars_3b5alek.behind": "That point is behind the way the road is heading",
   "road_tool.cars_3b5alek.blocked": "Cannot build here",
   "road_tool.cars_3b5alek.built": "Road built",
@@ -170,5 +177,7 @@
   "screen.cars_3b5alek.road_tool": "Road Tool",
   "screen.cars_3b5alek.road_tool.lane_width": "Lane %s",
   "screen.cars_3b5alek.road_tool.total": "total width %s blocks",
-  "screen.cars_3b5alek.road_tool.width": "Width %s"
+  "screen.cars_3b5alek.road_tool.width": "Width %s",
+  "station.cars_3b5alek.filled": "Car fuel %s%%. Station holds %s minutes",
+  "station.cars_3b5alek.holds": "The station holds %s minutes of fuel"
 }

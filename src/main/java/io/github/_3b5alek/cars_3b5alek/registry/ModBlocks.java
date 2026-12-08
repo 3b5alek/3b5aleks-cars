@@ -1,5 +1,9 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.fuel.PumpJackBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.RefineryBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
+import net.minecraft.world.level.block.Block;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.GarageBenchBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
@@ -30,6 +34,22 @@ public final class ModBlocks {
 
     public static final DeferredBlock<CurbBlock> CURB =
             BLOCKS.registerBlock("curb", CurbBlock::new, ModBlocks::concreteProperties);
+
+    public static final DeferredBlock<Block> OIL_DEPOSIT = BLOCKS.registerSimpleBlock("oil_deposit",
+            properties -> properties.mapColor(MapColor.COLOR_BLACK).strength(3.0F, 3.0F).sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<PumpJackBlock> PUMP_JACK =
+            BLOCKS.registerBlock("pump_jack", PumpJackBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<RefineryBlock> REFINERY =
+            BLOCKS.registerBlock("refinery", RefineryBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<FuelStationBlock> FUEL_STATION =
+            BLOCKS.registerBlock("fuel_station", FuelStationBlock::new, ModBlocks::machineProperties);
+
+    private static BlockBehaviour.Properties machineProperties(BlockBehaviour.Properties properties) {
+        // Their shapes are not full cubes, so what is behind them still has to be drawn.
+        return properties.mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion();
+    }
 
     public static final DeferredBlock<GarageBenchBlock> GARAGE_BENCH =
             BLOCKS.registerBlock("garage_bench", GarageBenchBlock::new, properties -> properties

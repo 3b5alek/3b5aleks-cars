@@ -1,5 +1,7 @@
 package io.github._3b5alek.cars_3b5alek.client.data;
 
+import io.github._3b5alek.cars_3b5alek.fuel.MachineBlock;
+import net.minecraft.world.level.block.Block;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
@@ -101,6 +103,11 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.CAR.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.CRUDE_CAN.get(), ModelTemplates.FLAT_ITEM);
+        blockModels.createTrivialCube(ModBlocks.OIL_DEPOSIT.get());
+        machine(blockModels, ModBlocks.PUMP_JACK.get(), "pump_jack");
+        machine(blockModels, ModBlocks.REFINERY.get(), "refinery");
+        machine(blockModels, ModBlocks.FUEL_STATION.get(), "fuel_station");
         // Invisible: the creative tab draws its headings over these.
         itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
         blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
@@ -111,6 +118,14 @@ public class ModModelProvider extends ModelProvider {
                 itemModels.generateLayeredItem(item.get(), new Material(id("item/" + kind.id())),
                         new Material(id("item/crack"))))));
         ModItems.PARTS.values().forEach(part -> itemModels.generateFlatItem(part.get(), ModelTemplates.FLAT_ITEM));
+    }
+
+    /** A fuel machine: a hand-made shape (see tools/make-fuel-blocks.py), turned to face its way. */
+    private static void machine(BlockModelGenerators blockModels, Block block, String name) {
+        Identifier model = id("block/" + name);
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(PropertyDispatch.initial(MachineBlock.FACING).generate(facing -> turned(model, facing))));
+        blockModels.registerSimpleItemModel(block, model);
     }
 
     private static void registerSidewalks(BlockModelGenerators blockModels) {

@@ -1,5 +1,7 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.fuel.RefineryMenu;
+import net.minecraft.world.flag.FeatureFlags;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.GarageMenu;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +17,9 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<GarageMenu>> GARAGE =
             MENUS.register("garage_bench", () -> IMenuTypeExtension.create(
                     (id, inventory, extra) -> new GarageMenu(id, inventory, extra.readBlockPos())));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<RefineryMenu>> REFINERY =
+            MENUS.register("refinery", () -> new MenuType<>(RefineryMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {
     }
