@@ -3,11 +3,14 @@
   "category": "equipment",
   "ingredients": [
     "cars_3b5alek:engine_2",
+    "cars_3b5alek:engine_block",
+    "cars_3b5alek:piston_set",
+    "cars_3b5alek:spark_plugs",
+    "minecraft:netherite_ingot",
+    "minecraft:blaze_rod",
+    "minecraft:blaze_rod",
     "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:blaze_powder",
-    "minecraft:blaze_powder",
-    "minecraft:piston"
+    "minecraft:diamond"
   ],
   "result": {
     "id": "cars_3b5alek:engine_3"

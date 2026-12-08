@@ -5,6 +5,8 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartItem;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import java.util.EnumMap;
+import java.util.List;
+import net.minecraft.world.item.Item;
 import java.util.Map;
 import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
 import io.github._3b5alek.cars_3b5alek.road.RoadToolItem;
@@ -65,6 +67,12 @@ public final class ModItems {
                     properties -> properties.stacksTo(16)));
         }
     }
+
+    /** What the engine, gearbox, turbo and spoiler are crafted from. They do not go on the holder themselves. */
+    public static final List<DeferredItem<Item>> COMPONENTS = List.of(
+            ITEMS.registerSimpleItem("engine_block"), ITEMS.registerSimpleItem("piston_set"),
+            ITEMS.registerSimpleItem("spark_plugs"), ITEMS.registerSimpleItem("gear_set"),
+            ITEMS.registerSimpleItem("turbine"), ITEMS.registerSimpleItem("carbon_sheet"));
 
     public static CarPartItem part(CarPartKind kind) {
         return PARTS.get(kind).get();

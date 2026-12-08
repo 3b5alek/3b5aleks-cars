@@ -391,11 +391,100 @@ def garage_bench():
                         "..kk........kk..", top=2))
 
 
+# --- components: what the bigger parts are crafted from
+
+def engine_block():
+    return outlined(art("................",
+                        "...mmmmmmmmmm...",
+                        "..mssssssssssm..",
+                        "..mskksskksskm..",
+                        "..mskksskksskm..",
+                        "..mssssssssssm..",
+                        "..mmmmmmmmmmmm..",
+                        "..dmdmmmmmmdmd..",
+                        "..dddddddddddd..",
+                        "...dd......dd...", top=3))
+
+
+def piston_set():
+    return outlined(art(".ssss......ssss.",
+                        ".wsss......wsss.",
+                        ".kkkk.ssss.kkkk.",
+                        ".ssss.wsss.ssss.",
+                        "..mm..kkkk..mm..",
+                        "..mm..ssss..mm..",
+                        "..mm...mm...mm..",
+                        ".dddd..mm..dddd.",
+                        ".d..d..mm..d..d.",
+                        "......dddd......",
+                        "......d..d......", top=2))
+
+
+def spark_plugs():
+    return outlined(art("...e.......e....",
+                        "...s.......s....",
+                        "..www.....www...",
+                        "..www.....www...",
+                        "..rrr.....rrr...",
+                        "..www.....www...",
+                        ".sssss...sssss..",
+                        ".mmmmm...mmmmm..",
+                        "..ddd.....ddd...",
+                        "..sss.....sss...",
+                        "..ddd.....ddd...",
+                        "...yy......yy...", top=2))
+
+
+def gear(draw, picture, cx, cy, radius, colour):
+    for x in range(16):
+        for y in range(16):
+            r, angle = math.hypot(x - cx, y - cy), math.atan2(y - cy, x - cx)
+            tooth = 1.3 if math.cos(angle * 8) > 0 else 0.0
+            if r <= radius + tooth:
+                picture.putpixel((x, y), (C["k"] if r < 1.3 else colour) + (255,))
+
+
+def gear_set():
+    picture = blank()
+    gear(ImageDraw.Draw(picture), picture, 5.5, 8.5, 3.8, C["s"])
+    gear(ImageDraw.Draw(picture), picture, 11.5, 4.5, 2.4, C["y"])
+    return outlined(picture)
+
+
+def turbine():
+    picture = blank()
+    for x in range(16):
+        for y in range(16):
+            r, angle = math.hypot(x - 7.5, y - 7.5), math.atan2(y - 7.5, x - 7.5)
+            if r > 6.6:
+                continue
+            blade = ((angle + r * 0.34) % (math.pi / 3)) < 0.58  # curved fan blades
+            colour = C["y"] if r < 1.8 else (C["c"] if blade else C["C"])
+            if not blade and r > 4.6:
+                continue
+            picture.putpixel((x, y), colour + (255,))
+    return outlined(picture)
+
+
+def carbon_sheet():
+    picture = blank()
+    for y in range(3, 13):
+        for x in range(1 + (12 - y) // 3, 12 + (12 - y) // 3):
+            shade = (86, 90, 106) if (x // 2 + y // 2) % 2 else (38, 40, 48)
+            picture.putpixel((x, y), shade + (255,))
+    ImageDraw.Draw(picture).line((6, 3, 12, 3), fill=C["w"] + (255,))
+    return outlined(picture)
+
+
+COMPONENTS = (engine_block, piston_set, spark_plugs, gear_set, turbine, carbon_sheet)
+
+
 def icons():
     result = {f"frame_{name}": outlined(globals()[f"frame_{name}"]())
               for name in ("roadster", "hatchback", "sedan", "coupe", "classic")}
     result.update(fuel_tank=fuel_tank(), car_seats=car_seats(), steel_panels=steel_panels(),
                   car_glass=car_glass(), car_lights=car_lights(), garage_bench=garage_bench())
+    result.update({make.__name__: make() for make in COMPONENTS})
     for kind in ("basic", "sports", "offroad"):
         result[f"{kind}_wheel"] = wheel(kind)
     for level in (1, 2, 3):
@@ -451,6 +540,16 @@ def put(sheet, picture, x, y):
     sheet.paste(big, (x + 4, y + 4), big)
 
 
+def component_sheet(drawn):
+    small = ImageFont.truetype("arial.ttf", 13)
+    sheet = Image.new("RGB", (len(COMPONENTS) * 130 + 20, 120), (44, 44, 50))
+    draw = ImageDraw.Draw(sheet)
+    for i, make in enumerate(COMPONENTS):
+        put(sheet, drawn[make.__name__], 40 + 130 * i, 14)
+        draw.text((76 + 130 * i, 96), make.__name__.replace("_", " "), fill=(240, 240, 244), font=small, anchor="mm")
+    sheet.save(ROOT / "design/drafts/v2/component-icons.png")
+
+
 def sheets(drawn):
     font = ImageFont.truetype("arial.ttf", 18)
     rows = [("before", lambda n: committed(n)), ("A  pixel art (used)", lambda n: drawn[n]),
@@ -464,7 +563,8 @@ def sheets(drawn):
     sheet.save(ROOT / "design/drafts/v2/part-icon-styles.png")
 
     small = ImageFont.truetype("arial.ttf", 13)
-    names = sorted(drawn)
+    component_sheet(drawn)
+    names = sorted(set(drawn) - {make.__name__ for make in COMPONENTS})
     sheet = Image.new("RGB", (8 * 130 + 20, 4 * 104 + 20), (44, 44, 50))
     draw = ImageDraw.Draw(sheet)
     for i, name in enumerate(names):

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:piston",
+    "minecraft:piston",
+    "minecraft:piston",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "cars_3b5alek:piston_set"
+  }
+}

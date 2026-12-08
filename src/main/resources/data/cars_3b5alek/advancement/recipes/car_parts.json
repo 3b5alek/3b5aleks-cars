@@ -19,6 +19,12 @@
   "rewards": {
     "recipes": [
       "cars_3b5alek:garage_bench",
+      "cars_3b5alek:engine_block",
+      "cars_3b5alek:piston_set",
+      "cars_3b5alek:spark_plugs",
+      "cars_3b5alek:gear_set",
+      "cars_3b5alek:turbine",
+      "cars_3b5alek:carbon_sheet",
       "cars_3b5alek:frame_roadster",
       "cars_3b5alek:frame_hatchback",
       "cars_3b5alek:frame_sedan",

@@ -3,9 +3,13 @@
   "category": "equipment",
   "ingredients": [
     "cars_3b5alek:spoiler_2",
-    "minecraft:coal",
-    "minecraft:coal",
-    "minecraft:diamond"
+    "cars_3b5alek:carbon_sheet",
+    "cars_3b5alek:carbon_sheet",
+    "cars_3b5alek:carbon_sheet",
+    "cars_3b5alek:carbon_sheet",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:netherite_scrap"
   ],
   "result": {
     "id": "cars_3b5alek:spoiler_3"

@@ -3,12 +3,14 @@
   "category": "equipment",
   "ingredients": [
     "cars_3b5alek:engine_1",
+    "cars_3b5alek:piston_set",
+    "cars_3b5alek:spark_plugs",
     "minecraft:gold_ingot",
     "minecraft:gold_ingot",
     "minecraft:gold_ingot",
     "minecraft:gold_ingot",
-    "minecraft:redstone",
-    "minecraft:piston"
+    "minecraft:diamond",
+    "minecraft:diamond"
   ],
   "result": {
     "id": "cars_3b5alek:engine_2"

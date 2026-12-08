@@ -2,12 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
+    "cars_3b5alek:gear_set",
+    "cars_3b5alek:gear_set",
     "minecraft:iron_ingot",
     "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:redstone",
-    "minecraft:redstone"
+    "minecraft:iron_ingot"
   ],
   "result": {
     "id": "cars_3b5alek:gearbox_1"

@@ -3,8 +3,14 @@
   "category": "equipment",
   "ingredients": [
     "cars_3b5alek:gearbox_2",
+    "cars_3b5alek:gear_set",
+    "cars_3b5alek:gear_set",
+    "cars_3b5alek:gear_set",
+    "cars_3b5alek:gear_set",
     "minecraft:diamond",
-    "minecraft:diamond"
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:netherite_scrap"
   ],
   "result": {
     "id": "cars_3b5alek:gearbox_3"

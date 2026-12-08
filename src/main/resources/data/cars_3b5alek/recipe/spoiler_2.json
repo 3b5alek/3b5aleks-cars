@@ -3,8 +3,10 @@
   "category": "equipment",
   "ingredients": [
     "cars_3b5alek:spoiler_1",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
+    "cars_3b5alek:carbon_sheet",
+    "cars_3b5alek:carbon_sheet",
+    "cars_3b5alek:carbon_sheet",
+    "minecraft:gold_ingot",
     "minecraft:gold_ingot"
   ],
   "result": {

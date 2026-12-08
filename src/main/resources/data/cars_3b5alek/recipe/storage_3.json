@@ -4,8 +4,11 @@
   "ingredients": [
     "cars_3b5alek:storage_2",
     "minecraft:chest",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot"
+    "minecraft:chest",
+    "minecraft:gold_block",
+    "minecraft:gold_block",
+    "minecraft:diamond",
+    "minecraft:diamond"
   ],
   "result": {
     "id": "cars_3b5alek:storage_3"

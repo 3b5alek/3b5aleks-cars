@@ -28,6 +28,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ROAD_TOOL.get());
                         addCars(output);
                         output.accept(ModItems.GARAGE_BENCH.get());
+                        ModItems.COMPONENTS.forEach(component -> output.accept(component.get()));
                         ModItems.PARTS.values().forEach(part -> output.accept(part.get()));
                     })
                     .build());
