@@ -1,6 +1,6 @@
 """
-Turns the boat and plane drawings (design/drafts/v4/others.py) into the model files the game loads,
-and makes their item icons.
+Turns the boat drawing (design/drafts/v4/others.py) into the model files the game loads,
+and makes its item icon.
 
     python export-craft-models.py
 """
@@ -56,4 +56,3 @@ def icon(name, cells):
 
 
 export("speedboat", others.boat)
-export("plane", others.plane)

@@ -77,8 +77,6 @@ public final class ModItems {
 
     public static final DeferredItem<CraftItem> SPEEDBOAT = ITEMS.registerItem("speedboat",
             properties -> new CraftItem(ModEntities.SPEEDBOAT::get, properties), properties -> properties.stacksTo(1));
-    public static final DeferredItem<CraftItem> PLANE = ITEMS.registerItem("plane",
-            properties -> new CraftItem(ModEntities.PLANE::get, properties), properties -> properties.stacksTo(1));
 
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));

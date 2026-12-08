@@ -50,7 +50,7 @@ public final class CarModels {
         });
     }
 
-    /** The boat or the plane: one fixed model. */
+    /** A boat: one fixed model. */
     public static CarMesh craft(String name) {
         return GARAGE.computeIfAbsent(name, key -> {
             try {

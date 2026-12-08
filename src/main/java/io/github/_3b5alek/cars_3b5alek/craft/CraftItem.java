@@ -18,7 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Places a boat or plane where the player looks, on water or on ground. */
+/** Places a boat where the player looks, on water or on ground. */
 public class CraftItem extends Item {
     private final Supplier<? extends EntityType<? extends CraftEntity>> type;
 

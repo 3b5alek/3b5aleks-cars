@@ -20,7 +20,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What the boat and the plane share: seats, getting in and out, and being moved by the server from
+ * What boats share: seats, getting in and out, and being moved by the server from
  * the driver's keys, as cars are.
  *
  * A first version to try the physics: one solid box in the middle, no fuel, no parts.

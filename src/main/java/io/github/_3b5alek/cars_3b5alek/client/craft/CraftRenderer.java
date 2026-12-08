@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.AABB;
 
-/** Draws a boat or plane from its model file, turned to its heading. */
+/** Draws a boat from its model file, turned to its heading. */
 public class CraftRenderer extends EntityRenderer<CraftEntity, CraftRenderer.State> {
     public static class State extends EntityRenderState {
         float yRot;

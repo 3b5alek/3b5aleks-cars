@@ -45,10 +45,8 @@ public final class CarClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CAR.get(), CarRenderer::new);
-        // The numbers are the middle of each drawing, across and along.
+        // The numbers are the middle of the drawing, across and along.
         event.registerEntityRenderer(ModEntities.SPEEDBOAT.get(),
                 context -> new CraftRenderer(context, "speedboat", 18, 42));
-        event.registerEntityRenderer(ModEntities.PLANE.get(),
-                context -> new CraftRenderer(context, "plane", 56, 40));
     }
 }
