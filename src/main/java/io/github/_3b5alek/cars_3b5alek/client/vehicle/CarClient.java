@@ -10,6 +10,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /** Hooks up how the car looks and is seen. Client only: a dedicated server has no models. */
 @EventBusSubscriber(modid = CarsMod.MODID, value = Dist.CLIENT)
@@ -26,6 +27,14 @@ public final class CarClient {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.getVehicle() instanceof CarEntity) {
             event.setDistance(Math.max(event.getDistance(), THIRD_PERSON_DISTANCE));
+        }
+    }
+
+    /** Every car that comes into view gets its engine sound, which stays silent until someone is in it. */
+    @SubscribeEvent
+    static void engineSound(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof CarEntity car) {
+            Minecraft.getInstance().getSoundManager().play(new CarEngineSound(car));
         }
     }
 

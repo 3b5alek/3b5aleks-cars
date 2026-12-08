@@ -75,6 +75,16 @@ public class CarShapeCheck {
                 System.out.println("Part groups hold " + inGroups + " of " + cubes.size() + " cubes: " + line);
                 failed++;
             }
+            // Each wheel is drawn turning on its own, so its group must be a disc and nothing else.
+            for (int wheel = 0; wheel < 4; wheel++) {
+                var round = CarShape.compose(model, build, 1 << CarShape.FIRST_WHEEL + wheel).keySet();
+                var tall = round.stream().mapToInt(CarShape::y).summaryStatistics();
+                var deep = round.stream().mapToInt(CarShape::z).summaryStatistics();
+                if (round.isEmpty() || tall.getMax() - tall.getMin() != deep.getMax() - deep.getMin()) {
+                    System.out.println("Wheel " + wheel + " is not round: " + line);
+                    failed++;
+                }
+            }
             CarMesh mesh = CarMesh.of(cubes);
             long drawn = area(mesh.solid()) + area(mesh.glass());
             if (drawn != visibleFaces(cubes)) {

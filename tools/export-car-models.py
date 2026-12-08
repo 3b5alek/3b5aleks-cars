@@ -28,7 +28,7 @@ LOOSE = parts.c.WHEEL_PARTS + ("springs", "spoiler")
 # Which part a cube belongs to, so the garage can show only what has been put in. The numbers are
 # CarShape's groups in the game; the names are the drawing's, grouped as in garage_sheet().
 GROUPS = (
-    ("frame", "axles"),
+    ("frame", "axles", "springs"),
     ("engine", "blower", "exhaust", "tips", "side pipes", "scoop"),
     ("gearbox",),
     ("fuel tank",),
@@ -37,7 +37,7 @@ GROUPS = (
      "bumper front", "bumper rear", "roof", "deck", "tailgate", "hatch", "soft top", "running boards", "spares"),
     ("glass", "screen", "mirrors"),
     ("lights", "grille"),
-    ("wheel FL", "springs"),
+    ("wheel FL",),
     ("wheel FR",),
     ("wheel RL",),
     ("wheel RR",),

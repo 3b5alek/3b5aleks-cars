@@ -113,6 +113,12 @@ public class CarEntity extends VehicleEntity {
     private CarTilt tilt = CarTilt.LEVEL;
     private CarTilt tiltBefore = CarTilt.LEVEL;
 
+    /** For turning the drawn wheels, also worked out by each client: blocks rolled and steering angle. */
+    private double rolled;
+    private double rolledBefore;
+    private float steer;
+    private float steerBefore;
+
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
         this.blocksBuilding = true;
@@ -216,7 +222,31 @@ public class CarEntity extends VehicleEntity {
         if (this.level().isClientSide()) {
             this.tiltBefore = this.tilt;
             this.tilt = this.tilt.towards(wantedTilt(), 0.35F);
+            turnWheels();
         }
+    }
+
+    private void turnWheels() {
+        Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
+        double forward = (this.getX() - this.xo) * ahead.x + (this.getZ() - this.zo) * ahead.z;
+        if (Math.abs(forward) > 3) {
+            forward = 0; // moved by something other than driving
+        }
+        this.rolledBefore = this.rolled;
+        this.rolled += forward;
+        // The front wheels point the way the car is turning; backing up, that is the other way round.
+        float wanted = Math.abs(forward) < 0.01 ? 0
+                : Mth.clamp(Mth.wrapDegrees(this.getYRot() - this.yRotO) * 5 * (float) Math.signum(forward), -20, 20);
+        this.steerBefore = this.steer;
+        this.steer += (wanted - this.steer) * 0.3F;
+    }
+
+    public double getRolled(float partialTicks) {
+        return Mth.lerp(partialTicks, this.rolledBefore, this.rolled);
+    }
+
+    public float getSteer(float partialTicks) {
+        return Mth.lerp(partialTicks, this.steerBefore, this.steer);
     }
 
     /** Smooths the movement clients see between the server's updates. */

@@ -32,13 +32,26 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
 
     @Override
     public void submit(CarRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        CarMesh mesh = CarModels.mesh(state.build);
+        CarModels.Driving car = CarModels.driving(state.build);
         poseStack.pushPose();
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
         poseStack.translate(0.0F, state.drop, 0.0F);
         // The nose is toward +Z here, and a positive turn about X would push it down.
         poseStack.rotateDegrees(Axis.XP, -(float) Math.toDegrees(state.pitch));
-        submit(mesh, CarBody.CENTRE_X, 0, state.build.body().length / 2.0F, state.lightCoords, poseStack, collector);
+        float middle = state.build.body().length / 2.0F;
+        submit(car.body(), CarBody.CENTRE_X, 0, middle, state.lightCoords, poseStack, collector);
+        for (int i = 0; i < car.wheels().size(); i++) {
+            CarModels.Wheel wheel = car.wheels().get(i);
+            poseStack.pushPose();
+            poseStack.translate((CarBody.CENTRE_X - wheel.x()) / 16.0F, wheel.y() / 16.0F, (middle - wheel.z()) / 16.0F);
+            if (i < 2) {
+                poseStack.rotateDegrees(Axis.YP, -state.steer);
+            }
+            // Rolling forward carries the top of the wheel toward the nose.
+            poseStack.rotateDegrees(Axis.XP, (float) Math.toDegrees(state.rolled / wheel.radius() % (Math.PI * 2)));
+            submit(wheel.mesh(), wheel.x(), -wheel.y(), wheel.z(), state.lightCoords, poseStack, collector);
+            poseStack.popPose();
+        }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }
@@ -92,5 +105,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         state.build = entity.getBuild();
         state.pitch = entity.getTiltPitch(partialTicks);
         state.drop = entity.getTiltDrop(partialTicks);
+        state.rolled = entity.getRolled(partialTicks);
+        state.steer = entity.getSteer(partialTicks);
     }
 }

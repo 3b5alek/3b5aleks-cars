@@ -10,5 +10,8 @@ public class CarRenderState extends EntityRenderState {
     /** The lean on a slope: radians nose up, and how far the middle is lowered. */
     public float pitch;
     public float drop;
+    /** How far the wheels have rolled, in blocks, and the front wheels' angle in degrees. */
+    public double rolled;
+    public float steer;
     public CarBuild build = CarBuild.basic(CarBody.ROADSTER);
 }
