@@ -75,6 +75,23 @@ public final class Assembly {
         return out;
     }
 
+    /**
+     * Replaces everything in one place with {@code count} of a part, where the old one was in the
+     * order. Null empties the place. The screen uses this; it checks the rules itself.
+     */
+    public void set(CarPartKind.Slot slot, @Nullable CarPartKind part, int count) {
+        int at = 0;
+        while (at < parts.size() && parts.get(at).slot != slot) {
+            at++;
+        }
+        parts.removeIf(there -> there.slot == slot);
+        if (part != null) {
+            for (int i = 0; i < Math.min(count, slot.count); i++) {
+                parts.add(Math.min(at, parts.size()), part);
+            }
+        }
+    }
+
     /** Fills an empty holder with everything a finished car is made of, extras last. */
     public void takeApart(CarBuild build) {
         parts.clear();
@@ -133,7 +150,7 @@ public final class Assembly {
         return (int) parts.stream().filter(part -> part.slot == slot).count();
     }
 
-    private @Nullable CarPartKind find(CarPartKind.Slot slot) {
+    public @Nullable CarPartKind find(CarPartKind.Slot slot) {
         return parts.stream().filter(part -> part.slot == slot).findFirst().orElse(null);
     }
 

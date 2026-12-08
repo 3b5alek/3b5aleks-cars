@@ -40,6 +40,12 @@ public final class ModDataComponents {
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Which filler of the creative tab a stack is; see TabLabelItem. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAB_LABEL =
+            COMPONENTS.registerComponentType("tab_label", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModDataComponents() {
     }
 }

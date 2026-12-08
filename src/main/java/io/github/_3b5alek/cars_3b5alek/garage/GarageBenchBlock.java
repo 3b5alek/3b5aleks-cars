@@ -5,7 +5,6 @@ import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -16,6 +15,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -43,10 +43,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The red toolbox workbench, two blocks long. A car is assembled on the 3 by 5 floor on the side
- * it faces: use a part on the bench to put it in (or swap it for the one there), an empty hand to
- * see what is missing or to take the finished car out, and sneak with an empty hand to take the
- * last part back. Using a car item on an empty holder takes that car apart on it.
+ * The red toolbox workbench, two blocks long. Using it opens the garage screen, and the car in the
+ * screen's slots stands on the 3 by 5 floor on the side the bench faces. Using a broken part on it
+ * mends the part; using a car item on an empty holder takes that car apart on it.
  */
 public class GarageBenchBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -136,52 +135,30 @@ public class GarageBenchBlock extends Block implements EntityBlock {
             }
             return InteractionResult.SUCCESS;
         }
-        boolean car = stack.getItem() instanceof CarItem;
-        if (!car && !(stack.getItem() instanceof CarPartItem)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
-        }
         GarageBlockEntity garage = garage(level, pos, state);
+        // A whole car in the hand goes straight onto an empty holder, then the screen shows it.
+        if (!level.isClientSide() && garage != null && stack.getItem() instanceof CarItem
+                && garage.assembly().isEmpty()) {
+            garage.assembly().takeApart(CarItem.build(stack));
+            stack.consume(1, player);
+            garage.changed();
+            level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.3F, 1.6F);
+        }
+        return open(level, garage, player);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
+        return open(level, garage(level, pos, state), player);
+    }
+
+    private static InteractionResult open(Level level, @Nullable GarageBlockEntity garage, Player player) {
         if (!level.isClientSide() && garage != null) {
-            if (car) {
-                takeApart(stack, level, pos, player, garage);
-            } else {
-                usePart(stack, ((CarPartItem) stack.getItem()).kind, level, pos, player, garage);
-            }
+            player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new GarageMenu(id, inventory, garage),
+                    text("title")));
         }
         return InteractionResult.SUCCESS;
-    }
-
-    private static void takeApart(ItemStack stack, Level level, BlockPos pos, Player player,
-            GarageBlockEntity garage) {
-        if (!garage.assembly().isEmpty()) {
-            player.sendOverlayMessage(text("holder_busy"));
-            return;
-        }
-        garage.assembly().takeApart(CarItem.build(stack));
-        stack.consume(1, player);
-        finishChange(level, pos, garage);
-        player.sendOverlayMessage(text("taken_apart"));
-    }
-
-    private static void usePart(ItemStack stack, CarPartKind kind, Level level, BlockPos pos, Player player,
-            GarageBlockEntity garage) {
-        Assembly assembly = garage.assembly();
-        Assembly.Problem problem = assembly.check(kind);
-        if (problem != Assembly.Problem.NONE) {
-            player.sendOverlayMessage(text(problem.name().toLowerCase(java.util.Locale.ROOT)));
-            return;
-        }
-        int needed = assembly.needed(kind);
-        if (stack.getCount() < needed && !player.hasInfiniteMaterials()) {
-            player.sendOverlayMessage(text("need_wheels", needed));
-            return;
-        }
-        List<CarPartKind> out = assembly.put(kind);
-        // One use puts one part in; a change of wheels replaces all of them at once.
-        stack.consume(needed, player);
-        out.forEach(part -> give(level, player, part));
-        finishChange(level, pos, garage);
-        tellState(player, assembly);
     }
 
     /** Mends one broken part in the player's hand, taking the material out of their inventory. */
@@ -211,11 +188,6 @@ public class GarageBenchBlock extends Block implements EntityBlock {
         player.sendOverlayMessage(text("repaired"));
     }
 
-    private static void finishChange(Level level, BlockPos pos, GarageBlockEntity garage) {
-        garage.changed();
-        level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.3F, 1.6F);
-    }
-
     private static void give(Level level, Player player, CarPartKind part) {
         ItemStack stack = new ItemStack(ModItems.part(part));
         if (!player.getInventory().add(stack)) {
@@ -223,64 +195,23 @@ public class GarageBenchBlock extends Block implements EntityBlock {
         }
     }
 
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-            BlockHitResult hit) {
-        GarageBlockEntity garage = garage(level, pos, state);
-        if (level.isClientSide() || garage == null) {
-            return InteractionResult.SUCCESS;
-        }
-        Assembly assembly = garage.assembly();
-        if (player.isSecondaryUseActive()) {
-            CarPartKind part = assembly.removeLast();
-            if (part != null) {
-                give(level, player, part);
-                garage.changed();
-            }
-        } else if (!assembly.isEmpty() && assembly.missing().isEmpty()) {
-            release(level, garage, player);
-        } else {
-            tellState(player, assembly);
-        }
-        return InteractionResult.SUCCESS;
-    }
-
-    /** Takes the finished car off the holder and makes it real. */
-    private static void release(Level level, GarageBlockEntity garage, Player player) {
+    /** Takes the finished car off the holder and makes it real. False if something is in the way. */
+    static boolean release(Level level, GarageBlockEntity garage) {
         CarEntity car = ModEntities.CAR.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (car == null) {
-            return;
+            return false;
         }
         car.setBuild(garage.assembly().build());
         Vec3 at = garage.carPosition();
         car.snapTo(at.x, at.y, at.z, garage.carYaw(), 0);
         if (!CarEntity.boxes(car.getBuild(), at, car.getYRot()).stream()
                 .allMatch(box -> level.noCollision(car, box.deflate(1.0E-5)))) {
-            player.sendOverlayMessage(text("no_room"));
-            return;
+            return false;
         }
         level.addFreshEntity(car);
         garage.assembly().clear();
         garage.changed();
-    }
-
-    private static void tellState(Player player, Assembly assembly) {
-        if (assembly.isEmpty()) {
-            player.sendOverlayMessage(text("frame_first"));
-        } else if (assembly.missing().isEmpty()) {
-            player.sendOverlayMessage(text("ready"));
-        } else {
-            MutableComponent list = Component.empty();
-            for (CarPartKind.Slot slot : assembly.missing()) {
-                if (!list.getSiblings().isEmpty()) {
-                    list.append(", ");
-                }
-                int needed = slot.count - assembly.count(slot);
-                MutableComponent name = text("slot." + slot.id());
-                list.append(slot.count > 1 ? Component.literal(needed + " ").append(name) : name);
-            }
-            player.sendOverlayMessage(text("needs", list));
-        }
+        return true;
     }
 
     private static MutableComponent text(String key, Object... values) {

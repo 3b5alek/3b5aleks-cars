@@ -54,6 +54,9 @@ public final class ModItems {
                                     27.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                             .build()));
 
+    public static final DeferredItem<TabLabelItem> TAB_LABEL =
+            ITEMS.registerItem("tab_label", TabLabelItem::new, properties -> properties.stacksTo(1));
+
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));
 

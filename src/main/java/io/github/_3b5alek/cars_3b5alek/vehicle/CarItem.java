@@ -6,7 +6,9 @@ import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
@@ -27,6 +29,11 @@ public class CarItem extends Item {
     public static ItemStack stack(CarBuild build) {
         ItemStack stack = new ItemStack(ModItems.CAR.get());
         stack.set(ModDataComponents.CAR_BUILD.get(), build.pack());
+        // Each body has its own icon, marked when the car is one of the ready-made sets.
+        CarSet set = CarSet.of(build);
+        String icon = "car_" + build.body().id
+                + (set == null || set == CarSet.STANDARD ? "" : "_" + set.id());
+        stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CarsMod.MODID, icon));
         return stack;
     }
 
@@ -38,9 +45,13 @@ public class CarItem extends Item {
         return Component.translatable("car." + CarsMod.MODID + "." + body.id);
     }
 
+    /** "Sedan", or "Sedan (Speed set)" for one of the ready-made forms. */
     @Override
     public Component getName(ItemStack stack) {
-        return name(build(stack).body());
+        CarBuild build = build(stack);
+        CarSet set = CarSet.of(build);
+        return set == null || set == CarSet.STANDARD ? name(build.body())
+                : Component.translatable("car_set." + CarsMod.MODID + "." + set.id(), name(build.body()));
     }
 
     /** Lists the parts, so cars with the same body can be told apart. */

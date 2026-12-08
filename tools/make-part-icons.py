@@ -701,7 +701,43 @@ def sheets(drawn):
     sheet.save(ROOT / "design/drafts/v2/part-icons.png")
 
 
+# --- whole cars: the frame's picture, marked for the ready-made sets
+
+BOLT = ((3, 0), (2, 1), (1, 2), (2, 3), (3, 3), (2, 4), (1, 5), (2, 2), (3, 2))
+HILLS = ((2, 1), (1, 2), (2, 2), (3, 2), (0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (4, 2), (5, 1), (5, 2), (5, 3),
+         (6, 2), (6, 3))
+
+
+def badge(picture, pixels, colour):
+    for x, y in pixels:
+        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if 0 <= nx < 16 and 0 <= ny < 16:
+                picture.putpixel((nx, ny), OUTLINE)
+    for x, y in pixels:
+        picture.putpixel((x, y), colour + (255,))
+    return picture
+
+
+def cars(drawn):
+    """Icons for car items, with the two small files each needs so a stack can ask for it by name."""
+    assets = OUT.parent.parent
+    for body in ("roadster", "hatchback", "sedan", "coupe", "classic"):
+        for ending, pixels, colour in (("", None, None), ("_speed", BOLT, (255, 214, 40)),
+                                       ("_offroad", HILLS, (92, 190, 90))):
+            name = f"car_{body}{ending}"
+            picture = drawn[f"frame_{body}"].copy()
+            if pixels:
+                badge(picture, pixels, colour)
+            picture.save(OUT / f"{name}.png")
+            for folder, text in (("items", '{"model": {"type": "minecraft:model", "model": "cars_3b5alek:item/%s"}}'),
+                                 ("models/item", '{"parent": "minecraft:item/generated", '
+                                                 '"textures": {"layer0": "cars_3b5alek:item/%s"}}')):
+                (assets / folder).mkdir(parents=True, exist_ok=True)
+                (assets / folder / f"{name}.json").write_bytes((text % name + chr(10)).encode())
+
+
 drawn = icons()
+cars(drawn)
 for name, picture in drawn.items():
     picture.save(OUT / f"{name}.png")
 if "--sheet" in sys.argv:

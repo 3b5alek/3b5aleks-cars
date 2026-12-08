@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.renderer.item.EmptyModel;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.MultiVariant;
@@ -98,6 +99,8 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.PAINT_ROLLER.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.ROAD_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.CAR.get(), ModelTemplates.FLAT_ITEM);
+        // Invisible: the creative tab draws its headings over these.
+        itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
         blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
         itemModels.generateFlatItem(ModItems.GARAGE_BENCH.get(), ModelTemplates.FLAT_ITEM);
         ModItems.COMPONENTS.forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));

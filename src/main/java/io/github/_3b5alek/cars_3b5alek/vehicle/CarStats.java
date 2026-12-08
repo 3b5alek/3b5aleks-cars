@@ -63,6 +63,29 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
         return java.util.Collections.nCopies(count, 1.0);
     }
 
+    /**
+     * Five numbers from 0 to 100 for the garage screen: top speed, pick-up, grip, off road and
+     * toughness. The first, second and fourth are shares of the best any parts could give.
+     */
+    public int[] ratings(CarBuild build) {
+        Tuning car = tune(build);
+        double bestSpeed = max(engineSpeed) * max(gearboxSpeed);
+        double bestPull = acceleration * bodyAcceleration.values().stream().mapToDouble(d -> d).max().orElse(1)
+                * max(turboAcceleration) * max(panelAcceleration);
+        double bestOther = otherSpeed * bestSpeed * wheels.stream().mapToDouble(Wheel::otherSpeed).max().orElse(1);
+        return new int[] {percent(car.roadSpeed() / (roadSpeed * bestSpeed)), percent(car.acceleration() / bestPull),
+                percent(1 - car.roadSlide() * car.spoilerSlide()), percent(car.otherSpeed() / bestOther),
+                percent(1 / car.damage())};
+    }
+
+    private static double max(List<Double> levels) {
+        return levels.stream().mapToDouble(d -> d).max().orElse(1);
+    }
+
+    private static int percent(double share) {
+        return (int) Math.round(Math.clamp(share, 0, 1) * 100);
+    }
+
     public Tuning tune(CarBuild build) {
         Wheel wheel = wheels.get(build.wheels());
         double speed = engineSpeed.get(build.engine() - 1) * gearboxSpeed.get(build.gearbox() - 1);

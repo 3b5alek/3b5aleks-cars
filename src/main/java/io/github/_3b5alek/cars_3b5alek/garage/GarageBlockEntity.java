@@ -21,6 +21,7 @@ public class GarageBlockEntity extends BlockEntity {
     private static final Vec3 FLOOR_MIDDLE = new Vec3(2, 0, -1);
 
     private final Assembly assembly = new Assembly();
+    private final GarageParts slots = new GarageParts(this);
 
     public GarageBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.GARAGE.get(), pos, state);
@@ -28,6 +29,11 @@ public class GarageBlockEntity extends BlockEntity {
 
     public Assembly assembly() {
         return assembly;
+    }
+
+    /** The same parts as inventory slots, for the screen. */
+    public GarageParts parts() {
+        return slots;
     }
 
     /** The way a car on the holder points. The floor lies on the side the bench faces. */
@@ -41,8 +47,14 @@ public class GarageBlockEntity extends BlockEntity {
                 .add(FLOOR_MIDDLE.yRot((float) -Math.toRadians(carYaw())));
     }
 
-    /** Saves and shows the change. */
+    /** Call after changing the Assembly: brings the slots up to date, then saves and shows it. */
     public void changed() {
+        slots.refresh();
+        sync();
+    }
+
+    /** Saves and shows the change. */
+    void sync() {
         this.setChanged();
         if (this.level != null) {
             this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
@@ -67,6 +79,7 @@ public class GarageBlockEntity extends BlockEntity {
                 }
             }
         }
+        slots.refresh();
     }
 
     @Override
@@ -88,6 +101,7 @@ public class GarageBlockEntity extends BlockEntity {
                         new ItemStack(ModItems.part(part)));
             }
             assembly.clear();
+            slots.refresh();
         }
     }
 }

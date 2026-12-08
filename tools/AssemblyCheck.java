@@ -46,6 +46,18 @@ public class AssemblyCheck {
             // take everything out
         }
         expect(car.isEmpty() && car.groups() == 0, "empty again");
+        // The screen's way in: replace one place, keeping where it sits in the order.
+        car.takeApart(CarBuild.basic(CarBody.SEDAN));
+        int size = car.parts().size();
+        car.set(CarPartKind.Slot.ENGINE, CarPartKind.ENGINE_3, 1);
+        expect(car.parts().get(1) == CarPartKind.ENGINE_3 && car.parts().size() == size, "engine replaced in place");
+        car.set(CarPartKind.Slot.WHEEL, CarPartKind.SPORTS_WHEEL, 9);
+        expect(car.count(CarPartKind.Slot.WHEEL) == 4 && car.build().wheels() == 1, "never more than four wheels");
+        car.set(CarPartKind.Slot.ENGINE, null, 0);
+        expect(car.missing().equals(java.util.List.of(CarPartKind.Slot.ENGINE)), "engine taken out");
+        car.set(CarPartKind.Slot.ENGINE, CarPartKind.ENGINE_2, 1);
+        expect(car.missing().isEmpty() && car.parts().get(0) == CarPartKind.FRAME_SEDAN, "frame still first");
+        car.clear();
         // Every car that can exist must come apart and go back together as itself.
         int builds = 0;
         for (CarBody body : CarBody.values()) {
