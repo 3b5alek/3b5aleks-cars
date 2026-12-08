@@ -1,0 +1,105 @@
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github._3b5alek.cars_3b5alek.client.vehicle.CarMesh;
+import io.github._3b5alek.cars_3b5alek.client.vehicle.CarShape;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * Checks that the game builds the same cars as the drawings: run the exporter, build the mod,
+ * then run this from the project folder with the compiled classes and Gson on the class path.
+ */
+public class CarShapeCheck {
+    public static void main(String[] args) throws Exception {
+        int failed = 0;
+        List<String> lines = Files.readAllLines(Path.of("tools/car-model-reference.txt"));
+        int mostSolid = 0;
+        int mostGlass = 0;
+        for (String line : lines) {
+            String[] word = line.split(" ");
+            CarBody body = CarBody.valueOf(word[0].toUpperCase(Locale.ROOT));
+            JsonObject model = JsonParser.parseString(Files.readString(
+                    Path.of("src/main/resources/assets/cars_3b5alek/car_models", body.id + ".json"))).getAsJsonObject();
+            var driver = model.getAsJsonArray("driver");
+            if (model.get("length").getAsInt() != body.length || model.get("maxStorage").getAsInt() != body.maxStorage
+                    || driver.get(0).getAsInt() != body.driverX || driver.get(1).getAsInt() != body.driverY
+                    || driver.get(2).getAsInt() != body.driverZ) {
+                System.out.println("CarBody." + body + " does not match its drawing");
+                failed++;
+            }
+            int[] n = new int[6];
+            for (int i = 0; i < 6; i++) {
+                n[i] = Integer.parseInt(word[i + 1]);
+            }
+            CarBuild build = new CarBuild(body, n[0], n[1], n[2], n[3], n[4], n[5]);
+            if (!CarBuild.unpack(build.pack()).equals(build)) {
+                System.out.println("Packing loses " + build);
+                failed++;
+            }
+            Map<Integer, Integer> cubes = CarShape.compose(model, build);
+            if (cubes.size() != Integer.parseInt(word[7]) || !fingerprint(cubes).equals(word[8])) {
+                System.out.println("Different cubes: " + line + " (got " + cubes.size() + ")");
+                failed++;
+            }
+            CarMesh mesh = CarMesh.of(cubes);
+            long drawn = area(mesh.solid()) + area(mesh.glass());
+            if (drawn != visibleFaces(cubes)) {
+                System.out.println("Faces drawn " + drawn + ", faces visible " + visibleFaces(cubes) + ": " + line);
+                failed++;
+            }
+            mostSolid = Math.max(mostSolid, mesh.solid().size());
+            mostGlass = Math.max(mostGlass, mesh.glass().size());
+        }
+        System.out.println("Most rectangles in one car: " + mostSolid + " solid, " + mostGlass + " glass");
+        System.out.println(failed == 0 ? "OK: " + lines.size() + " builds match" : failed + " problems");
+        System.exit(failed == 0 ? 0 : 1);
+    }
+
+    private static String fingerprint(Map<Integer, Integer> cubes) throws Exception {
+        String text = cubes.entrySet().stream()
+                .map(e -> new int[] {CarShape.x(e.getKey()), CarShape.y(e.getKey()), CarShape.z(e.getKey()), e.getValue()})
+                .sorted((a, b) -> a[0] != b[0] ? a[0] - b[0] : a[1] != b[1] ? a[1] - b[1] : a[2] - b[2])
+                .map(c -> c[0] + "," + c[1] + "," + c[2] + "," + Integer.toUnsignedLong(c[3]) + "\n")
+                .collect(Collectors.joining());
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(text.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static long area(List<CarMesh.Quad> quads) {
+        long sum = 0;
+        for (CarMesh.Quad quad : quads) {
+            int[] c = quad.corners();
+            long size = 1;
+            for (int axis = 0; axis < 3; axis++) {
+                int side = Math.abs(c[axis] - c[6 + axis]);
+                size *= Math.max(1, side);
+            }
+            sum += size;
+        }
+        return sum;
+    }
+
+    private static long visibleFaces(Map<Integer, Integer> cubes) {
+        long faces = 0;
+        for (var cube : cubes.entrySet()) {
+            int x = CarShape.x(cube.getKey());
+            int y = CarShape.y(cube.getKey());
+            int z = CarShape.z(cube.getKey());
+            for (int[] d : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
+                Integer next = cubes.get(CarShape.key(x + d[0], y + d[1], z + d[2]));
+                if (next == null || next >>> 24 != 255 && cube.getValue() >>> 24 == 255) {
+                    faces++;
+                }
+            }
+        }
+        return faces;
+    }
+}

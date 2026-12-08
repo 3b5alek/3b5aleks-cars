@@ -3,7 +3,12 @@ package io.github._3b5alek.cars_3b5alek.vehicle;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
@@ -24,12 +30,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The first car: one seat, arcade driving.
+ * A car: one seat, arcade driving. What it is made of (see CarBuild) only changes its looks and
+ * seat so far.
  *
  * The server does all the moving. It reads which keys the driver holds (vanilla already sends
  * them) and clients only show the result. That is unlike a boat, where the driver's own game
@@ -49,9 +57,26 @@ public class CarEntity extends VehicleEntity {
      */
     private static final float DAMAGE_FADE = 0.25F;
 
+    private static final EntityDataAccessor<Integer> DATA_BUILD =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
         this.blocksBuilding = true;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_BUILD, 0);
+    }
+
+    public CarBuild getBuild() {
+        return CarBuild.unpack(this.entityData.get(DATA_BUILD));
+    }
+
+    public void setBuild(CarBuild build) {
+        this.entityData.set(DATA_BUILD, build.pack());
     }
 
     @Override
@@ -133,6 +158,15 @@ public class CarEntity extends VehicleEntity {
         return this.getPassengers().isEmpty();
     }
 
+    /** Puts the driver in the drawn seat, which differs per body and rides up on off-road wheels. */
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        CarBuild build = this.getBuild();
+        CarBody body = build.body();
+        return new Vec3((CarBody.CENTRE_X - body.driverX) / 16.0, (body.driverY + build.lift()) / 16.0,
+                (body.length / 2.0 - body.driverZ) / 16.0).yRot(-this.getYRot() * Mth.DEG_TO_RAD);
+    }
+
     /** Turns the driver's view along with the car. */
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
@@ -172,14 +206,32 @@ public class CarEntity extends VehicleEntity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(ModItems.CAR.get());
+        return CarItem.stack(this.getBuild());
+    }
+
+    /** Like vanilla's, but the dropped item remembers what the car was made of. */
+    @Override
+    protected void destroy(ServerLevel level, DamageSource source) {
+        this.kill(level);
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+            ItemStack stack = CarItem.stack(this.getBuild());
+            stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
+            this.spawnAtLocation(level, stack);
+        }
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return CarItem.name(this.getBuild().body());
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
+        this.setBuild(CarBuild.unpack(input.getIntOr("Build", 0)));
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("Build", this.getBuild().pack());
     }
 }

@@ -1,9 +1,18 @@
 package io.github._3b5alek.cars_3b5alek.vehicle;
 
+import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
 import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
+import io.github._3b5alek.cars_3b5alek.registry.ModItems;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -15,6 +24,50 @@ public class CarItem extends Item {
         super(properties);
     }
 
+    public static ItemStack stack(CarBuild build) {
+        ItemStack stack = new ItemStack(ModItems.CAR.get());
+        stack.set(ModDataComponents.CAR_BUILD.get(), build.pack());
+        return stack;
+    }
+
+    public static CarBuild build(ItemStack stack) {
+        return CarBuild.unpack(stack.getOrDefault(ModDataComponents.CAR_BUILD.get(), 0));
+    }
+
+    public static Component name(CarBody body) {
+        return Component.translatable("car." + CarsMod.MODID + "." + body.id);
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return name(build(stack).body());
+    }
+
+    /** Lists the parts, so cars with the same body can be told apart. */
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+            Consumer<Component> lines, TooltipFlag flag) {
+        CarBuild build = build(stack);
+        lines.accept(line("wheels." + build.wheels()));
+        lines.accept(line("engine", build.engine()));
+        if (build.turbo() > 0) {
+            lines.accept(line("turbo", build.turbo()));
+        }
+        if (build.spoiler() > 0) {
+            lines.accept(line("spoiler", build.spoiler()));
+        }
+        if (build.panels() > 0) {
+            lines.accept(line("panels", build.panels()));
+        }
+        if (build.storage() > 0) {
+            lines.accept(line("storage", build.storage()));
+        }
+    }
+
+    private static Component line(String part, Object... level) {
+        return Component.translatable("car_part." + CarsMod.MODID + "." + part, level).withStyle(ChatFormatting.GRAY);
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
@@ -22,6 +75,7 @@ public class CarItem extends Item {
         if (car == null) {
             return InteractionResult.FAIL;
         }
+        car.setBuild(build(context.getItemInHand()));
         Vec3 at = context.getClickLocation();
         car.snapTo(at.x, at.y, at.z, context.getRotation(), 0);
         if (!level.noCollision(car, car.getBoundingBox())) {

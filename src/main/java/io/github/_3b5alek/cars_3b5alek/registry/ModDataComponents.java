@@ -4,8 +4,10 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
 import io.github._3b5alek.cars_3b5alek.road.RoadSelection;
 import io.github._3b5alek.cars_3b5alek.road.RoadToolSettings;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -31,6 +33,12 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("road_selection", builder -> builder
                     .persistent(RoadSelection.CODEC)
                     .networkSynchronized(RoadSelection.STREAM_CODEC));
+
+    /** What a car item is made of, as the number from CarBuild.pack(). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CAR_BUILD =
+            COMPONENTS.registerComponentType("car_build", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
 
     private ModDataComponents() {
     }

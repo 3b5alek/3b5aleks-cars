@@ -1,6 +1,9 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -23,9 +26,30 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CURB.get());
                         output.accept(ModItems.PAINT_ROLLER.get());
                         output.accept(ModItems.ROAD_TOOL.get());
-                        output.accept(ModItems.CAR.get());
+                        addCars(output);
                     })
                     .build());
+
+    /**
+     * The five basic cars, then ready-made examples to look at until the workbench can build them.
+     * Arguments of CarBuild: body, wheels, engine, turbo, spoiler, panels, storage.
+     */
+    private static void addCars(CreativeModeTab.Output output) {
+        for (CarBody body : CarBody.values()) {
+            output.accept(CarItem.stack(CarBuild.basic(body)));
+        }
+        for (CarBuild example : new CarBuild[] {
+                new CarBuild(CarBody.COUPE, 1, 3, 3, 3, 3, 0),
+                new CarBuild(CarBody.SEDAN, 2, 3, 2, 0, 0, 0),
+                new CarBuild(CarBody.CLASSIC, 0, 3, 3, 0, 0, 0),
+                new CarBuild(CarBody.ROADSTER, 1, 2, 1, 2, 2, 0),
+                new CarBuild(CarBody.HATCHBACK, 2, 2, 0, 1, 1, 0),
+                new CarBuild(CarBody.SEDAN, 0, 1, 0, 0, 0, 1),
+                new CarBuild(CarBody.SEDAN, 0, 1, 0, 0, 0, 2),
+                new CarBuild(CarBody.SEDAN, 0, 1, 0, 0, 0, 3)}) {
+            output.accept(CarItem.stack(example));
+        }
+    }
 
     private ModCreativeTabs() {
     }
