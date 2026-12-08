@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:red_dye",
+    "minecraft:crafting_table",
+    "minecraft:chest"
+  ],
+  "result": {
+    "id": "cars_3b5alek:garage_bench"
+  }
+}

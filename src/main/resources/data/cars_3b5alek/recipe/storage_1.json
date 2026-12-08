@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:chest",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:tripwire_hook"
+  ],
+  "result": {
+    "id": "cars_3b5alek:storage_1"
+  }
+}

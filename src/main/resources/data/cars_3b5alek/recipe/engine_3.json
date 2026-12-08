@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:engine_2",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:blaze_powder",
+    "minecraft:blaze_powder",
+    "minecraft:piston"
+  ],
+  "result": {
+    "id": "cars_3b5alek:engine_3"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:spoiler_2",
+    "minecraft:coal",
+    "minecraft:coal",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "cars_3b5alek:spoiler_3"
+  }
+}
