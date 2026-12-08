@@ -104,6 +104,8 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.CRUDE_CAN.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SPEEDBOAT.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.PLANE.get(), ModelTemplates.FLAT_ITEM);
         blockModels.createTrivialCube(ModBlocks.OIL_DEPOSIT.get());
         machine(blockModels, ModBlocks.PUMP_JACK.get(), "pump_jack");
         machine(blockModels, ModBlocks.REFINERY.get(), "refinery");

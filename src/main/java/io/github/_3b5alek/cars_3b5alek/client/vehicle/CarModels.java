@@ -50,6 +50,18 @@ public final class CarModels {
         });
     }
 
+    /** The boat or the plane: one fixed model. */
+    public static CarMesh craft(String name) {
+        return GARAGE.computeIfAbsent(name, key -> {
+            try {
+                return CarMesh.of(CarShape.plain(read(key), "body"));
+            } catch (RuntimeException e) {
+                CarsMod.LOGGER.error("Could not build the model of {}", key, e);
+                return NOTHING;
+            }
+        });
+    }
+
     /** One wheel on its own, with the point it turns about (grid units) and its size in blocks. */
     record Wheel(CarMesh mesh, float x, float y, float z, float radius) {
     }

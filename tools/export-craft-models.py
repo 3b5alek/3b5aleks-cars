@@ -1,0 +1,59 @@
+"""
+Turns the boat and plane drawings (design/drafts/v4/others.py) into the model files the game loads,
+and makes their item icons.
+
+    python export-craft-models.py
+"""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "design/drafts/v4"))
+import others  # noqa: E402
+
+ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
+GLASS_ALPHA = 115
+
+
+def export(name, make):
+    model = make()[0]
+    cells = {k: (c[0], GLASS_ALPHA if c[2] else 255) for k, c in model.cells.items()}
+    assert all(-64 <= v < 192 for key in cells for v in key), f"{name} leaves the game's grid"
+    palette, body, done = [], [], set()
+    # Runs along z of one colour, to keep the file small.
+    for (x, y, z) in sorted(cells):
+        if (x, y, z) in done:
+            continue
+        (rgb, alpha), length = cells[(x, y, z)], 1
+        while cells.get((x, y, z + length)) == (rgb, alpha):
+            length += 1
+        done.update((x, y, z + i) for i in range(length))
+        argb = alpha << 24 | int(rgb[0]) << 16 | int(rgb[1]) << 8 | int(rgb[2])
+        if argb not in palette:
+            palette.append(argb)
+        body += [x, y, z, 1, 1, length, palette.index(argb)]
+    (ASSETS / "car_models" / f"{name}.json").write_text(
+        json.dumps({"palette": palette, "body": body}, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    icon(name, cells)
+    print(name, len(cells), "cubes")
+
+
+def icon(name, cells):
+    """The side view, nose to the left, shrunk to 16 pixels."""
+    zs, ys = [k[2] for k in cells], [k[1] for k in cells]
+    side = Image.new("RGBA", (max(zs) - min(zs) + 1, max(ys) - min(ys) + 1))
+    for (x, y, z), (rgb, alpha) in sorted(cells.items(), reverse=True):
+        side.putpixel((z - min(zs), max(ys) - y), (int(rgb[0]), int(rgb[1]), int(rgb[2]), 255))
+    scale = 16 / max(side.size)
+    small = side.resize((max(1, round(side.width * scale)), max(1, round(side.height * scale))), Image.BOX)
+    small.putalpha(small.getchannel("A").point(lambda a: 255 if a > 90 else 0))
+    picture = Image.new("RGBA", (16, 16))
+    picture.paste(small, ((16 - small.width) // 2, (16 - small.height) // 2))
+    picture.save(ASSETS / "textures/item" / f"{name}.png")
+
+
+export("speedboat", others.boat)
+export("plane", others.plane)

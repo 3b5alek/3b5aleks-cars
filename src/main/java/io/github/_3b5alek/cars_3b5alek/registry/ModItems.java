@@ -1,5 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.craft.CraftItem;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.BrokenPartItem;
@@ -73,6 +74,11 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("refinery", ModBlocks.REFINERY);
     public static final DeferredItem<BlockItem> FUEL_STATION =
             ITEMS.registerSimpleBlockItem("fuel_station", ModBlocks.FUEL_STATION);
+
+    public static final DeferredItem<CraftItem> SPEEDBOAT = ITEMS.registerItem("speedboat",
+            properties -> new CraftItem(ModEntities.SPEEDBOAT::get, properties), properties -> properties.stacksTo(1));
+    public static final DeferredItem<CraftItem> PLANE = ITEMS.registerItem("plane",
+            properties -> new CraftItem(ModEntities.PLANE::get, properties), properties -> properties.stacksTo(1));
 
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));

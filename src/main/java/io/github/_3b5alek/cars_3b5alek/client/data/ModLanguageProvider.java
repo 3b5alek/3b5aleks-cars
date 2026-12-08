@@ -73,6 +73,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("pump." + CarsMod.MODID + ".stored", "%s cans ready. Oil %s blocks down");
         add("station." + CarsMod.MODID + ".holds", "The station holds %s minutes of fuel");
         add("station." + CarsMod.MODID + ".filled", "Car fuel %s%%. Station holds %s minutes");
+        add("item." + CarsMod.MODID + ".speedboat", "Speedboat");
+        add("item." + CarsMod.MODID + ".plane", "Propeller Plane");
+        add("entity." + CarsMod.MODID + ".speedboat", "Speedboat");
+        add("entity." + CarsMod.MODID + ".plane", "Propeller Plane");
         add("hud." + CarsMod.MODID + ".speed", "%s km/h");
         add("car." + CarsMod.MODID + ".fuel", "Fuel %s%%");
         add("car_part." + CarsMod.MODID + ".tank", "Fuel tank level %s");
