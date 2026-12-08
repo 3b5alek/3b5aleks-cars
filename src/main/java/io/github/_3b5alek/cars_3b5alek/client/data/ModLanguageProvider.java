@@ -79,6 +79,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("car." + CarsMod.MODID + ".sedan", "Sedan");
         add("car." + CarsMod.MODID + ".coupe", "Sports Coupe");
         add("car." + CarsMod.MODID + ".classic", "Classic Car");
+        add("car." + CarsMod.MODID + ".storage", "Car storage");
         add("car." + CarsMod.MODID + ".no_room", "Not enough room for the car here");
         add("car_part." + CarsMod.MODID + ".wheels.0", "Basic wheels");
         add("car_part." + CarsMod.MODID + ".wheels.1", "Sports wheels");

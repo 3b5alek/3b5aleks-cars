@@ -16,6 +16,10 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -33,6 +37,8 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -76,6 +82,19 @@ public class CarEntity extends VehicleEntity {
     /** To count one explosion or sweep once, however many boxes it touches. */
     private long lastHitTime = -1;
     private Entity lastHitter;
+
+    /**
+     * What is in the boot. Only the first nine slots per storage level are ever shown. It lives on
+     * the car in the world, never on the car item: a broken car drops its contents.
+     */
+    private final SimpleContainer storage = new SimpleContainer(27) {
+        /** Closes the screen once the car is gone or far away, so nothing can be taken twice. */
+        @Override
+        public boolean stillValid(Player player) {
+            return !CarEntity.this.isRemoved() && player.level() == CarEntity.this.level()
+                    && player.distanceToSqr(CarEntity.this) <= 64;
+        }
+    };
 
     /** The lean of the drawn car, worked out by each client for itself. */
     private CarTilt tilt = CarTilt.LEVEL;
@@ -321,6 +340,38 @@ public class CarEntity extends VehicleEntity {
         return 0.6F;
     }
 
+    /** A click on one of the boxes: the rearmost pair is the boot, if the car has one. */
+    InteractionResult interactPart(int row, Player player, InteractionHand hand, Vec3 location) {
+        if (row == CarFootprint.ALONG - 1 && this.getBuild().storage() > 0 && !player.isSecondaryUseActive()) {
+            if (!this.level().isClientSide()) {
+                openStorage(player);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return this.interact(player, hand, location);
+    }
+
+    private void openStorage(Player player) {
+        int rows = this.getBuild().storage();
+        MenuType<ChestMenu> type = switch (rows) {
+            case 1 -> MenuType.GENERIC_9x1;
+            case 2 -> MenuType.GENERIC_9x2;
+            default -> MenuType.GENERIC_9x3;
+        };
+        player.openMenu(new SimpleMenuProvider(
+                (id, inventory, who) -> new ChestMenu(type, id, inventory, this.storage, rows),
+                Component.translatable("car." + CarsMod.MODID + ".storage")));
+    }
+
+    /** Whatever removes the car for good (breaking, creative, /kill), the boot is emptied onto the ground. */
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (!this.level().isClientSide() && reason.shouldDestroy()) {
+            Containers.dropContents(this.level(), this, this.storage);
+        }
+        super.remove(reason);
+    }
+
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         InteractionResult result = super.interact(player, hand, location);
@@ -485,11 +536,14 @@ public class CarEntity extends VehicleEntity {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         this.setBuild(CarBuild.unpack(input.getIntOr("Build", 0)));
+        this.storage.clearContent();
+        ContainerHelper.loadAllItems(input, this.storage.getItems());
         placeParts();
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         output.putInt("Build", this.getBuild().pack());
+        ContainerHelper.saveAllItems(output, this.storage.getItems(), false);
     }
 }

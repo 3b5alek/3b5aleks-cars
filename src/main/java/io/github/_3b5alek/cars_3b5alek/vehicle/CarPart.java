@@ -63,7 +63,7 @@ public class CarPart extends PartEntity<CarEntity> {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-        return this.getParent().interact(player, hand, location);
+        return this.getParent().interactPart(CarFootprint.row(this.index), player, hand, location);
     }
 
     @Override
