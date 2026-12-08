@@ -22,9 +22,12 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -165,6 +168,32 @@ public class CarEntity extends VehicleEntity {
         CarBody body = build.body();
         return new Vec3((CarBody.CENTRE_X - body.driverX) / 16.0, (body.driverY + build.lift()) / 16.0,
                 (body.length / 2.0 - body.driverZ) / 16.0).yRot(-this.getYRot() * Mth.DEG_TO_RAD);
+    }
+
+    /** How far from the middle of the car you stand after getting out: past the widest body. */
+    private static final double STEP_OUT = 1.5;
+
+    /** Out of the driver's door, else the other side, else wherever vanilla would put you. */
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        for (double side : new double[] {STEP_OUT, -STEP_OUT}) {
+            Vec3 at = this.position().add(new Vec3(side, 0, 0).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
+            for (int down = 0; down <= 1; down++) {
+                BlockPos block = BlockPos.containing(at.x, this.getY() + 0.5 - down, at.z);
+                double floor = this.level().getBlockFloorHeight(block);
+                if (!DismountHelper.isBlockFloorValid(floor)) {
+                    continue;
+                }
+                Vec3 target = new Vec3(at.x, block.getY() + floor, at.z);
+                for (Pose pose : passenger.getDismountPoses()) {
+                    if (DismountHelper.canDismountTo(this.level(), target, passenger, pose)) {
+                        passenger.setPose(pose);
+                        return target;
+                    }
+                }
+            }
+        }
+        return super.getDismountLocationForPassenger(passenger);
     }
 
     /** Turns the driver's view along with the car. */

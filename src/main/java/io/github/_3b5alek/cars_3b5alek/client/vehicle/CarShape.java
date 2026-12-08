@@ -54,11 +54,13 @@ public final class CarShape {
         if (build.turbo() > 0) {
             apply(cubes, patches, "turbo" + build.turbo(), palette, lift);
         }
-        if (build.storage() > 0) {
-            apply(cubes, patches, "storage" + build.storage() + "_panels" + build.panels(), palette, lift);
-        }
         if (build.spoiler() > 0) {
             apply(cubes, patches, "spoiler" + build.spoiler(), palette, lift);
+        }
+        if (build.storage() > 0) {
+            apply(cubes, patches,
+                    "storage" + build.storage() + "_panels" + build.panels() + "_spoiler" + build.spoiler(),
+                    palette, lift);
         }
         return cubes;
     }

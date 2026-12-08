@@ -64,10 +64,13 @@ def patches(body):
         add(f"spoiler{level}", lambda m: parts.spoiler(m, level))
         add(f"panels{level}", lambda m: parts.panels(m, level))
     for light in range(4):
-        start = base.copy()
-        parts.panels(start, light)
-        for size in range(1, base.mounts["max_storage"] + 1):
-            add(f"storage{size}_panels{light}", lambda m: parts.storage(m, size, "B"), start)
+        for wing in range(4):
+            # The lid line goes round whatever rests on the lid, so it depends on the spoiler too.
+            start = base.copy()
+            parts.panels(start, light)
+            parts.spoiler(start, wing)
+            for size in range(1, base.mounts["max_storage"] + 1):
+                add(f"storage{size}_panels{light}_spoiler{wing}", lambda m: parts.storage(m, size, "B"), start)
     return base, plain, found
 
 
@@ -89,10 +92,10 @@ def compose(plain, found, wheels, engine, turbo, spoiler, panels, storage):
     apply(f"engine{engine}")
     if turbo:
         apply(f"turbo{turbo}")
-    if storage:
-        apply(f"storage{storage}_panels{panels}")
     if spoiler:
         apply(f"spoiler{spoiler}")
+    if storage:
+        apply(f"storage{storage}_panels{panels}_spoiler{spoiler}")
     return now
 
 
@@ -183,7 +186,7 @@ def weave_free(colour):
     return colour
 
 
-def check(count=30):
+def check(count=100):
     """Composed from patches must equal what the drawing code builds."""
     rng = random.Random(1)
     for body in BODIES:
