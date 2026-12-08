@@ -105,6 +105,11 @@ public class CarEntity extends VehicleEntity {
         }
     };
 
+    /** For this long after getting out, a player still answers for what the car hits. */
+    private static final int STILL_THE_DRIVER_TICKS = 40;
+    private Player lastDriver;
+    private long lastDriverTime;
+
     /** How far the car has dropped since it last stood on something. */
     private double fallen;
     private boolean crashed;
@@ -348,6 +353,10 @@ public class CarEntity extends VehicleEntity {
      * a dropped item would destroy it.
      */
     private void hitWhatIsInTheWay(ServerLevel level, Vec3 moved) {
+        if (this.getFirstPassenger() instanceof Player player) {
+            this.lastDriver = player;
+            this.lastDriverTime = level.getGameTime();
+        }
         CarStats stats = CarStatsLoader.current();
         double speed = moved.horizontalDistance();
         if (speed < stats.hitMinSpeed()) {
@@ -358,7 +367,7 @@ public class CarEntity extends VehicleEntity {
         for (AABB box : boxes) {
             reach = reach.minmax(box);
         }
-        LivingEntity driver = this.getControllingDriver();
+        LivingEntity driver = whoAnswersForHits(level);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, reach.inflate(0.1))) {
             Vec3 towards = victim.position().subtract(this.position());
             if (!victim.isAlive() || victim.isSpectator() || victim.getVehicle() instanceof CarEntity
@@ -370,16 +379,23 @@ public class CarEntity extends VehicleEntity {
                             && victim.getY() < box.maxY - 0.2)) {
                 continue;
             }
-            DamageSource source = level.damageSources().source(HIT, this, driver);
-            if (victim.hurtServer(level, source, (float) (speed * stats.hitDamage()))) {
+            // With nobody to answer for it, a rolling car only shoves. Otherwise getting out just
+            // before the impact would get round the PvP setting.
+            if (driver == null || victim.hurtServer(level, level.damageSources().source(HIT, this, driver),
+                    (float) (speed * stats.hitDamage()))) {
                 victim.push(moved.x * 1.2, 0.25 + speed * 0.2, moved.z * 1.2);
                 victim.syncVelocity = true;
             }
         }
     }
 
-    private LivingEntity getControllingDriver() {
-        return this.getFirstPassenger() instanceof LivingEntity driver ? driver : null;
+    private LivingEntity whoAnswersForHits(ServerLevel level) {
+        if (this.getFirstPassenger() instanceof LivingEntity driver) {
+            return driver;
+        }
+        boolean justLeft = this.lastDriver != null && !this.lastDriver.isRemoved()
+                && level.getGameTime() - this.lastDriverTime <= STILL_THE_DRIVER_TICKS;
+        return justLeft ? this.lastDriver : null;
     }
 
     /** Lifts every box by up to a step, moves across and sets down again. */
