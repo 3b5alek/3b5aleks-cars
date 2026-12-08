@@ -33,26 +33,34 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
     @Override
     public void submit(CarRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         CarMesh mesh = CarModels.mesh(state.build);
-        float halfLength = state.build.body().length / 2.0F;
         poseStack.pushPose();
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE),
-                (pose, buffer) -> draw(mesh.solid(), halfLength, state.lightCoords, pose, buffer));
+        submit(mesh, CarBody.CENTRE_X, 0, state.build.body().length / 2.0F, state.lightCoords, poseStack, collector);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
+    }
+
+    /**
+     * Draws a mesh with the grid point ({@code originX}, 0, {@code originZ}) at the pose's origin,
+     * moved up by {@code up} grid units. Also used for the garage.
+     */
+    public static void submit(CarMesh mesh, float originX, float up, float originZ, int light, PoseStack poseStack,
+            SubmitNodeCollector collector) {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE),
+                (pose, buffer) -> draw(mesh.solid(), originX, up, originZ, light, pose, buffer));
     }
 
     /**
      * The drawing grid has its nose at z = 0 and x counting from the driver's left. A car that
      * faces +Z in the world needs both of those turned round, which keeps left on the left.
      */
-    private static void draw(List<CarMesh.Quad> quads, float halfLength, int light, PoseStack.Pose pose,
-            VertexConsumer buffer) {
+    private static void draw(List<CarMesh.Quad> quads, float originX, float up, float originZ, int light,
+            PoseStack.Pose pose, VertexConsumer buffer) {
         for (CarMesh.Quad quad : quads) {
             int[] corner = quad.corners();
             for (int i = 0; i < 12; i += 3) {
-                buffer.addVertex(pose, (CarBody.CENTRE_X - corner[i]) / 16.0F, corner[i + 1] / 16.0F,
-                                (halfLength - corner[i + 2]) / 16.0F)
+                buffer.addVertex(pose, (originX - corner[i]) / 16.0F, (corner[i + 1] + up) / 16.0F,
+                                (originZ - corner[i + 2]) / 16.0F)
                         .setColor(quad.argb())
                         .setUv(0.5F, 0.5F)
                         .setOverlay(OverlayTexture.NO_OVERLAY)

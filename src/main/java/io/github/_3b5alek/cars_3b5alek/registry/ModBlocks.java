@@ -1,6 +1,7 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.garage.GarageBenchBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
@@ -29,6 +30,13 @@ public final class ModBlocks {
 
     public static final DeferredBlock<CurbBlock> CURB =
             BLOCKS.registerBlock("curb", CurbBlock::new, ModBlocks::concreteProperties);
+
+    public static final DeferredBlock<GarageBenchBlock> GARAGE_BENCH =
+            BLOCKS.registerBlock("garage_bench", GarageBenchBlock::new, properties -> properties
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
 
     private static BlockBehaviour.Properties concreteProperties(BlockBehaviour.Properties properties) {
         return properties.mapColor(MapColor.STONE)

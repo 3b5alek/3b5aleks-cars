@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cars_3b5alek:item/steel_panels"
+  }
+}

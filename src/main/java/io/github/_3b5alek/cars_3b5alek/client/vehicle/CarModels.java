@@ -16,21 +16,45 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 /** Reads the model files and remembers each finished car, so one is only put together once. */
-final class CarModels {
+public final class CarModels {
     private static final Map<CarBody, JsonObject> FILES = new EnumMap<>(CarBody.class);
     private static final Map<CarBuild, CarMesh> MESHES = new HashMap<>();
     private static final CarMesh NOTHING = new CarMesh(List.of(), List.of());
 
+    private static final Map<Partial, CarMesh> PARTIALS = new HashMap<>();
+    private static final Map<String, CarMesh> GARAGE = new HashMap<>();
+
+    private record Partial(CarBuild build, int groups) {
+    }
+
     private CarModels() {
     }
 
-    static CarMesh mesh(CarBuild build) {
-        return MESHES.computeIfAbsent(build.looks(), CarModels::make);
+    /** A car on the garage holder, showing only the part groups put in so far. */
+    public static CarMesh partial(CarBuild build, int groups) {
+        return PARTIALS.computeIfAbsent(new Partial(build.looks(), groups), key -> make(key.build(), key.groups()));
     }
 
-    private static CarMesh make(CarBuild build) {
+    /** A piece of the garage itself: "base" (floor and bench) or "stands". */
+    public static CarMesh garage(String piece) {
+        return GARAGE.computeIfAbsent(piece, name -> {
+            try {
+                return CarMesh.of(CarShape.plain(read("garage"), name));
+            } catch (RuntimeException e) {
+                CarsMod.LOGGER.error("Could not build the garage model", e);
+                return NOTHING;
+            }
+        });
+    }
+
+    static CarMesh mesh(CarBuild build) {
+        return MESHES.computeIfAbsent(build.looks(), key -> make(key, -1));
+    }
+
+    private static CarMesh make(CarBuild build, int groups) {
         try {
-            return CarMesh.of(CarShape.compose(FILES.computeIfAbsent(build.body(), CarModels::read), build));
+            JsonObject file = FILES.computeIfAbsent(build.body(), body -> read(body.id));
+            return CarMesh.of(CarShape.compose(file, build, groups));
         } catch (RuntimeException e) {
             // A broken resource pack must not crash the game; the car is just invisible.
             CarsMod.LOGGER.error("Could not build the model for {}", build, e);
@@ -38,8 +62,8 @@ final class CarModels {
         }
     }
 
-    private static JsonObject read(CarBody body) {
-        Identifier file = Identifier.fromNamespaceAndPath(CarsMod.MODID, "car_models/" + body.id + ".json");
+    private static JsonObject read(String name) {
+        Identifier file = Identifier.fromNamespaceAndPath(CarsMod.MODID, "car_models/" + name + ".json");
         try (Reader reader = Minecraft.getInstance().getResourceManager().openAsReader(file)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         } catch (IOException e) {

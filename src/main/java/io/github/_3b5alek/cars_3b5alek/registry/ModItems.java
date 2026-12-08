@@ -2,6 +2,10 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.garage.CarPartItem;
+import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
+import java.util.EnumMap;
+import java.util.Map;
 import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
 import io.github._3b5alek.cars_3b5alek.road.RoadToolItem;
 import net.minecraft.core.component.DataComponents;
@@ -49,6 +53,22 @@ public final class ModItems {
 
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));
+
+    public static final DeferredItem<BlockItem> GARAGE_BENCH =
+            ITEMS.registerSimpleBlockItem("garage_bench", ModBlocks.GARAGE_BENCH);
+
+    public static final Map<CarPartKind, DeferredItem<CarPartItem>> PARTS = new EnumMap<>(CarPartKind.class);
+
+    static {
+        for (CarPartKind kind : CarPartKind.values()) {
+            PARTS.put(kind, ITEMS.registerItem(kind.id(), properties -> new CarPartItem(kind, properties),
+                    properties -> properties.stacksTo(16)));
+        }
+    }
+
+    public static CarPartItem part(CarPartKind kind) {
+        return PARTS.get(kind).get();
+    }
 
     private ModItems() {
     }

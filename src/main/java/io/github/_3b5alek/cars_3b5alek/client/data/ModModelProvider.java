@@ -26,6 +26,7 @@ import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.resources.Identifier;
 
 public class ModModelProvider extends ModelProvider {
@@ -96,6 +97,9 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.PAINT_ROLLER.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.ROAD_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.CAR.get(), ModelTemplates.FLAT_ITEM);
+        blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
+        itemModels.generateFlatItem(ModItems.GARAGE_BENCH.get(), ModelTemplates.FLAT_ITEM);
+        ModItems.PARTS.values().forEach(part -> itemModels.generateFlatItem(part.get(), ModelTemplates.FLAT_ITEM));
     }
 
     private static void registerSidewalks(BlockModelGenerators blockModels) {

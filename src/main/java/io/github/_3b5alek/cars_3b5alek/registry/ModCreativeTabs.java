@@ -27,6 +27,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.PAINT_ROLLER.get());
                         output.accept(ModItems.ROAD_TOOL.get());
                         addCars(output);
+                        output.accept(ModItems.GARAGE_BENCH.get());
+                        ModItems.PARTS.values().forEach(part -> output.accept(part.get()));
                     })
                     .build());
 

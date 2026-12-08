@@ -34,34 +34,66 @@ public final class CarShape {
         return (key >> 16 & 255) - OFFSET;
     }
 
-    /**
-     * Position to ARGB colour. The order of the steps matters, as later parts cover earlier ones,
-     * and is the same as compose() in tools/export-car-models.py.
-     */
+    /** The part groups of the model files, as numbered in tools/export-car-models.py. */
+    public static final int FRAME = 0;
+    public static final int ENGINE = 1;
+    public static final int GEARBOX = 2;
+    public static final int TANK = 3;
+    public static final int SEATS = 4;
+    public static final int PANELS = 5;
+    public static final int GLASS = 6;
+    public static final int LIGHTS = 7;
+    /** Four groups in a row, one per wheel. */
+    public static final int FIRST_WHEEL = 8;
+    public static final int TURBO = 12;
+    public static final int SPOILER = 13;
+    public static final int STORAGE = 14;
+
+    /** The whole car: position to ARGB colour. */
     public static Map<Integer, Integer> compose(JsonObject model, CarBuild build) {
-        int[] palette = palette(model.getAsJsonArray("palette"));
+        return compose(model, build, -1);
+    }
+
+    /**
+     * The car with only the groups whose bit is set in {@code groupMask}. The order of the steps
+     * matters, as later parts cover earlier ones, and is the same as compose() in
+     * tools/export-car-models.py.
+     */
+    public static Map<Integer, Integer> compose(JsonObject model, CarBuild build, int groupMask) {
         JsonObject patches = model.getAsJsonObject("patches");
         int lift = build.lift();
-        Map<Integer, Integer> cubes = new HashMap<>();
-        set(cubes, model.getAsJsonArray("body"), palette, lift);
+        Map<Integer, Integer> cubes = new HashMap<>(); // position to palette entry
+        set(cubes, model.getAsJsonArray("body"), lift);
         if (build.panels() > 0) {
-            apply(cubes, patches, "panels" + build.panels(), palette, lift);
+            apply(cubes, patches, "panels" + build.panels(), lift);
         }
         // After the panels, so panels never paint a wheel. Wheels are stored at their own height;
         // everything else rides up with the body.
-        set(cubes, patches.getAsJsonObject("wheels_" + WHEELS[build.wheels()]).getAsJsonArray("set"), palette, 0);
-        apply(cubes, patches, "engine" + build.engine(), palette, lift);
+        set(cubes, patches.getAsJsonObject("wheels_" + WHEELS[build.wheels()]).getAsJsonArray("set"), 0);
+        apply(cubes, patches, "engine" + build.engine(), lift);
         if (build.turbo() > 0) {
-            apply(cubes, patches, "turbo" + build.turbo(), palette, lift);
+            apply(cubes, patches, "turbo" + build.turbo(), lift);
         }
         if (build.spoiler() > 0) {
-            apply(cubes, patches, "spoiler" + build.spoiler(), palette, lift);
+            apply(cubes, patches, "spoiler" + build.spoiler(), lift);
         }
         if (build.storage() > 0) {
             apply(cubes, patches,
-                    "storage" + build.storage() + "_panels" + build.panels() + "_spoiler" + build.spoiler(),
-                    palette, lift);
+                    "storage" + build.storage() + "_panels" + build.panels() + "_spoiler" + build.spoiler(), lift);
         }
+        JsonArray groups = model.getAsJsonArray("groups");
+        cubes.values().removeIf(entry -> (groupMask & 1 << groups.get(entry).getAsInt()) == 0);
+        int[] palette = palette(model.getAsJsonArray("palette"));
+        cubes.replaceAll((position, entry) -> palette[entry]);
+        return cubes;
+    }
+
+    /** A model with no parts to choose, such as the garage floor: position to ARGB colour. */
+    public static Map<Integer, Integer> plain(JsonObject model, String boxes) {
+        Map<Integer, Integer> cubes = new HashMap<>();
+        set(cubes, model.getAsJsonArray(boxes), 0);
+        int[] palette = palette(model.getAsJsonArray("palette"));
+        cubes.replaceAll((position, entry) -> palette[entry]);
         return cubes;
     }
 
@@ -74,14 +106,14 @@ public final class CarShape {
         return colours;
     }
 
-    private static void apply(Map<Integer, Integer> cubes, JsonObject patches, String name, int[] palette, int lift) {
+    private static void apply(Map<Integer, Integer> cubes, JsonObject patches, String name, int lift) {
         JsonObject patch = patches.getAsJsonObject(name);
-        forEachCube(patch.getAsJsonArray("remove"), lift, (key, colour) -> cubes.remove(key));
-        set(cubes, patch.getAsJsonArray("set"), palette, lift);
+        forEachCube(patch.getAsJsonArray("remove"), lift, (key, entry) -> cubes.remove(key));
+        set(cubes, patch.getAsJsonArray("set"), lift);
     }
 
-    private static void set(Map<Integer, Integer> cubes, JsonArray boxes, int[] palette, int lift) {
-        forEachCube(boxes, lift, (key, colour) -> cubes.put(key, palette[colour]));
+    private static void set(Map<Integer, Integer> cubes, JsonArray boxes, int lift) {
+        forEachCube(boxes, lift, cubes::put);
     }
 
     private interface Cube {

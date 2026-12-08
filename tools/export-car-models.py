@@ -25,9 +25,32 @@ GLASS_ALPHA = 115
 LOOSE = parts.c.WHEEL_PARTS + ("springs", "spoiler")
 
 
+# Which part a cube belongs to, so the garage can show only what has been put in. The numbers are
+# CarShape's groups in the game; the names are the drawing's, grouped as in garage_sheet().
+GROUPS = (
+    ("frame", "axles"),
+    ("engine", "blower", "exhaust", "tips", "side pipes", "scoop"),
+    ("gearbox",),
+    ("fuel tank",),
+    ("seats", "floor", "dash", "steering"),
+    ("body", "hood", "fenders", "nose", "rear body", "boot lid", "trunk lid", "wells", "door front", "door rear",
+     "bumper front", "bumper rear", "roof", "deck", "tailgate", "hatch", "soft top", "running boards", "spares"),
+    ("glass", "screen", "mirrors"),
+    ("lights", "grille"),
+    ("wheel FL", "springs"),
+    ("wheel FR",),
+    ("wheel RL",),
+    ("wheel RR",),
+    ("turbo",),
+    ("spoiler",),
+    ("storage", "bay floor"),
+)
+GROUP_OF = {name: number for number, names in enumerate(GROUPS) for name in names}
+
+
 def cubes(model):
-    """position -> (r, g, b, alpha)"""
-    return {k: (*map(int, c[0]), GLASS_ALPHA if c[2] else 255) for k, c in model.cells.items()}
+    """position -> (r, g, b, alpha, group)"""
+    return {k: (*map(int, c[0]), GLASS_ALPHA if c[2] else 255, GROUP_OF[c[1]]) for k, c in model.cells.items()}
 
 
 def bare(body):
@@ -142,15 +165,48 @@ def export(body):
         "driver": list(base.mounts["driver"]),
         "maxStorage": base.mounts["max_storage"],
         "body": flat(plain),
-        "patches": {name: {"set": flat(added), "remove": flat({k: (0, 0, 0, 0) for k in removed})}
+        "patches": {name: {"set": flat(added), "remove": flat({k: (0, 0, 0, 0, 0) for k in removed})}
                     for name, (added, removed) in found.items()},
     }
-    data["palette"] = [(a << 24) | (r << 16) | (g << 8) | b for r, g, b, a in palette]
+    data["palette"] = [(a << 24) | (r << 16) | (g << 8) | b for r, g, b, a, _ in palette]
+    data["groups"] = [group for *_, group in palette]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{body}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print(f"{body}: length {data['length']}, driver {base.mounts['driver']}, storage up to "
           f"{base.mounts['max_storage']}, {len(data['body']) // 7} body boxes, "
           f"{(OUT / f'{body}.json').stat().st_size // 1024} KiB")
+
+
+def export_garage():
+    """The floor, toolbench and the four stands from the garage drawing, moved onto whole blocks."""
+    import make_sheets
+    from vox import Model
+
+    def moved(model, names):
+        cells = {}
+        for (x, y, z), c in model.cells.items():
+            if c[1] not in names:
+                continue
+            if c[1] == "bench":
+                x, z = x - 3, z - 8  # the bench fills the two blocks beside the floor
+            cells[(x, y + 1, z)] = (*map(int, c[0]), 255, 0)  # the floor lies on the ground, not in it
+        return cells
+
+    drawn = make_sheets.garage_cells(Model(), 3, True)
+    palette = []
+
+    def flat(cells):
+        numbers = []
+        for *shape, colour in boxes(cells):
+            if colour not in palette:
+                palette.append(colour)
+            numbers += [*shape, palette.index(colour)]
+        return numbers
+
+    data = {"base": flat(moved(drawn, ("floor", "bench"))), "stands": flat(moved(drawn, ("holder",)))}
+    data["palette"] = [(a << 24) | (r << 16) | (g << 8) | b for r, g, b, a, _ in palette]
+    (OUT / "garage.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    print(f"garage: {len(data['base']) // 7} floor and bench boxes, {len(data['stands']) // 7} stand boxes")
 
 
 def references(count=30):
@@ -169,7 +225,7 @@ def references(count=30):
             if lowest != 0:
                 sys.exit(f"{body} {spec}: lowest cube is at height {lowest}, not on the ground")
             text = "".join(f"{x},{y},{z},{(a << 24) | (r << 16) | (g << 8) | b}\n"
-                           for (x, y, z), (r, g, b, a) in sorted(cells.items()))
+                           for (x, y, z), (r, g, b, a, _) in sorted(cells.items()))
             lines.append(f"{body} {' '.join(map(str, spec))} {len(cells)} {hashlib.sha1(text.encode()).hexdigest()}")
     REFERENCE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{len(lines)} reference builds written")
@@ -182,7 +238,7 @@ def weave_free(colour):
     c, c2 = parts.c.CARBON, parts.c.CARBON2
     for shade in (1.0, 0.62):
         if colour[:3] in (parts.shade(c, shade), parts.shade(c2, shade)):
-            return ("carbon", shade)
+            return ("carbon", shade, colour[4])
     return colour
 
 
@@ -215,3 +271,4 @@ if __name__ == "__main__":
         for name in BODIES:
             export(name)
         references()
+        export_garage()

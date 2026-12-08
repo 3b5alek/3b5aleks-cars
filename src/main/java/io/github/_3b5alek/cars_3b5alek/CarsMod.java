@@ -1,6 +1,7 @@
 package io.github._3b5alek.cars_3b5alek;
 
 import com.mojang.logging.LogUtils;
+import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModCreativeTabs;
 import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
@@ -23,6 +24,7 @@ public class CarsMod {
         LOGGER.info("3b5alek's Cars is loading");
         ModDataComponents.COMPONENTS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModEntities.ENTITIES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);

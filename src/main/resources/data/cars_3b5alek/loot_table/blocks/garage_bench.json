@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": { "type": "minecraft:match_block", "blocks": "cars_3b5alek:garage_bench", "state": { "side": "false" } },
+      "entries": [ { "type": "minecraft:item", "name": "cars_3b5alek:garage_bench" } ]
+    }
+  ],
+  "random_sequence": "cars_3b5alek:blocks/garage_bench"
+}

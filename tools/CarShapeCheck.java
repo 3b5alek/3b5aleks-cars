@@ -62,6 +62,14 @@ public class CarShapeCheck {
                     }
                 }
             }
+            int inGroups = 0;
+            for (int group = 0; group <= CarShape.STORAGE; group++) {
+                inGroups += CarShape.compose(model, build, 1 << group).size();
+            }
+            if (inGroups != cubes.size()) {
+                System.out.println("Part groups hold " + inGroups + " of " + cubes.size() + " cubes: " + line);
+                failed++;
+            }
             CarMesh mesh = CarMesh.of(cubes);
             long drawn = area(mesh.solid()) + area(mesh.glass());
             if (drawn != visibleFaces(cubes)) {
