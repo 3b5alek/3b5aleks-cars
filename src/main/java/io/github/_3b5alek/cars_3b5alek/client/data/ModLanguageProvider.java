@@ -107,6 +107,13 @@ public class ModLanguageProvider extends LanguageProvider {
         add("garage." + CarsMod.MODID + ".slot.turbo", "turbo");
         add("garage." + CarsMod.MODID + ".slot.spoiler", "spoiler");
         add("garage." + CarsMod.MODID + ".slot.storage", "storage");
+        add("screen." + CarsMod.MODID + ".garage.bring_in", "Bring car in");
+        add("screen." + CarsMod.MODID + ".garage.bring_in.tip", "Lifts the car standing on this floor onto the bench");
+        add("screen." + CarsMod.MODID + ".garage.plate", "Number plate");
+        add("screen." + CarsMod.MODID + ".garage.no_car", "No car on the floor");
+        add("screen." + CarsMod.MODID + ".garage.has_rider", "Get out first");
+        add("screen." + CarsMod.MODID + ".garage.boot_full", "Empty the boot");
+        add("car_part." + CarsMod.MODID + ".plate", "Plate: %s");
         add("garage." + CarsMod.MODID + ".slot.frame", "frame");
         add("garage." + CarsMod.MODID + ".slot.engine", "engine");
         add("garage." + CarsMod.MODID + ".slot.gearbox", "gearbox");

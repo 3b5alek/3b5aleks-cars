@@ -1,6 +1,7 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarExtras;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
 import io.github._3b5alek.cars_3b5alek.road.RoadSelection;
 import io.github._3b5alek.cars_3b5alek.road.RoadToolSettings;
@@ -39,6 +40,12 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("car_build", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** A car item's fuel and number plate. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CarExtras>> CAR_EXTRAS =
+            COMPONENTS.registerComponentType("car_extras", builder -> builder
+                    .persistent(CarExtras.CODEC)
+                    .networkSynchronized(CarExtras.STREAM_CODEC));
 
     /** Which filler of the creative tab a stack is; see TabLabelItem. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAB_LABEL =

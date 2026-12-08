@@ -10,7 +10,7 @@ import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
  * A request to draw a car inside a screen. The game draws such "pictures in a picture" into their
  * own texture, so real 3D geometry can sit among flat buttons.
  */
-record CarPicture(CarBuild build, int groups, float turn, int x0, int y0, int x1, int y1, float scale,
+record CarPicture(CarBuild build, int groups, String plate, float turn, int x0, int y0, int x1, int y1, float scale,
         @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds)
         implements PictureInPictureRenderState {
 }

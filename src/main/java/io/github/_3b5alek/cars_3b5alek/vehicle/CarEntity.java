@@ -85,6 +85,8 @@ public class CarEntity extends VehicleEntity {
 
     private static final EntityDataAccessor<Integer> DATA_BUILD =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> DATA_PLATE =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
 
     /** The solid boxes along the car. On a server their ids follow the car's, as they are made right after it. */
     private final CarPart[] parts = new CarPart[CarFootprint.BOXES];
@@ -191,6 +193,27 @@ public class CarEntity extends VehicleEntity {
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(DATA_BUILD, 0);
+        entityData.define(DATA_PLATE, "");
+    }
+
+    /** What is in the tank, or CarExtras.FULL. Only the server keeps this. */
+    private int fuel = CarExtras.FULL;
+
+    public String getPlate() {
+        return this.entityData.get(DATA_PLATE);
+    }
+
+    public CarExtras getExtras() {
+        return new CarExtras(this.fuel, this.getPlate());
+    }
+
+    public void setExtras(CarExtras extras) {
+        this.fuel = extras.fuel();
+        this.entityData.set(DATA_PLATE, extras.plate());
+    }
+
+    public boolean isBootEmpty() {
+        return this.storage.isEmpty();
     }
 
     public CarBuild getBuild() {
@@ -507,7 +530,7 @@ public class CarEntity extends VehicleEntity {
             player.sendOverlayMessage(Component.translatable("car." + CarsMod.MODID + ".empty_storage"));
             return InteractionResult.SUCCESS;
         }
-        ItemStack stack = CarItem.stack(this.getBuild());
+        ItemStack stack = CarItem.stack(this.getBuild(), this.getExtras());
         stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
         // Gone first, so that it can never be picked up twice.
         this.discard();
@@ -663,7 +686,7 @@ public class CarEntity extends VehicleEntity {
 
     @Override
     public ItemStack getPickResult() {
-        return CarItem.stack(this.getBuild());
+        return CarItem.stack(this.getBuild(), this.getExtras());
     }
 
     /** A wrecked car, by blows or by a fall, comes apart into its parts, all of them broken. */
@@ -689,6 +712,7 @@ public class CarEntity extends VehicleEntity {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         this.setBuild(CarBuild.unpack(input.getIntOr("Build", 0)));
+        this.setExtras(new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", "")));
         this.storage.clearContent();
         ContainerHelper.loadAllItems(input, this.storage.getItems());
         placeParts();
@@ -697,6 +721,8 @@ public class CarEntity extends VehicleEntity {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         output.putInt("Build", this.getBuild().pack());
+        output.putInt("Fuel", this.fuel);
+        output.putString("Plate", this.getPlate());
         ContainerHelper.saveAllItems(output, this.storage.getItems(), false);
     }
 }

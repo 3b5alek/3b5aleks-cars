@@ -14,4 +14,5 @@ public class CarRenderState extends EntityRenderState {
     public double rolled;
     public float steer;
     public CarBuild build = CarBuild.basic(CarBody.ROADSTER);
+    String plate = "";
 }

@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -139,9 +140,8 @@ public class GarageBenchBlock extends Block implements EntityBlock {
         // A whole car in the hand goes straight onto an empty holder, then the screen shows it.
         if (!level.isClientSide() && garage != null && stack.getItem() instanceof CarItem
                 && garage.assembly().isEmpty()) {
-            garage.assembly().takeApart(CarItem.build(stack));
+            garage.hold(CarItem.build(stack), CarItem.extras(stack));
             stack.consume(1, player);
-            garage.changed();
             level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.3F, 1.6F);
         }
         return open(level, garage, player);
@@ -156,7 +156,7 @@ public class GarageBenchBlock extends Block implements EntityBlock {
     private static InteractionResult open(Level level, @Nullable GarageBlockEntity garage, Player player) {
         if (!level.isClientSide() && garage != null) {
             player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new GarageMenu(id, inventory, garage),
-                    text("title")));
+                    text("title")), garage.getBlockPos());
         }
         return InteractionResult.SUCCESS;
     }
@@ -202,6 +202,7 @@ public class GarageBenchBlock extends Block implements EntityBlock {
             return false;
         }
         car.setBuild(garage.assembly().build());
+        car.setExtras(garage.extras());
         Vec3 at = garage.carPosition();
         car.snapTo(at.x, at.y, at.z, garage.carYaw(), 0);
         if (!CarEntity.boxes(car.getBuild(), at, car.getYRot()).stream()
@@ -212,6 +213,19 @@ public class GarageBenchBlock extends Block implements EntityBlock {
         garage.assembly().clear();
         garage.changed();
         return true;
+    }
+
+    /** The car standing on this bench's floor, if one is: its middle must be on the floor. */
+    static @Nullable CarEntity carOnFloor(Level level, GarageBlockEntity garage) {
+        Vec3 middle = garage.carPosition();
+        for (CarEntity car : level.getEntitiesOfClass(CarEntity.class, new AABB(middle, middle).inflate(3, 1.5, 3))) {
+            // Turn the offset back so that z runs along the floor.
+            Vec3 at = car.position().subtract(middle).yRot((float) Math.toRadians(garage.carYaw()));
+            if (!car.isRemoved() && Math.abs(at.x) <= 1.75 && Math.abs(at.z) <= 2.75) {
+                return car;
+            }
+        }
+        return null;
     }
 
     private static MutableComponent text(String key, Object... values) {

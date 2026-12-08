@@ -3,6 +3,8 @@ package io.github._3b5alek.cars_3b5alek.garage;
 import com.mojang.serialization.Codec;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarExtras;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +24,24 @@ public class GarageBlockEntity extends BlockEntity {
 
     private final Assembly assembly = new Assembly();
     private final GarageParts slots = new GarageParts(this);
+    /** The held car's fuel and plate. A car built from loose parts starts with an empty tank. */
+    private CarExtras extras = new CarExtras(0, "");
+
+    public CarExtras extras() {
+        return extras;
+    }
+
+    public void setExtras(CarExtras extras) {
+        this.extras = extras;
+        sync();
+    }
+
+    /** Puts a whole car on the empty holder as its parts. */
+    public void hold(CarBuild build, CarExtras with) {
+        assembly.takeApart(build);
+        extras = with;
+        changed();
+    }
 
     public GarageBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.GARAGE.get(), pos, state);
@@ -55,6 +75,13 @@ public class GarageBlockEntity extends BlockEntity {
 
     /** Saves and shows the change. */
     void sync() {
+        // Fuel stays in the tank; a plate stays with the frame.
+        if (assembly.count(CarPartKind.Slot.TANK) == 0) {
+            extras = extras.withFuel(0);
+        }
+        if (assembly.isEmpty()) {
+            extras = extras.withPlate("");
+        }
         this.setChanged();
         if (this.level != null) {
             this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
@@ -66,6 +93,8 @@ public class GarageBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         var list = output.list("Parts", Codec.STRING);
         assembly.parts().forEach(part -> list.add(part.id()));
+        output.putInt("Fuel", extras.fuel());
+        output.putString("Plate", extras.plate());
     }
 
     @Override
@@ -80,6 +109,7 @@ public class GarageBlockEntity extends BlockEntity {
             }
         }
         slots.refresh();
+        extras = new CarExtras(input.getIntOr("Fuel", 0), input.getStringOr("Plate", ""));
     }
 
     @Override

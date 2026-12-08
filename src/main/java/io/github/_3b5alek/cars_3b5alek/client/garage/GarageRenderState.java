@@ -10,4 +10,5 @@ public class GarageRenderState extends BlockEntityRenderState {
     /** Null while the holder is empty. */
     public @Nullable CarBuild build;
     public int groups;
+    String plate = "";
 }

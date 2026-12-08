@@ -27,6 +27,14 @@ public class CarItem extends Item {
     }
 
     public static ItemStack stack(CarBuild build) {
+        return stack(build, CarExtras.NEW);
+    }
+
+    public static CarExtras extras(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.CAR_EXTRAS.get(), CarExtras.NEW);
+    }
+
+    public static ItemStack stack(CarBuild build, CarExtras extras) {
         ItemStack stack = new ItemStack(ModItems.CAR.get());
         stack.set(ModDataComponents.CAR_BUILD.get(), build.pack());
         // Each body has its own icon, marked when the car is one of the ready-made sets.
@@ -34,6 +42,9 @@ public class CarItem extends Item {
         String icon = "car_" + build.body().id
                 + (set == null || set == CarSet.STANDARD ? "" : "_" + set.id());
         stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CarsMod.MODID, icon));
+        if (!extras.equals(CarExtras.NEW)) {
+            stack.set(ModDataComponents.CAR_EXTRAS.get(), extras);
+        }
         return stack;
     }
 
@@ -59,6 +70,10 @@ public class CarItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
             Consumer<Component> lines, TooltipFlag flag) {
         CarBuild build = build(stack);
+        String plate = extras(stack).plate();
+        if (!plate.isEmpty()) {
+            lines.accept(line("plate", plate));
+        }
         lines.accept(line("wheels." + build.wheels()));
         lines.accept(line("engine", build.engine()));
         if (build.gearbox() > 1) {
@@ -90,6 +105,9 @@ public class CarItem extends Item {
             return InteractionResult.FAIL;
         }
         car.setBuild(build(context.getItemInHand()));
+        car.setExtras(extras(context.getItemInHand()));
+        // A name given in an anvil or kept from before.
+        car.setCustomName(context.getItemInHand().get(DataComponents.CUSTOM_NAME));
         Vec3 at = context.getClickLocation();
         car.snapTo(at.x, at.y, at.z, context.getRotation(), 0);
         if (!level.noCollision(car, car.getBoundingBox()) || !CarEntity.boxes(car.getBuild(), at, car.getYRot())

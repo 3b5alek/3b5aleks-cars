@@ -5,8 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -40,6 +44,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         poseStack.rotateDegrees(Axis.XP, -(float) Math.toDegrees(state.pitch));
         float middle = state.build.body().length / 2.0F;
         submit(car.body(), CarBody.CENTRE_X, 0, middle, state.lightCoords, poseStack, collector);
+        submitPlate(state.build, state.plate, middle, 0, state.lightCoords, poseStack, collector);
         for (int i = 0; i < car.wheels().size(); i++) {
             CarModels.Wheel wheel = car.wheels().get(i);
             poseStack.pushPose();
@@ -54,6 +59,36 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
+    }
+
+    /**
+     * Writes the name over the back number plate, in the same pose the car's mesh was drawn with.
+     */
+    public static void submitPlate(CarBuild build, String text, float originZ, int up, int light, PoseStack poseStack,
+            SubmitNodeCollector collector) {
+        if (text.isEmpty()) {
+            return;
+        }
+        CarBody body = build.body();
+        Font font = Minecraft.getInstance().font;
+        int width = font.width(text);
+        // Fits the plate's 10 by 4 sixteenths, whichever side is the tighter.
+        float scale = Math.min(9.4F / 16 / Math.max(width, 1), 3.4F / 16 / 8);
+        poseStack.pushPose();
+        // Just behind the plate's face, turned to be read from behind the car.
+        poseStack.translate(0, (body.plateY + 2 + build.lift() + up) / 16.0F,
+                (originZ - body.plateZ) / 16.0F - 0.004F);
+        poseStack.rotateDegrees(Axis.YP, 180);
+        float halfWide = 5.0F / 16;
+        float halfHigh = 2.0F / 16;
+        poseStack.scale(1, -1, 1);
+        collector.submitTextBackground(poseStack, -halfWide, -halfHigh, halfWide, halfHigh, 0xFFF0F0E8,
+                Font.DisplayMode.POLYGON_OFFSET, light);
+        poseStack.translate(0, 0, 0.002F);
+        poseStack.scale(scale, scale, scale);
+        collector.submitText(poseStack, -width / 2.0F, -4.0F, Component.literal(text).getVisualOrderText(), false,
+                Font.DisplayMode.POLYGON_OFFSET, light, 0xFF202024, 0, 0);
+        poseStack.popPose();
     }
 
     /**
@@ -103,6 +138,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         super.extractRenderState(entity, state, partialTicks);
         state.yRot = entity.getYRot(partialTicks);
         state.build = entity.getBuild();
+        state.plate = entity.getPlate();
         state.pitch = entity.getTiltPitch(partialTicks);
         state.drop = entity.getTiltDrop(partialTicks);
         state.rolled = entity.getRolled(partialTicks);

@@ -7,8 +7,11 @@ import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.registry.ModMenus;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarExtras;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarStatsLoader;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
@@ -45,22 +48,29 @@ public class GarageMenu extends AbstractContainerMenu {
 
     public static final int RELEASE = 0;
     public static final int REMOVE_ALL = 1;
+    public static final int BRING_IN = 2;
 
     /** Numbers sent to the screen: five ratings now, five with the held part, and a notice. */
     public static final int RATINGS = 5;
     public static final int NOTICE = RATINGS * 2;
     public static final int NO_ROOM = 1;
+    public static final int NO_CAR = 2;
+    public static final int HAS_RIDER = 3;
+    public static final int BOOT_FULL = 4;
 
     private final Container parts;
     private final ContainerData data;
     private final @Nullable GarageBlockEntity garage;
     private int notice;
+    /** The client's copy of the bench, only read for the plate. */
+    private @Nullable GarageBlockEntity seen;
     /** Set when a click was refused, for the screen to explain. */
     private CarPartKind.@Nullable Slot refused;
 
-    /** On the client. */
-    public GarageMenu(int id, Inventory inventory) {
+    /** On the client, which is only told where the bench is. */
+    public GarageMenu(int id, Inventory inventory, BlockPos at) {
         this(id, inventory, new SimpleContainer(PART_SLOTS), null, new SimpleContainerData(NOTICE + 1));
+        this.seen = inventory.player.level().getBlockEntity(at) instanceof GarageBlockEntity found ? found : null;
     }
 
     /** On the server. */
@@ -247,9 +257,10 @@ public class GarageMenu extends AbstractContainerMenu {
         if (garage == null || !stillValid(player)) {
             return false;
         }
-        garage.assembly().takeApart(CarItem.build(car));
+        CarBuild build = CarItem.build(car);
+        CarExtras extras = CarItem.extras(car);
         car.shrink(1);
-        garage.changed();
+        garage.hold(build, extras);
         return true;
     }
 
@@ -301,12 +312,46 @@ public class GarageMenu extends AbstractContainerMenu {
         return target.index >= PART_SLOTS;
     }
 
+    /** Lifts the car standing on the floor onto the holder, so its parts show in the slots. */
+    private boolean bringIn(Player player) {
+        if (garage == null || !holderEmpty()) {
+            return false;
+        }
+        CarEntity car = GarageBenchBlock.carOnFloor(player.level(), garage);
+        notice = car == null ? NO_CAR : !car.getPassengers().isEmpty() ? HAS_RIDER : !car.isBootEmpty() ? BOOT_FULL : 0;
+        if (car == null || notice != 0) {
+            return false;
+        }
+        CarBuild build = car.getBuild();
+        CarExtras extras = car.getExtras();
+        // Gone first, so that it can never be brought in twice.
+        car.discard();
+        garage.hold(build, extras);
+        return true;
+    }
+
+    /** What the plate says, for the screen's text box. */
+    public String plate() {
+        GarageBlockEntity bench = garage != null ? garage : seen;
+        return bench == null ? "" : bench.extras().plate();
+    }
+
+    public void setPlate(Player player, String text) {
+        if (garage != null && stillValid(player) && !player.isSpectator() && !garage.assembly().isEmpty()) {
+            garage.setExtras(garage.extras().withPlate(text));
+        }
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int button) {
         if (garage == null || !stillValid(player) || player.isSpectator()) {
             return false;
         }
         Assembly assembly = garage.assembly();
+        notice = 0;
+        if (button == BRING_IN) {
+            return bringIn(player);
+        }
         if (button == RELEASE) {
             if (assembly.isEmpty() || !assembly.missing().isEmpty()) {
                 return false;
