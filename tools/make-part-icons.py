@@ -1,100 +1,482 @@
 """
-Stand-in item icons for the car parts and the workbench, cut from the approved drawings
-(design/drafts/v2), so each icon shows the real piece. Run from anywhere.
+Item icons for the car parts and the workbench: hand-drawn 16x16 pixel art, one silhouette per part,
+with gold dots for the level. Run from anywhere.
+
+    python make-part-icons.py            writes the icons
+    python make-part-icons.py --sheet    also redraws the pictures in design/drafts/v2
 """
+import io
+import math
+import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "design/drafts/v2"))
-import cars           # noqa: E402
-import make_sheets    # noqa: E402
-import parts          # noqa: E402
-import vox            # noqa: E402
+TEXTURES = "src/main/resources/assets/cars_3b5alek/textures/item"
+OUT = ROOT / TEXTURES
 
-OUT = ROOT / "src/main/resources/assets/cars_3b5alek/textures/item"
-KEY = (255, 0, 255)
-SIZE = 32
-
-
-def icon(name, cells, view="front34"):
-    scale = 6
-    sheet = Image.new("RGB", (1400, 1000), KEY)
-    vox.render(sheet, cells, view, scale, 700, 600, shadow=False, glass_alpha=0.8, lines=False)
-    picture = sheet.convert("RGBA")
-    picture.putdata([(0, 0, 0, 0) if pixel[:3] == KEY else pixel for pixel in picture.get_flattened_data()])
-    picture = picture.crop(picture.getbbox())
-    side = max(picture.size)
-    square = Image.new("RGBA", (side, side))
-    square.paste(picture, ((side - picture.width) // 2, (side - picture.height) // 2))
-    square.resize((SIZE, SIZE), Image.NEAREST).save(OUT / f"{name}.png")
+C = {
+    "k": (30, 30, 34), "d": (70, 72, 80), "m": (118, 122, 132), "s": (168, 174, 184), "w": (236, 240, 246),
+    "r": (184, 40, 36), "R": (128, 26, 28), "b": (46, 96, 184), "B": (30, 64, 128), "y": (238, 186, 34),
+    "Y": (172, 128, 24), "n": (136, 36, 52), "N": (88, 20, 34), "v": (190, 198, 210), "V": (130, 138, 152),
+    "g": (70, 126, 84), "G": (46, 86, 60), "o": (150, 98, 54), "O": (100, 64, 36), "c": (96, 206, 216),
+    "C": (52, 140, 156), "a": (150, 205, 232), "e": (244, 154, 30),
+}
+GOLD = (226, 180, 54, 255)
+OUTLINE = (24, 22, 28, 255)
 
 
-def pick(model, *names):
-    return {k: c for k, c in model.cells.items() if c[1] in names}
+def blank():
+    return Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 
 
-def main_piece(cells):
-    """The biggest joined-up lump, leaving out pipes and tips at the other end of the car."""
-    left, best = set(cells), set()
-    while left:
-        lump, edge = set(), [left.pop()]
-        while edge:
-            x, y, z = edge.pop()
-            lump.add((x, y, z))
-            for near in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
-                if near in left:
-                    left.remove(near)
-                    edge.append(near)
-        best = max(best, lump, key=len)
-    return {k: cells[k] for k in best}
+def art(*rows, top=1):
+    """Rows of colour letters, 16 wide, '.' for nothing."""
+    picture = blank()
+    for y, row in enumerate(rows):
+        assert len(row) == 16, row
+        for x, letter in enumerate(row):
+            if letter != ".":
+                picture.putpixel((x, top + y), C[letter] + (255,))
+    return picture
 
 
-def built(body="sedan", wheels="basic", engine=1, turbo=0, spoiler=0, panels=0, storage=0):
-    model = parts.build(getattr(cars, body), wheels, engine, turbo, spoiler, panels)
-    if storage:
-        parts.storage(model, storage, "B")
-    return model
+def outlined(picture):
+    result = picture.copy()
+    for x in range(16):
+        for y in range(16):
+            if picture.getpixel((x, y))[3]:
+                continue
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if 0 <= nx < 16 and 0 <= ny < 16 and picture.getpixel((nx, ny))[3]:
+                    result.putpixel((x, y), OUTLINE)
+                    break
+    return result
 
 
-for body in ("roadster", "hatchback", "sedan", "coupe", "classic"):
-    icon(f"frame_{body}", pick(built(body), "frame", "axles"))
-plain = built()
-icon("fuel_tank", pick(plain, "fuel tank"))
-icon("car_seats", pick(plain, "seats"))
-icon("steel_panels", pick(plain, "door front", "door rear"), "side")
-icon("car_glass", pick(plain, "screen", "glass"))
-icon("car_lights", pick(plain, "lights", "grille"), "front")
-for kind in ("basic", "sports", "offroad"):
-    icon(f"{kind}_wheel", pick(built(wheels=kind), "wheel FL"), "side")
-for level in (1, 2, 3):
-    icon(f"engine_{level}", main_piece(pick(built(engine=level), "engine", "blower", "scoop", "side pipes")))
-    gearbox = pick(plain, "gearbox")
-    icon(f"gearbox_{level}", gearbox)
-    icon(f"light_panels_{level}", pick(built("coupe", panels=level), "hood", "door front", "roof"))
-    icon(f"turbo_{level}", main_piece(pick(built(turbo=level), "turbo")))
-    icon(f"spoiler_{level}", pick(built(spoiler=level), "spoiler"), "rear34")
-    chests = built(storage=level)
-    icon(f"storage_{level}", pick(chests, "storage"), "rear34")
+def dots(picture, level):
+    draw = ImageDraw.Draw(picture)
+    for n in range(level):
+        draw.rectangle((n * 4, 13, n * 4 + 3, 15), fill=OUTLINE)
+        draw.rectangle((n * 4 + 1, 14, n * 4 + 2, 14), fill=GOLD)
+    return picture
 
 
-def dots(name, count):
-    """Gold dots in the corner tell apart levels whose pieces look alike."""
-    picture = Image.open(OUT / f"{name}.png").convert("RGBA")
-    for n in range(count):
-        for x in range(3):
-            for y in range(3):
-                picture.putpixel((1 + n * 4 + x, SIZE - 4 + y), (226, 180, 54, 255))
-    picture.save(OUT / f"{name}.png")
+# --- frames: the body seen from the side, nose to the left, in that car's paint
+
+def frame_roadster():
+    return art("................",
+               "................",
+               "................",
+               "........a.......",
+               ".......a..dd....",
+               "..rrrrrrrrrrrr..",
+               ".rrrrrrrrrrrrrr.",
+               ".RkkkRRRRRRkkkR.",
+               "..kmk......kmk..",
+               "...k........k...", top=2)
 
 
-for word in ("engine", "gearbox", "light_panels", "turbo", "spoiler", "storage"):
+def frame_hatchback():
+    return art("................",
+               ".......bbbbbbb..",
+               "......baab aab..".replace(" ", "b"),
+               ".....baaabaaab..",
+               "..bbbbbbbbbbbbb.",
+               ".bbbbbbbbbbbbbb.",
+               ".bbbbbbbbbbbbbb.",
+               ".BkkkBBBBBBkkkB.",
+               "..kmk......kmk..",
+               "...k........k...", top=2)
+
+
+def frame_sedan():
+    return art("................",
+               "......vvvvv.....",
+               ".....vaavaav....",
+               "....vaaavaaav...",
+               "..vvvvvvvvvvvvv.",
+               ".vvvvvvvvvvvvvvv",
+               ".vvvvvvvvvvvvvvv",
+               ".VkkkVVVVVVkkkVV",
+               "..kmk......kmk..",
+               "...k........k...", top=2)
+
+
+def frame_coupe():
+    return art("................",
+               "................",
+               "................",
+               ".......yyyy.....",
+               ".....yyaaayyy.y.",
+               "..yyyyyyyyyyyyy.",
+               ".yyyyyyyyyyyyyy.",
+               ".YkkkYYYYYYkkkY.",
+               "..kmk......kmk..",
+               "...k........k...", top=2)
+
+
+def frame_classic():
+    return art("....nnnnnnnn....",
+               "....naanaaan....",
+               "....naanaaan....",
+               "....nnnnnnnnn...",
+               ".snnnnnnnnnnnn..",
+               ".snnnnnnnnnnnnn.",
+               ".NNNNNnnnnNNNNN.",
+               "NkkkNNNNNNNkkkN.",
+               ".kwk.......kwk..",
+               "..k.........k...", top=3)
+
+
+# --- engines: a different shape each step
+
+def engine_1():
+    return dots(outlined(art("................",
+                             "................",
+                             "......dddd......",
+                             ".....ssssss.....",
+                             "...mmmmmmmmmm...",
+                             "..smmmmmmmmmms..",
+                             "..smddmddmddms..",
+                             "..smmmmmmmmmms..",
+                             "...dddddddddd...",
+                             "....kk....kk....", top=1)), 1)
+
+
+def engine_2():
+    return dots(outlined(art("................",
+                             "..rrrr....rrrr..",
+                             "..rrrrr..rrrrr..",
+                             "...rrrrssrrrr...",
+                             "...mmmmsmmmmm...",
+                             "..smmmmmmmmmms..",
+                             "..sdmdmdmdmdms..",
+                             "...mmmmmmmmmm...",
+                             "....dddddddd....",
+                             ".....kk..kk.....", top=1)), 2)
+
+
+def engine_3():
+    return dots(outlined(art("......wwww......",
+                             "......kkkk......",
+                             ".....ssssss.....",
+                             ".....smmmms.....",
+                             "..yy.ssssss.yy..",
+                             ".yyyymmmmmmyyyy.",
+                             ".y.yrrmmmmrry.y.",
+                             ".y.yrrmmmmrry.y.",
+                             "....dddddddd....",
+                             "................", top=1)), 3)
+
+
+def gearbox(level):
+    band = {1: "d", 2: "y", 3: "c"}[level]
+    rows = ["................",
+            "..sss...........",
+            ".sssss..........",
+            ".smmmsm@mm......",
+            ".smmmsm@mmmmm...",
+            ".smmmsm@mmmmmss.",
+            ".smmmsm@mmmmm...",
+            ".sdddsd@dd......",
+            ".sssss..........",
+            "..sss..........."]
+    picture = art(*[row.replace("@", band) for row in rows], top=1)
+    # the gear lever, with a knob in the level's colour
+    for x, y, letter in ((9, 3, "k"), (10, 2, "k"), (11, 1, band), (12, 1, band)):
+        picture.putpixel((x, y), C[letter] + (255,))
+    return dots(outlined(picture), level)
+
+
+def fuel_tank():
+    return outlined(art("................",
+                        "...ss...........",
+                        "...dd...........",
+                        ".gggggggggggggg.",
+                        ".gwgggggggggggg.",
+                        ".gwgkggggggkggg.",
+                        ".gggkggggggkggg.",
+                        ".gggkggggggkggg.",
+                        ".GGGkGGGGGGkGGG.",
+                        ".GGGGGGGGGGGGGG.", top=2))
+
+
+def car_seats():
+    return outlined(art("...........oo...",
+                        "..........oooo..",
+                        "...........OO...",
+                        "..........oooo..",
+                        ".........ooooO..",
+                        ".........ooooO..",
+                        "........ooooOO..",
+                        "..ooooooooooO...",
+                        "..oooooooooOO...",
+                        "..OOOOOOOOOO....",
+                        "....dd....dd....",
+                        "...dddd..dddd...", top=2))
+
+
+def steel_panels():
+    return outlined(art("................",
+                        ".....sssssssss..",
+                        "....s......s.s..",
+                        "...s.......s.s..",
+                        "..s........s.s..",
+                        "..ssssssssssss..",
+                        "..swwwwwwwwwws..",
+                        "..ssssssssddss..",
+                        "..ssssssssssss..",
+                        "..smmmmmmmmmms..",
+                        "..ssssssssssss..",
+                        "..mmmmmmmmmmmm..", top=2))
+
+
+def light_panels(level):
+    picture = blank()
+    draw = ImageDraw.Draw(picture)
+    accent = {1: C["m"], 2: C["y"], 3: C["c"]}[level]
+    # as many leaning sheets of carbon weave as the level
+    for n in range(level):
+        left, top = 1 + (level - 1 - n) * 3, 1 + n * 2
+        for y in range(top, top + 8):
+            for x in range(left + (top + 8 - y) // 3, left + (top + 8 - y) // 3 + 7):
+                shade = (74, 78, 92) if (x // 2 + y // 2) % 2 else (40, 42, 50)
+                picture.putpixel((x, y), shade + (255,))
+        draw.line((left + 2, top, left + 8, top), fill=accent + (255,))
+    return dots(outlined(picture), level)
+
+
+def car_glass():
+    return outlined(art("................",
+                        "....dddddddd....",
+                        "...daaawaaaad...",
+                        "...daawaaaaad...",
+                        "..daawaaaaaaad..",
+                        "..dawaaaaawaad..",
+                        "..daaaaaawaaad..",
+                        ".daaaaaawaaaaad.",
+                        ".daaaaaaaaaaaad.",
+                        ".dddddddddddddd.", top=2))
+
+
+def car_lights():
+    return outlined(art("................",
+                        "...sssss........",
+                        "..swwwwws.......",
+                        ".swyyyywws......",
+                        ".swyyyyyws......",
+                        ".swyyyyyws......",
+                        ".swwyyywws.ssss.",
+                        "..swwwwws..srrs.",
+                        "...sssss...srrs.",
+                        "...........seer.".replace("r.", "s."),
+                        "...........sRRs.",
+                        "...........ssss.", top=2))
+
+
+def wheel(kind):
+    picture = blank()
+    for x in range(16):
+        for y in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r, angle = math.hypot(dx, dy), math.atan2(dy, dx)
+            outer = 7.0
+            if kind == "offroad":  # blocks of tread all round
+                outer = 7.4 if int((angle + math.pi) / (math.pi / 6)) % 2 == 0 else 6.2
+            if r > outer:
+                continue
+            rim = {"basic": 3.6, "sports": 5.3, "offroad": 3.4}[kind]
+            colour = (44, 44, 50) if r > rim else None
+            if kind != "offroad" and 5.6 < r <= 6.3:
+                colour = (66, 66, 74)
+            if colour is None:
+                if kind == "basic":
+                    colour = C["s"] if r > 1.4 else C["d"]
+                    if 1.8 < r < 2.4:
+                        colour = C["w"]
+                elif kind == "sports":
+                    spoke = ((angle + math.pi / 2) % (2 * math.pi / 5)) < 0.55
+                    colour = C["y"] if spoke or r > 4.4 or r < 1.6 else C["k"]
+                else:
+                    colour = C["r"] if r < 1.6 else (C["d"] if int(angle * 8 / math.pi) % 2 else C["m"])
+            if kind == "offroad" and r > 4.6:  # light and dark blocks, so the tread shows when small
+                colour = (92, 92, 102) if int((angle + math.pi) / (math.pi / 6)) % 2 == 0 else (40, 40, 46)
+            picture.putpixel((x, y), tuple(colour) + (255,))
+    return outlined(picture)
+
+
+def turbo(level):
+    picture = blank()
+    draw = ImageDraw.Draw(picture)
+    body, light = {1: (C["m"], C["s"]), 2: (C["y"], (252, 222, 120)), 3: (C["c"], (184, 240, 244))}[level]
+    draw.ellipse((1, 2, 11, 12), fill=body + (255,))
+    draw.rectangle((6, 2, 13, 5), fill=body + (255,))  # the outlet pipe
+    draw.rectangle((13, 1, 14, 6), fill=C["d"] + (255,))
+    draw.arc((2, 3, 10, 11), 90, 360, fill=light + (255,))
+    draw.ellipse((4, 5, 8, 9), fill=C["k"] + (255,))
+    for x, y in ((6, 6), (5, 7), (6, 7), (7, 7), (6, 8)):  # the fan
+        picture.putpixel((x, y), C["w"] + (255,))
+    return dots(outlined(picture), level)
+
+
+def spoiler_1():
+    return dots(outlined(art("................",
+                             "................",
+                             "................",
+                             "................",
+                             "................",
+                             "...........kkk..",
+                             "........kkkkkk..",
+                             ".kkkkkkkkkkkkk..",
+                             ".dddddddddddd...",
+                             "................", top=2)), 1)
+
+
+def spoiler_2():
+    return dots(outlined(art("................",
+                             "................",
+                             "................",
+                             ".kkkkkkkkkkkkkk.",
+                             ".dddddddddddddd.",
+                             "....mm....mm....",
+                             "....mm....mm....",
+                             "...dddd..dddd...",
+                             "................",
+                             "................", top=1)), 2)
+
+
+def spoiler_3():
+    return dots(outlined(art("rr............rr",
+                             "rrkkkkkkkkkkkkrr",
+                             "rrddddddddddddrr",
+                             "rr.kkkkkkkkkk.rr",
+                             "....ss....ss....",
+                             "....ss....ss....",
+                             "....ss....ss....",
+                             "...ss......ss...",
+                             "...ss......ss...",
+                             "..dddd....dddd..", top=1)), 3)
+
+
+def storage(level):
+    picture = blank()
+    draw = ImageDraw.Draw(picture)
+    left, top, right = {1: (4, 6, 11), 2: (2, 4, 13), 3: (1, 2, 14)}[level]
+    draw.rectangle((left, top, right, 11), fill=C["o"] + (255,))
+    draw.rectangle((left, top, right, top + 2), fill=(176, 120, 66, 255))
+    draw.line((left, top + 3, right, top + 3), fill=C["k"] + (255,))
+    for x in (left + 1, right - 1):
+        draw.line((x, top, x, 11), fill=C["d"] + (255,))
+    draw.rectangle((7, top + 2, 8, top + 4), fill=GOLD if level == 3 else C["s"] + (255,))
+    if level == 3:  # a second row of drawers
+        draw.line((left, 8, right, 8), fill=C["k"] + (255,))
+        draw.rectangle((7, 9, 8, 10), fill=GOLD)
+    return dots(outlined(picture), level)
+
+
+def garage_bench():
+    return outlined(art("................",
+                        ".....ssssss.....",
+                        ".....s....s.....",
+                        ".rrrrrrrrrrrrrr.",
+                        ".rrrrrrssrrrrrr.",
+                        ".RRRRRRRRRRRRRR.",
+                        ".rrrrsssssrrrrr.",
+                        ".RRRRRRRRRRRRRR.",
+                        ".rrrrsssssrrrrr.",
+                        ".RRRRRRRRRRRRRR.",
+                        "..kk........kk..", top=2))
+
+
+def icons():
+    result = {f"frame_{name}": outlined(globals()[f"frame_{name}"]())
+              for name in ("roadster", "hatchback", "sedan", "coupe", "classic")}
+    result.update(fuel_tank=fuel_tank(), car_seats=car_seats(), steel_panels=steel_panels(),
+                  car_glass=car_glass(), car_lights=car_lights(), garage_bench=garage_bench())
+    for kind in ("basic", "sports", "offroad"):
+        result[f"{kind}_wheel"] = wheel(kind)
     for level in (1, 2, 3):
-        dots(f"{word}_{level}", level)
+        result[f"engine_{level}"] = globals()[f"engine_{level}"]()
+        result[f"spoiler_{level}"] = globals()[f"spoiler_{level}"]()
+        result[f"gearbox_{level}"] = gearbox(level)
+        result[f"light_panels_{level}"] = light_panels(level)
+        result[f"turbo_{level}"] = turbo(level)
+        result[f"storage_{level}"] = storage(level)
+    return result
 
-from vox import Model  # noqa: E402
-bench = make_sheets.garage_cells(Model(), 3, False)
-icon("garage_bench", pick(bench, "bench"), "garage")
-print(len(list(OUT.glob("*.png"))), "item textures")
+
+# --- the pictures for choosing a style
+
+SLOT = (139, 139, 139)
+PICK = ["frame_roadster", "frame_sedan", "engine_1", "engine_3", "gearbox_2", "turbo_3",
+        "sports_wheel", "offroad_wheel", "car_glass", "storage_2"]
+
+
+def blueprint(picture, name):
+    card = Image.new("RGBA", (16, 16), (28, 66, 122, 255))
+    for x in range(16):
+        for y in range(16):
+            r, g, b, a = picture.getpixel((x, y))
+            if a:
+                light = (r * 3 + g * 6 + b) / 2550  # lighter parts of the drawing get brighter ink
+                ink = (226, 238, 255) if (r, g, b) == OUTLINE[:3] else (
+                    int(36 + 150 * light), int(80 + 140 * light), int(140 + 110 * light))
+                card.putpixel((x, y), ((226, 180, 54) if (r, g, b) == GOLD[:3] else ink) + (255,))
+    return card
+
+
+def plate(picture, name):
+    level = int(name[-1]) if name[-1].isdigit() else 0
+    colour = {0: (92, 96, 106), 1: (150, 154, 162), 2: (214, 170, 52), 3: (72, 178, 190)}[level]
+    card = Image.new("RGBA", (16, 16), colour + (255,))
+    for corner in ((0, 0), (15, 0), (0, 15), (15, 15)):
+        card.putpixel(corner, (0, 0, 0, 0))
+    card.alpha_composite(picture)
+    return card
+
+
+def committed(name):
+    """The icon as it was before this redraw."""
+    data = subprocess.run(["git", "show", f"ad98e0d:{TEXTURES}/{name}.png"], cwd=ROOT,
+                          capture_output=True, check=True).stdout
+    return Image.open(io.BytesIO(data)).convert("RGBA")
+
+
+def put(sheet, picture, x, y):
+    ImageDraw.Draw(sheet).rectangle((x, y, x + 71, y + 71), fill=SLOT)
+    big = picture.resize((64, 64), Image.NEAREST)
+    sheet.paste(big, (x + 4, y + 4), big)
+
+
+def sheets(drawn):
+    font = ImageFont.truetype("arial.ttf", 18)
+    rows = [("before", lambda n: committed(n)), ("A  pixel art (used)", lambda n: drawn[n]),
+            ("B  blueprint", lambda n: blueprint(drawn[n], n)), ("C  level plates", lambda n: plate(drawn[n], n))]
+    sheet = Image.new("RGB", (210 + 80 * len(PICK), 20 + 96 * len(rows)), (44, 44, 50))
+    draw = ImageDraw.Draw(sheet)
+    for row, (title, get) in enumerate(rows):
+        draw.text((14, 46 + 96 * row), title, fill=(240, 240, 244), font=font)
+        for column, name in enumerate(PICK):
+            put(sheet, get(name), 200 + 80 * column, 20 + 96 * row)
+    sheet.save(ROOT / "design/drafts/v2/part-icon-styles.png")
+
+    small = ImageFont.truetype("arial.ttf", 13)
+    names = sorted(drawn)
+    sheet = Image.new("RGB", (8 * 130 + 20, 4 * 104 + 20), (44, 44, 50))
+    draw = ImageDraw.Draw(sheet)
+    for i, name in enumerate(names):
+        x, y = 20 + 130 * (i % 8), 14 + 104 * (i // 8)
+        put(sheet, drawn[name], x + 20, y)
+        draw.text((x + 56, y + 82), name.replace("_", " "), fill=(240, 240, 244), font=small, anchor="mm")
+    sheet.save(ROOT / "design/drafts/v2/part-icons.png")
+
+
+drawn = icons()
+for name, picture in drawn.items():
+    picture.save(OUT / f"{name}.png")
+if "--sheet" in sys.argv:
+    sheets(drawn)
+print(len(drawn), "part icons written")
