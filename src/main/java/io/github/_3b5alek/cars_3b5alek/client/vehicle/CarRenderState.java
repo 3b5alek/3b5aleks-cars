@@ -7,5 +7,8 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 /** What the renderer remembers about one car for one frame. */
 public class CarRenderState extends EntityRenderState {
     public float yRot;
+    /** The lean on a slope: radians nose up, and how far the middle is lowered. */
+    public float pitch;
+    public float drop;
     public CarBuild build = CarBuild.basic(CarBody.ROADSTER);
 }

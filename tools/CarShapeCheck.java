@@ -36,6 +36,11 @@ public class CarShapeCheck {
                 System.out.println("CarBody." + body + " does not match its drawing");
                 failed++;
             }
+            var axles = model.getAsJsonArray("axles");
+            if (axles.get(0).getAsInt() != body.frontAxleZ || axles.get(1).getAsInt() != body.rearAxleZ) {
+                System.out.println("CarBody." + body + " axles do not match its drawing");
+                failed++;
+            }
             int[] n = new int[6];
             for (int i = 0; i < 6; i++) {
                 n[i] = Integer.parseInt(word[i + 1]);

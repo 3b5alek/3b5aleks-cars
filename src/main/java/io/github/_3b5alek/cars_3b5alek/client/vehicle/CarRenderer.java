@@ -35,6 +35,9 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         CarMesh mesh = CarModels.mesh(state.build);
         poseStack.pushPose();
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
+        poseStack.translate(0.0F, state.drop, 0.0F);
+        // The nose is toward +Z here, and a positive turn about X would push it down.
+        poseStack.rotateDegrees(Axis.XP, -(float) Math.toDegrees(state.pitch));
         submit(mesh, CarBody.CENTRE_X, 0, state.build.body().length / 2.0F, state.lightCoords, poseStack, collector);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
@@ -87,5 +90,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         super.extractRenderState(entity, state, partialTicks);
         state.yRot = entity.getYRot(partialTicks);
         state.build = entity.getBuild();
+        state.pitch = entity.getTiltPitch(partialTicks);
+        state.drop = entity.getTiltDrop(partialTicks);
     }
 }

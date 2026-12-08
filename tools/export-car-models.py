@@ -164,6 +164,7 @@ def export(body):
         "length": base.mounts["L"],
         "driver": list(base.mounts["driver"]),
         "maxStorage": base.mounts["max_storage"],
+        "axles": [base.mounts["zf"], base.mounts["zr"]],
         "body": flat(plain),
         "patches": {name: {"set": flat(added), "remove": flat({k: (0, 0, 0, 0, 0) for k in removed})}
                     for name, (added, removed) in found.items()},

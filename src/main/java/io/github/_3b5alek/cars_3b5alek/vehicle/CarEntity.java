@@ -77,6 +77,10 @@ public class CarEntity extends VehicleEntity {
     private long lastHitTime = -1;
     private Entity lastHitter;
 
+    /** The lean of the drawn car, worked out by each client for itself. */
+    private CarTilt tilt = CarTilt.LEVEL;
+    private CarTilt tiltBefore = CarTilt.LEVEL;
+
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
         this.blocksBuilding = true;
@@ -168,6 +172,10 @@ public class CarEntity extends VehicleEntity {
         }
         this.applyEffectsFromBlocks();
         placeParts();
+        if (this.level().isClientSide()) {
+            this.tiltBefore = this.tilt;
+            this.tilt = this.tilt.towards(wantedTilt(), 0.35F);
+        }
     }
 
     /** Smooths the movement clients see between the server's updates. */
@@ -333,13 +341,53 @@ public class CarEntity extends VehicleEntity {
         return this.getPassengers().isEmpty();
     }
 
+    public float getTiltPitch(float partialTicks) {
+        return Mth.lerp(partialTicks, this.tiltBefore.pitch(), this.tilt.pitch());
+    }
+
+    public float getTiltDrop(float partialTicks) {
+        return Mth.lerp(partialTicks, this.tiltBefore.drop(), this.tilt.drop());
+    }
+
+    /** Level in the air; otherwise whatever puts both axles on the ground below them. */
+    private CarTilt wantedTilt() {
+        CarBody body = this.getBuild().body();
+        double front = groundBelow(body.frontAxleAhead());
+        double rear = groundBelow(body.rearAxleAhead());
+        if (Double.isNaN(front) || Double.isNaN(rear) || Math.max(front, rear) < -0.6) {
+            return CarTilt.LEVEL;
+        }
+        return CarTilt.over(body.frontAxleAhead(), body.rearAxleAhead(), front, rear);
+    }
+
+    /** Ground height under an axle (both wheels averaged), from the car's base, or NaN if none is near. */
+    private double groundBelow(double ahead) {
+        double total = 0;
+        for (double side : new double[] {-0.8, 0.8}) {
+            Vec3 at = this.position().add(new Vec3(side, 0, ahead).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
+            AABB column = new AABB(at.x - 0.01, at.y - 1.6, at.z - 0.01, at.x + 0.01, at.y + 0.05, at.z + 0.01);
+            double highest = Double.NaN;
+            for (VoxelShape shape : this.level().getBlockCollisions(this, column)) {
+                double top = shape.max(Direction.Axis.Y) - at.y;
+                if (top <= 0.05 && !(top <= highest)) {
+                    highest = top;
+                }
+            }
+            total += Math.min(0, highest);
+        }
+        return total / 2;
+    }
+
     /** Puts the driver in the drawn seat, which differs per body and rides up on off-road wheels. */
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         CarBuild build = this.getBuild();
         CarBody body = build.body();
-        return new Vec3((CarBody.CENTRE_X - body.driverX) / 16.0, (body.driverY + build.lift()) / 16.0,
-                (body.length / 2.0 - body.driverZ) / 16.0).yRot(-this.getYRot() * Mth.DEG_TO_RAD);
+        double ahead = (body.length / 2.0 - body.driverZ) / 16.0;
+        // The seat goes down and up with the drawn car (only clients lean it).
+        return new Vec3((CarBody.CENTRE_X - body.driverX) / 16.0,
+                (body.driverY + build.lift()) / 16.0 + this.tilt.heightAt(ahead), ahead)
+                .yRot(-this.getYRot() * Mth.DEG_TO_RAD);
     }
 
     /** How far from the middle of the car you stand after getting out: past the widest body. */
