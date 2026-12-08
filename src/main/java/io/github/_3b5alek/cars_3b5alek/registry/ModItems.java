@@ -2,6 +2,7 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.garage.BrokenPartItem;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartItem;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import java.util.EnumMap;
@@ -78,6 +79,16 @@ public final class ModItems {
             ITEMS.registerSimpleItem("clutch"), ITEMS.registerSimpleItem("turbine"),
             ITEMS.registerSimpleItem("turbo_housing"), ITEMS.registerSimpleItem("carbon_sheet"),
             ITEMS.registerSimpleItem("wing_blade"), ITEMS.registerSimpleItem("spoiler_mount"));
+
+    /** The broken form of every part. */
+    public static final Map<CarPartKind, DeferredItem<BrokenPartItem>> BROKEN = new EnumMap<>(CarPartKind.class);
+
+    static {
+        for (CarPartKind kind : CarPartKind.values()) {
+            BROKEN.put(kind, ITEMS.registerItem("broken_" + kind.id(),
+                    properties -> new BrokenPartItem(kind, properties), properties -> properties.stacksTo(16)));
+        }
+    }
 
     public static CarPartItem part(CarPartKind kind) {
         return PARTS.get(kind).get();

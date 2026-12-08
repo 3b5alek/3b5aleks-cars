@@ -13,7 +13,8 @@ import java.util.Map;
 public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed, double acceleration,
         Map<String, Double> bodyAcceleration, List<Double> engineSpeed, List<Double> gearboxSpeed,
         List<Double> turboAcceleration, List<Double> panelAcceleration, List<Double> panelDamage,
-        List<Double> spoilerSlide, double spoilerFromSpeed, List<Wheel> wheels) {
+        List<Double> spoilerSlide, double spoilerFromSpeed, List<Wheel> wheels, double hitMinSpeed, double hitDamage,
+        double fallLimit) {
 
     public record Wheel(double roadSlide, double otherSlide, double otherSpeed) {
         static final Codec<Wheel> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -45,13 +46,18 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
             levels(4).fieldOf("panel_damage").forGetter(CarStats::panelDamage),
             levels(4).fieldOf("spoiler_slide").forGetter(CarStats::spoilerSlide),
             Codec.DOUBLE.fieldOf("spoiler_from_speed").forGetter(CarStats::spoilerFromSpeed),
-            Wheel.CODEC.listOf(3, 3).fieldOf("wheels").forGetter(CarStats::wheels)
+            Wheel.CODEC.listOf(3, 3).fieldOf("wheels").forGetter(CarStats::wheels),
+            // Hitting: below this speed nothing is hurt; above it, damage is speed times this.
+            Codec.DOUBLE.optionalFieldOf("hit_min_speed", 0.15).forGetter(CarStats::hitMinSpeed),
+            Codec.DOUBLE.optionalFieldOf("hit_damage", 14.0).forGetter(CarStats::hitDamage),
+            // A drop of more than this many blocks takes the car apart.
+            Codec.DOUBLE.optionalFieldOf("fall_limit", 6.0).forGetter(CarStats::fallLimit)
     ).apply(i, CarStats::new));
 
     /** Used only if the data file is missing or broken: every part the same. */
     static final CarStats PLAIN = new CarStats(0.70, 0.35, 0.15, 0.012, Map.of(),
             flat(3), flat(3), flat(4), flat(4), flat(4), flat(4), 0.4,
-            List.of(new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1)));
+            List.of(new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1)), 0.15, 14, 6);
 
     private static List<Double> flat(int count) {
         return java.util.Collections.nCopies(count, 1.0);

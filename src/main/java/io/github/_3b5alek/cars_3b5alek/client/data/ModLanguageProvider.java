@@ -96,6 +96,13 @@ public class ModLanguageProvider extends LanguageProvider {
         add("car." + CarsMod.MODID + ".coupe", "Sports Coupe");
         add("car." + CarsMod.MODID + ".classic", "Classic Car");
         add("car." + CarsMod.MODID + ".storage", "Car storage");
+        add("car." + CarsMod.MODID + ".empty_storage", "Empty the storage before picking the car up");
+        add("item." + CarsMod.MODID + ".broken_part", "Broken %s");
+        add("garage." + CarsMod.MODID + ".repair_needs", "Repairing this needs %s x %s");
+        add("garage." + CarsMod.MODID + ".repaired", "Repaired");
+        add("garage." + CarsMod.MODID + ".cannot_repair", "This cannot be repaired");
+        add("death.attack." + CarsMod.MODID + ".car_hit", "%1$s was run over by %2$s");
+        add("death.attack." + CarsMod.MODID + ".car_hit.item", "%1$s was run over by %2$s");
         add("car." + CarsMod.MODID + ".no_room", "Not enough room for the car here");
         add("car_part." + CarsMod.MODID + ".wheels.0", "Basic wheels");
         add("car_part." + CarsMod.MODID + ".wheels.1", "Sports wheels");

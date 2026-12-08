@@ -15,5 +15,8 @@
     { "road_slide": 0.45, "other_slide": 0.70, "other_speed": 1.0 },
     { "road_slide": 0.25, "other_slide": 0.75, "other_speed": 1.0 },
     { "road_slide": 0.50, "other_slide": 0.40, "other_speed": 1.4 }
-  ]
+  ],
+  "hit_min_speed": 0.15,
+  "hit_damage": 14,
+  "fall_limit": 6
 }

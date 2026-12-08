@@ -1,9 +1,13 @@
 package io.github._3b5alek.cars_3b5alek.vehicle;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.garage.Assembly;
+import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -14,6 +18,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
@@ -25,6 +30,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -74,6 +80,9 @@ public class CarEntity extends VehicleEntity {
      */
     private static final float DAMAGE_FADE = 0.25F;
 
+    private static final ResourceKey<DamageType> HIT = ResourceKey.create(Registries.DAMAGE_TYPE,
+            Identifier.fromNamespaceAndPath(CarsMod.MODID, "car_hit"));
+
     private static final EntityDataAccessor<Integer> DATA_BUILD =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
 
@@ -95,6 +104,10 @@ public class CarEntity extends VehicleEntity {
                     && player.distanceToSqr(CarEntity.this) <= 64;
         }
     };
+
+    /** How far the car has dropped since it last stood on something. */
+    private double fallen;
+    private boolean crashed;
 
     /** The lean of the drawn car, worked out by each client for itself. */
     private CarTilt tilt = CarTilt.LEVEL;
@@ -187,7 +200,16 @@ public class CarEntity extends VehicleEntity {
         }
         super.tick();
         if (this.isLocalInstanceAuthoritative()) {
+            Vec3 before = this.position();
             drive();
+            if (this.level() instanceof ServerLevel level) {
+                if (this.crashed) {
+                    // Too long a drop: the car comes apart. Hitting walls never does this.
+                    this.destroy(level, this.damageSources().fall());
+                    return;
+                }
+                hitWhatIsInTheWay(level, this.position().subtract(before));
+            }
         }
         this.applyEffectsFromBlocks();
         placeParts();
@@ -260,16 +282,74 @@ public class CarEntity extends VehicleEntity {
             }
         }
 
+        double height = this.getY();
         this.move(MoverType.SELF, allowed);
 
         boolean supported = wanted.y < 0 && allowed.y > wanted.y;
         if (supported) {
             // Something under the nose or tail holds the car up, which vanilla cannot see.
             this.setOnGround(true);
+            this.resetFallDistance();
         }
+        countFall(height - this.getY());
         Vec3 now = this.getDeltaMovement();
         this.setDeltaMovement(allowed.x == wanted.x ? now.x : 0, supported ? 0 : now.y,
                 allowed.z == wanted.z ? now.z : 0);
+    }
+
+    /** Adds up a drop and judges it on landing. Teleports are not counted, as they do not move the car this way. */
+    private void countFall(double down) {
+        if (this.isInWater()) {
+            this.fallen = 0;
+            return;
+        }
+        this.fallen += Math.max(0, down);
+        if (this.onGround()) {
+            if (this.fallen > CarStatsLoader.current().fallLimit()) {
+                this.crashed = true;
+            }
+            this.fallen = 0;
+        }
+    }
+
+    /**
+     * Hurts and throws whatever the moving car runs into, more the faster it goes. The driver counts
+     * as the attacker, so the usual rules (such as PvP being off) apply. Only living things: hurting
+     * a dropped item would destroy it.
+     */
+    private void hitWhatIsInTheWay(ServerLevel level, Vec3 moved) {
+        CarStats stats = CarStatsLoader.current();
+        double speed = moved.horizontalDistance();
+        if (speed < stats.hitMinSpeed()) {
+            return;
+        }
+        List<AABB> boxes = boxes(this.getBuild(), this.position(), this.getYRot());
+        AABB reach = boxes.getFirst();
+        for (AABB box : boxes) {
+            reach = reach.minmax(box);
+        }
+        LivingEntity driver = this.getControllingDriver();
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, reach.inflate(0.1))) {
+            Vec3 towards = victim.position().subtract(this.position());
+            if (!victim.isAlive() || victim.isSpectator() || victim.getVehicle() instanceof CarEntity
+                    || victim.getRootVehicle() == this
+                    // Only what is on the side the car is moving towards.
+                    || towards.x * moved.x + towards.z * moved.z <= 0
+                    // Someone standing on the car is not under it.
+                    || boxes.stream().noneMatch(box -> box.inflate(0.1).intersects(victim.getBoundingBox())
+                            && victim.getY() < box.maxY - 0.2)) {
+                continue;
+            }
+            DamageSource source = level.damageSources().source(HIT, this, driver);
+            if (victim.hurtServer(level, source, (float) (speed * stats.hitDamage()))) {
+                victim.push(moved.x * 1.2, 0.25 + speed * 0.2, moved.z * 1.2);
+                victim.syncVelocity = true;
+            }
+        }
+    }
+
+    private LivingEntity getControllingDriver() {
+        return this.getFirstPassenger() instanceof LivingEntity driver ? driver : null;
     }
 
     /** Lifts every box by up to a step, moves across and sets down again. */
@@ -372,8 +452,31 @@ public class CarEntity extends VehicleEntity {
         super.remove(reason);
     }
 
+    /** Sneak and click with an empty hand: the whole car goes into the inventory, unharmed. */
+    private InteractionResult pickUp(Player player) {
+        if (this.level().isClientSide() || this.isRemoved()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!this.storage.isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("car." + CarsMod.MODID + ".empty_storage"));
+            return InteractionResult.SUCCESS;
+        }
+        ItemStack stack = CarItem.stack(this.getBuild());
+        stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
+        // Gone first, so that it can never be picked up twice.
+        this.discard();
+        if (!player.getInventory().add(stack)) {
+            Containers.dropItemStack(this.level(), player.getX(), player.getY(), player.getZ(), stack);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (player.isSecondaryUseActive() && hand == InteractionHand.MAIN_HAND
+                && player.getItemInHand(hand).isEmpty() && this.getPassengers().isEmpty() && !player.isSpectator()) {
+            return pickUp(player);
+        }
         InteractionResult result = super.interact(player, hand, location);
         if (result != InteractionResult.PASS) {
             return result;
@@ -517,14 +620,18 @@ public class CarEntity extends VehicleEntity {
         return CarItem.stack(this.getBuild());
     }
 
-    /** Like vanilla's, but the dropped item remembers what the car was made of. */
+    /** A wrecked car, by blows or by a fall, comes apart into its parts, all of them broken. */
     @Override
     protected void destroy(ServerLevel level, DamageSource source) {
+        CarBuild build = this.getBuild();
         this.kill(level);
         if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
-            ItemStack stack = CarItem.stack(this.getBuild());
-            stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
-            this.spawnAtLocation(level, stack);
+            Assembly pieces = new Assembly();
+            pieces.takeApart(build);
+            Map<CarPartKind, Integer> counts = new EnumMap<>(CarPartKind.class);
+            pieces.parts().forEach(part -> counts.merge(part, 1, Integer::sum));
+            counts.forEach((part, count) ->
+                    this.spawnAtLocation(level, new ItemStack(ModItems.BROKEN.get(part).get(), count)));
         }
     }
 

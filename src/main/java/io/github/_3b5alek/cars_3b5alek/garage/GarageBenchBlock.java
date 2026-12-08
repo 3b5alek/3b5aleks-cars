@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -129,6 +130,12 @@ public class GarageBenchBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof BrokenPartItem broken) {
+            if (!level.isClientSide()) {
+                repair(stack, broken.kind, level, pos, player);
+            }
+            return InteractionResult.SUCCESS;
+        }
         boolean car = stack.getItem() instanceof CarItem;
         if (!car && !(stack.getItem() instanceof CarPartItem)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -175,6 +182,33 @@ public class GarageBenchBlock extends Block implements EntityBlock {
         out.forEach(part -> give(level, player, part));
         finishChange(level, pos, garage);
         tellState(player, assembly);
+    }
+
+    /** Mends one broken part in the player's hand, taking the material out of their inventory. */
+    private static void repair(ItemStack stack, CarPartKind kind, Level level, BlockPos pos, Player player) {
+        RepairCosts.Cost cost = RepairCosts.of(kind);
+        if (cost == null) {
+            player.sendOverlayMessage(text("cannot_repair"));
+            return;
+        }
+        if (!player.hasInfiniteMaterials()) {
+            Inventory inventory = player.getInventory();
+            if (inventory.countItem(cost.item()) < cost.count()) {
+                player.sendOverlayMessage(text("repair_needs", cost.count(), new ItemStack(cost.item()).getHoverName()));
+                return;
+            }
+            int left = cost.count();
+            for (int slot = 0; slot < inventory.getContainerSize() && left > 0; slot++) {
+                ItemStack there = inventory.getItem(slot);
+                if (there.is(cost.item())) {
+                    left -= there.split(Math.min(left, there.getCount())).getCount();
+                }
+            }
+        }
+        stack.consume(1, player);
+        give(level, player, kind);
+        level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.4F, 1.4F);
+        player.sendOverlayMessage(text("repaired"));
     }
 
     private static void finishChange(Level level, BlockPos pos, GarageBlockEntity garage) {

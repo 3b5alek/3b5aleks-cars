@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
@@ -100,6 +101,10 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
         itemModels.generateFlatItem(ModItems.GARAGE_BENCH.get(), ModelTemplates.FLAT_ITEM);
         ModItems.COMPONENTS.forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));
+        // A broken part is the part's own icon with a crack over it.
+        ModItems.BROKEN.forEach((kind, item) -> itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(
+                itemModels.generateLayeredItem(item.get(), new Material(id("item/" + kind.id())),
+                        new Material(id("item/crack"))))));
         ModItems.PARTS.values().forEach(part -> itemModels.generateFlatItem(part.get(), ModelTemplates.FLAT_ITEM));
     }
 
