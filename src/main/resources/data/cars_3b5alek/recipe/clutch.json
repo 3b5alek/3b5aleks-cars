@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:steel_plate",
+    "minecraft:leather",
+    "minecraft:leather",
+    "cars_3b5alek:bearing"
+  ],
+  "result": {
+    "id": "cars_3b5alek:clutch"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "costs": {
+    "frame_roadster": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_hatchback": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_sedan": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_coupe": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "frame_classic": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "engine_1": {
+      "item": "minecraft:iron_ingot",
+      "count": 4
+    },
+    "engine_2": {
+      "item": "minecraft:gold_ingot",
+      "count": 4
+    },
+    "engine_3": {
+      "item": "minecraft:diamond",
+      "count": 2
+    },
+    "gearbox_1": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "gearbox_2": {
+      "item": "minecraft:gold_ingot",
+      "count": 3
+    },
+    "gearbox_3": {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    "turbo_1": {
+      "item": "minecraft:copper_ingot",
+      "count": 4
+    },
+    "turbo_2": {
+      "item": "minecraft:gold_ingot",
+      "count": 3
+    },
+    "turbo_3": {
+      "item": "minecraft:diamond",
+      "count": 2
+    },
+    "spoiler_1": {
+      "item": "minecraft:coal",
+      "count": 4
+    },
+    "spoiler_2": {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    },
+    "spoiler_3": {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    "storage_1": {
+      "item": "minecraft:chest",
+      "count": 1
+    },
+    "storage_2": {
+      "item": "minecraft:iron_block",
+      "count": 1
+    },
+    "storage_3": {
+      "item": "minecraft:gold_block",
+      "count": 1
+    },
+    "light_panels_1": {
+      "item": "minecraft:coal",
+      "count": 4
+    },
+    "light_panels_2": {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    },
+    "light_panels_3": {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    "fuel_tank": {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    "car_seats": {
+      "item": "minecraft:leather",
+      "count": 2
+    },
+    "steel_panels": {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    "car_glass": {
+      "item": "minecraft:glass_pane",
+      "count": 2
+    },
+    "car_lights": {
+      "item": "minecraft:glowstone_dust",
+      "count": 2
+    },
+    "basic_wheel": {
+      "item": "minecraft:dried_kelp",
+      "count": 2
+    },
+    "sports_wheel": {
+      "item": "minecraft:dried_kelp",
+      "count": 2
+    },
+    "offroad_wheel": {
+      "item": "minecraft:dried_kelp",
+      "count": 4
+    }
+  }
+}

@@ -70,9 +70,14 @@ public final class ModItems {
 
     /** What the engine, gearbox, turbo and spoiler are crafted from. They do not go on the holder themselves. */
     public static final List<DeferredItem<Item>> COMPONENTS = List.of(
-            ITEMS.registerSimpleItem("engine_block"), ITEMS.registerSimpleItem("piston_set"),
-            ITEMS.registerSimpleItem("spark_plugs"), ITEMS.registerSimpleItem("gear_set"),
-            ITEMS.registerSimpleItem("turbine"), ITEMS.registerSimpleItem("carbon_sheet"));
+            ITEMS.registerSimpleItem("steel_plate"), ITEMS.registerSimpleItem("wiring"),
+            ITEMS.registerSimpleItem("bearing"), ITEMS.registerSimpleItem("hardened_plate"),
+            ITEMS.registerSimpleItem("reinforced_plate"), ITEMS.registerSimpleItem("engine_block"),
+            ITEMS.registerSimpleItem("piston_set"), ITEMS.registerSimpleItem("spark_plugs"),
+            ITEMS.registerSimpleItem("crankshaft"), ITEMS.registerSimpleItem("gear_set"),
+            ITEMS.registerSimpleItem("clutch"), ITEMS.registerSimpleItem("turbine"),
+            ITEMS.registerSimpleItem("turbo_housing"), ITEMS.registerSimpleItem("carbon_sheet"),
+            ITEMS.registerSimpleItem("wing_blade"), ITEMS.registerSimpleItem("spoiler_mount"));
 
     public static CarPartItem part(CarPartKind kind) {
         return PARTS.get(kind).get();

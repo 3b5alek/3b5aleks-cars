@@ -4,12 +4,11 @@
   "ingredients": [
     "cars_3b5alek:turbo_1",
     "cars_3b5alek:turbine",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:diamond",
-    "minecraft:diamond"
+    "cars_3b5alek:turbo_housing",
+    "cars_3b5alek:bearing",
+    "cars_3b5alek:bearing",
+    "cars_3b5alek:hardened_plate",
+    "cars_3b5alek:hardened_plate"
   ],
   "result": {
     "id": "cars_3b5alek:turbo_2"

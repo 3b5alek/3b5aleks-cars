@@ -5,11 +5,11 @@
     "cars_3b5alek:turbo_2",
     "cars_3b5alek:turbine",
     "cars_3b5alek:turbine",
-    "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:netherite_scrap"
+    "cars_3b5alek:turbo_housing",
+    "cars_3b5alek:bearing",
+    "cars_3b5alek:bearing",
+    "cars_3b5alek:reinforced_plate",
+    "cars_3b5alek:reinforced_plate"
   ],
   "result": {
     "id": "cars_3b5alek:turbo_3"

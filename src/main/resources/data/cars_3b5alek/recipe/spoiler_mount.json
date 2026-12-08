@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "cars_3b5alek:spoiler_mount"
+  }
+}

@@ -6,11 +6,10 @@
     "cars_3b5alek:gear_set",
     "cars_3b5alek:gear_set",
     "cars_3b5alek:gear_set",
-    "cars_3b5alek:gear_set",
-    "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:netherite_scrap"
+    "cars_3b5alek:clutch",
+    "cars_3b5alek:bearing",
+    "cars_3b5alek:reinforced_plate",
+    "cars_3b5alek:reinforced_plate"
   ],
   "result": {
     "id": "cars_3b5alek:gearbox_3"

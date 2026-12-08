@@ -3,13 +3,10 @@
   "category": "equipment",
   "ingredients": [
     "cars_3b5alek:turbine",
-    "minecraft:copper_ingot",
-    "minecraft:copper_ingot",
-    "minecraft:copper_ingot",
-    "minecraft:copper_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:redstone"
+    "cars_3b5alek:turbo_housing",
+    "cars_3b5alek:bearing",
+    "cars_3b5alek:bearing",
+    "cars_3b5alek:wiring"
   ],
   "result": {
     "id": "cars_3b5alek:turbo_1"

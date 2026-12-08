@@ -4,9 +4,10 @@
   "ingredients": [
     "cars_3b5alek:gear_set",
     "cars_3b5alek:gear_set",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot"
+    "cars_3b5alek:clutch",
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:bearing"
   ],
   "result": {
     "id": "cars_3b5alek:gearbox_1"

@@ -476,7 +476,132 @@ def carbon_sheet():
     return outlined(picture)
 
 
-COMPONENTS = (engine_block, piston_set, spark_plugs, gear_set, turbine, carbon_sheet)
+def metal_plate(body, light, dark, rivet):
+    picture = blank()
+    draw = ImageDraw.Draw(picture)
+    draw.polygon([(1, 6), (6, 2), (14, 2), (14, 9), (9, 13), (1, 13)], fill=body + (255,))
+    draw.rectangle((1, 6, 9, 13), fill=light + (255,))
+    draw.line((1, 13, 9, 13), fill=dark + (255,))
+    draw.line((9, 6, 9, 13), fill=dark + (255,))
+    for x, y in ((2, 7), (7, 7), (2, 11), (7, 11)):
+        picture.putpixel((x, y), rivet + (255,))
+    return outlined(picture)
+
+
+def steel_plate():
+    return metal_plate(C["m"], C["s"], C["d"], C["w"])
+
+
+def hardened_plate():
+    return metal_plate(C["Y"], C["y"], C["O"], C["w"])
+
+
+def reinforced_plate():
+    return metal_plate((52, 44, 52), (86, 74, 84), (30, 26, 32), C["c"])
+
+
+def wiring():
+    picture = blank()
+    draw = ImageDraw.Draw(picture)
+    for box, colour in (((1, 3, 10, 12), C["r"]), ((3, 5, 12, 14), C["e"]), ((4, 1, 14, 11), C["b"])):
+        draw.ellipse(box, outline=colour + (255,))
+    for x, y in ((2, 13), (3, 13), (13, 2), (14, 2)):
+        picture.putpixel((x, y), C["y"] + (255,))
+    return outlined(picture)
+
+
+def bearing():
+    picture = blank()
+    for x in range(16):
+        for y in range(16):
+            r, angle = math.hypot(x - 7.5, y - 7.5), math.atan2(y - 7.5, x - 7.5)
+            if r > 7 or r < 2:
+                continue
+            colour = C["s"] if r > 5.2 or r < 3.2 else C["k"]
+            if 3.2 <= r <= 5.2 and math.cos(angle * 8) > 0.3:
+                colour = C["y"]
+            picture.putpixel((x, y), colour + (255,))
+    return outlined(picture)
+
+
+def crankshaft():
+    return outlined(art("................",
+                        "...mm...........",
+                        "..mssm....mm....",
+                        "..mssm...mssm...",
+                        "..mssm...mssm...",
+                        "sssssssssssssss.",
+                        "ddddddddddddddd.",
+                        "......mssm......",
+                        "......mssm......",
+                        "......mssm......",
+                        ".......mm.......", top=2))
+
+
+def clutch():
+    picture = blank()
+    for x in range(16):
+        for y in range(16):
+            r, angle = math.hypot(x - 7.5, y - 7.5), math.atan2(y - 7.5, x - 7.5)
+            if r > 7:
+                continue
+            colour = C["o"] if r > 4.6 else (C["s"] if r > 1.6 else C["k"])
+            if r > 4.6 and math.cos(angle * 6) > 0.7:
+                colour = C["O"]
+            if 1.6 < r <= 4.6 and math.cos(angle * 4) > 0.75:
+                colour = C["d"]
+            picture.putpixel((x, y), colour + (255,))
+    return outlined(picture)
+
+
+def turbo_housing():
+    picture = blank()
+    draw = ImageDraw.Draw(picture)
+    draw.ellipse((1, 3, 12, 14), fill=C["m"] + (255,))
+    draw.rectangle((6, 3, 14, 7), fill=C["m"] + (255,))
+    draw.line((14, 2, 14, 8), fill=C["d"] + (255,))
+    draw.arc((2, 4, 11, 13), 100, 350, fill=C["s"] + (255,))
+    draw.ellipse((4, 6, 9, 11), fill=C["k"] + (255,))
+    return outlined(picture)
+
+
+def wing_blade():
+    return outlined(art("................",
+                        "................",
+                        "..........kkkk..",
+                        "......kkkkddkk..",
+                        "..kkkkddddkkkk..",
+                        ".kdddkkkkkkk....",
+                        ".kkkkkkk........",
+                        ".wwwww..........", top=4))
+
+
+def spoiler_mount():
+    return outlined(art("..ssss....ssss..",
+                        "..smms....smms..",
+                        "...mm......mm...",
+                        "...mm......mm...",
+                        "...mm......mm...",
+                        "..mm........mm..",
+                        "..mm........mm..",
+                        ".dddd......dddd.",
+                        ".dwdd......ddwd.", top=3))
+
+
+COMPONENTS = (steel_plate, wiring, bearing, hardened_plate, reinforced_plate, engine_block, piston_set,
+              spark_plugs, crankshaft, gear_set, clutch, turbine, turbo_housing, carbon_sheet, wing_blade,
+              spoiler_mount)
+
+
+def crack():
+    """Laid over a part's icon to show it is broken."""
+    picture = blank()
+    for x, y in ((10, 0), (10, 1), (9, 2), (8, 3), (8, 4), (9, 5), (9, 6), (8, 7), (7, 8), (6, 9), (7, 10),
+                 (7, 11), (6, 12), (5, 13), (5, 14), (4, 15), (10, 6), (11, 7), (12, 7), (5, 9), (4, 8)):
+        picture.putpixel((x, y), (255, 70, 60, 255))
+        if x + 1 < 16 and picture.getpixel((x + 1, y))[3] == 0:
+            picture.putpixel((x + 1, y), OUTLINE)
+    return picture
 
 
 def icons():
@@ -485,6 +610,7 @@ def icons():
     result.update(fuel_tank=fuel_tank(), car_seats=car_seats(), steel_panels=steel_panels(),
                   car_glass=car_glass(), car_lights=car_lights(), garage_bench=garage_bench())
     result.update({make.__name__: make() for make in COMPONENTS})
+    result["crack"] = crack()
     for kind in ("basic", "sports", "offroad"):
         result[f"{kind}_wheel"] = wheel(kind)
     for level in (1, 2, 3):
@@ -542,11 +668,12 @@ def put(sheet, picture, x, y):
 
 def component_sheet(drawn):
     small = ImageFont.truetype("arial.ttf", 13)
-    sheet = Image.new("RGB", (len(COMPONENTS) * 130 + 20, 120), (44, 44, 50))
+    sheet = Image.new("RGB", (8 * 130 + 20, 220), (44, 44, 50))
     draw = ImageDraw.Draw(sheet)
     for i, make in enumerate(COMPONENTS):
-        put(sheet, drawn[make.__name__], 40 + 130 * i, 14)
-        draw.text((76 + 130 * i, 96), make.__name__.replace("_", " "), fill=(240, 240, 244), font=small, anchor="mm")
+        x, y = 130 * (i % 8), 104 * (i // 8)
+        put(sheet, drawn[make.__name__], 40 + x, 14 + y)
+        draw.text((76 + x, 96 + y), make.__name__.replace("_", " "), fill=(240, 240, 244), font=small, anchor="mm")
     sheet.save(ROOT / "design/drafts/v2/component-icons.png")
 
 
@@ -564,7 +691,7 @@ def sheets(drawn):
 
     small = ImageFont.truetype("arial.ttf", 13)
     component_sheet(drawn)
-    names = sorted(set(drawn) - {make.__name__ for make in COMPONENTS})
+    names = sorted(set(drawn) - {make.__name__ for make in COMPONENTS} - {"crack"})
     sheet = Image.new("RGB", (8 * 130 + 20, 4 * 104 + 20), (44, 44, 50))
     draw = ImageDraw.Draw(sheet)
     for i, name in enumerate(names):

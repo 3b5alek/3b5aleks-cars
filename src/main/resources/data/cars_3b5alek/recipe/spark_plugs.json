@@ -2,10 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "minecraft:copper_ingot",
-    "minecraft:copper_ingot",
-    "minecraft:redstone",
-    "minecraft:redstone",
+    "cars_3b5alek:wiring",
     "minecraft:gold_ingot",
     "minecraft:flint"
   ],

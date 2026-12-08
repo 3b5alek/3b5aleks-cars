@@ -4,13 +4,12 @@
   "ingredients": [
     "cars_3b5alek:engine_1",
     "cars_3b5alek:piston_set",
+    "cars_3b5alek:piston_set",
     "cars_3b5alek:spark_plugs",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:diamond",
-    "minecraft:diamond"
+    "cars_3b5alek:spark_plugs",
+    "cars_3b5alek:crankshaft",
+    "cars_3b5alek:hardened_plate",
+    "cars_3b5alek:hardened_plate"
   ],
   "result": {
     "id": "cars_3b5alek:engine_2"

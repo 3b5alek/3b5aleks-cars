@@ -5,12 +5,12 @@
     "cars_3b5alek:engine_2",
     "cars_3b5alek:engine_block",
     "cars_3b5alek:piston_set",
+    "cars_3b5alek:piston_set",
     "cars_3b5alek:spark_plugs",
-    "minecraft:netherite_ingot",
-    "minecraft:blaze_rod",
-    "minecraft:blaze_rod",
-    "minecraft:diamond",
-    "minecraft:diamond"
+    "cars_3b5alek:spark_plugs",
+    "cars_3b5alek:crankshaft",
+    "cars_3b5alek:reinforced_plate",
+    "cars_3b5alek:reinforced_plate"
   ],
   "result": {
     "id": "cars_3b5alek:engine_3"

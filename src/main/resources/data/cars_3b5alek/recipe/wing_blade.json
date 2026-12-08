@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:carbon_sheet",
+    "cars_3b5alek:carbon_sheet",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "cars_3b5alek:wing_blade"
+  }
+}

@@ -1,107 +1,139 @@
 """
-Writes the crafting recipes for the garage workbench and every car part, plus the unlock that
-puts them in the recipe book once the player has a diamond. Costs are provisional.
-Each level is made from the one below, so an old part is never wasted when upgrading, and each
-step costs more than the last. Engines, gearboxes, turbos and spoilers are made from the mod's own
-components, not straight from vanilla items.
+Writes the crafting recipes, the recipe-book unlock and the repair costs for the car parts.
+Amounts are provisional.
+
+Engines, gearboxes, turbos and spoilers are made only from the mod's own components (plus a dye),
+and the components are made from vanilla items. Each level contains the one below, so it always
+costs more, and an old part is never wasted when upgrading. The script refuses to run if a rule
+is broken.
+
+    python make-car-recipes.py            writes the data files
+    python make-car-recipes.py --picture  also draws design/drafts/v2/recipe-tree.png
 """
 import json
 import sys
 from collections import Counter
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parent.parent / "src/main/resources/data/cars_3b5alek"
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "src/main/resources/data/cars_3b5alek"
 MOD = "cars_3b5alek:"
-IRON, GOLD, DIAMOND, COPPER = ("minecraft:iron_ingot", "minecraft:gold_ingot", "minecraft:diamond",
-                               "minecraft:copper_ingot")
-REDSTONE, KELP, COAL = "minecraft:redstone", "minecraft:dried_kelp", "minecraft:coal"
-PANE, CHEST = "minecraft:glass_pane", "minecraft:chest"
-IRON_BLOCK, GOLD_BLOCK = "minecraft:iron_block", "minecraft:gold_block"
-BLAZE, SCRAP, NETHERITE = "minecraft:blaze_rod", "minecraft:netherite_scrap", "minecraft:netherite_ingot"
+FAMILIES = ("engine", "gearbox", "turbo", "spoiler")
 
 
-def n(count, item):
-    return [item] * count
+def vanilla(name):
+    return "minecraft:" + name
 
 
-def part(name):
+IRON, GOLD, DIAMOND, COPPER, REDSTONE, COAL, CHEST, PANE = map(vanilla, (
+    "iron_ingot", "gold_ingot", "diamond", "copper_ingot", "redstone", "coal", "chest", "glass_pane"))
+IRON_BLOCK, GOLD_BLOCK, KELP = map(vanilla, ("iron_block", "gold_block", "dried_kelp"))
+
+
+def of(*pairs):
+    """of((2, a), b) is two of a and one b."""
+    result = []
+    for pair in pairs:
+        count, item = pair if isinstance(pair, tuple) else (1, pair)
+        result += [item] * count
+    return result
+
+
+def m(name):
     return MOD + name
 
 
-RECIPES = {
-    "garage_bench": n(4, IRON) + ["minecraft:red_dye", "minecraft:crafting_table", CHEST],
-    # Components.
-    "engine_block": [IRON_BLOCK] + n(4, IRON) + n(2, COPPER),
-    "piston_set": n(3, "minecraft:piston") + n(3, IRON) + [DIAMOND],
-    "spark_plugs": n(2, COPPER) + n(2, REDSTONE) + [GOLD, "minecraft:flint"],
-    "gear_set": n(4, IRON) + n(2, COPPER) + [REDSTONE],
-    "turbine": n(2, BLAZE) + n(4, COPPER) + n(2, GOLD) + [DIAMOND],  # needs the Nether
-    "carbon_sheet": n(4, COAL) + n(4, "minecraft:string") + [IRON],
-    # The dye is the colour each body is drawn in.
-    "frame_roadster": n(6, IRON) + ["minecraft:red_dye"],
-    "frame_hatchback": n(6, IRON) + ["minecraft:blue_dye"],
-    "frame_sedan": n(6, IRON) + ["minecraft:light_gray_dye"],
-    "frame_coupe": n(6, IRON) + ["minecraft:yellow_dye"],
-    "frame_classic": n(6, IRON) + ["minecraft:brown_dye"],
-    "engine_1": [part("engine_block"), part("piston_set"), part("spark_plugs")],
-    "engine_2": [part("engine_1"), part("piston_set"), part("spark_plugs")] + n(4, GOLD) + n(2, DIAMOND),
-    "engine_3": [part("engine_2"), part("engine_block"), part("piston_set"), part("spark_plugs"), NETHERITE]
-                + n(2, BLAZE) + n(2, DIAMOND),
-    "gearbox_1": n(2, part("gear_set")) + n(3, IRON),
-    "gearbox_2": [part("gearbox_1")] + n(3, part("gear_set")) + n(4, GOLD),
-    "gearbox_3": [part("gearbox_2")] + n(4, part("gear_set")) + n(3, DIAMOND) + [SCRAP],
-    "fuel_tank": n(3, IRON) + ["minecraft:bucket"],
-    "car_seats": n(3, "minecraft:leather") + [IRON],
-    "steel_panels": n(5, IRON) + ["minecraft:flint"],
-    "light_panels_1": [part("steel_panels")] + n(4, COAL),
-    "light_panels_2": [part("light_panels_1")] + n(4, COAL) + [GOLD],
-    "light_panels_3": [part("light_panels_2")] + n(4, COAL) + [DIAMOND],
-    "car_glass": n(4, PANE) + [IRON],
-    "car_lights": n(2, PANE) + n(2, "minecraft:glowstone_dust") + [REDSTONE],
-    "basic_wheel": n(4, KELP) + [IRON],
-    "sports_wheel": [part("basic_wheel"), GOLD],
-    "offroad_wheel": [part("basic_wheel")] + n(4, KELP),
-    "turbo_1": [part("turbine")] + n(4, COPPER) + n(2, IRON) + [REDSTONE],
-    "turbo_2": [part("turbo_1"), part("turbine")] + n(4, GOLD) + n(2, DIAMOND),
-    "turbo_3": [part("turbo_2")] + n(2, part("turbine")) + n(4, DIAMOND) + [SCRAP],
-    "spoiler_1": n(2, part("carbon_sheet")) + n(2, IRON) + ["minecraft:black_dye"],
-    "spoiler_2": [part("spoiler_1")] + n(3, part("carbon_sheet")) + n(2, GOLD),
-    "spoiler_3": [part("spoiler_2")] + n(4, part("carbon_sheet")) + n(2, DIAMOND) + [SCRAP],
-    "storage_1": n(2, CHEST) + n(4, IRON) + ["minecraft:tripwire_hook"],
-    "storage_2": [part("storage_1")] + n(2, CHEST) + n(2, IRON_BLOCK) + n(2, GOLD),
-    "storage_3": [part("storage_2")] + n(2, CHEST) + n(2, GOLD_BLOCK) + n(2, DIAMOND),
+COMPONENTS = {
+    # Used by several parts.
+    "steel_plate": of((3, IRON), COAL),
+    "wiring": of((2, COPPER), REDSTONE),
+    "bearing": of((2, IRON), GOLD),
+    "hardened_plate": of(m("steel_plate"), (2, GOLD), DIAMOND),                     # for level 2
+    "reinforced_plate": of(m("hardened_plate"), vanilla("netherite_scrap"), DIAMOND),  # for level 3
+    # Engine.
+    "engine_block": of((2, m("steel_plate")), IRON_BLOCK, (2, COPPER)),
+    "piston_set": of((3, vanilla("piston")), m("steel_plate"), DIAMOND),
+    "spark_plugs": of(m("wiring"), GOLD, vanilla("flint")),
+    "crankshaft": of(m("bearing"), (2, m("steel_plate")), (2, IRON)),
+    # Gearbox.
+    "gear_set": of(m("steel_plate"), (2, IRON), COPPER),
+    "clutch": of(m("steel_plate"), (2, vanilla("leather")), m("bearing")),
+    # Turbo. Blaze rods and quartz mean a trip to the Nether.
+    "turbine": of((2, vanilla("blaze_rod")), (4, COPPER), (2, GOLD), DIAMOND),
+    "turbo_housing": of((3, m("steel_plate")), (2, COPPER), vanilla("quartz")),
+    # Spoiler.
+    "carbon_sheet": of((4, COAL), (4, vanilla("string")), IRON),
+    "wing_blade": of((2, m("carbon_sheet")), vanilla("slime_ball")),
+    "spoiler_mount": of((2, m("steel_plate")), IRON),
 }
 
 
-def write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+def part_levels(name, first, second, third):
+    return {f"{name}_1": first, f"{name}_2": of(m(f"{name}_1"), *second), f"{name}_3": of(m(f"{name}_2"), *third)}
 
 
-seen = {}
-for name, ingredients in RECIPES.items():
-    assert len(ingredients) <= 9, f"{name} does not fit the crafting grid"
-    key = tuple(sorted(ingredients))
-    assert key not in seen, f"{name} and {seen[key]} use the same ingredients"
-    seen[key] = name
-    write(DATA / "recipe" / f"{name}.json", {
-        "type": "minecraft:crafting_shapeless",
-        "category": "equipment",
-        "ingredients": ingredients,
-        "result": {"id": MOD + name},
-    })
+HARD, TOUGH = (2, m("hardened_plate")), (2, m("reinforced_plate"))
 
-write(DATA / "advancement/recipes/car_parts.json", {
-    "criteria": {"has_diamond": {"trigger": "minecraft:inventory_changed",
-                                 "conditions": {"items": [{"items": DIAMOND}]}}},
-    "requirements": [["has_diamond"]],
-    "rewards": {"recipes": [MOD + name for name in RECIPES]},
-})
-print(len(RECIPES), "recipes written")
+PARTS = {
+    "garage_bench": of((4, IRON), vanilla("red_dye"), vanilla("crafting_table"), CHEST),
+    # The dye is the colour each body is drawn in.
+    **{f"frame_{body}": of((6, IRON), vanilla(dye)) for body, dye in (
+        ("roadster", "red_dye"), ("hatchback", "blue_dye"), ("sedan", "light_gray_dye"),
+        ("coupe", "yellow_dye"), ("classic", "brown_dye"))},
+    **part_levels("engine",
+                  of(m("engine_block"), (2, m("piston_set")), (2, m("spark_plugs")), m("crankshaft")),
+                  [(2, m("piston_set")), (2, m("spark_plugs")), m("crankshaft"), HARD],
+                  [m("engine_block"), (2, m("piston_set")), (2, m("spark_plugs")), m("crankshaft"), TOUGH]),
+    **part_levels("gearbox",
+                  of((2, m("gear_set")), m("clutch"), (2, m("steel_plate")), m("bearing")),
+                  [(2, m("gear_set")), m("clutch"), m("bearing"), HARD],
+                  [(3, m("gear_set")), m("clutch"), m("bearing"), TOUGH]),
+    **part_levels("turbo",
+                  of(m("turbine"), m("turbo_housing"), (2, m("bearing")), m("wiring")),
+                  [m("turbine"), m("turbo_housing"), (2, m("bearing")), HARD],
+                  [(2, m("turbine")), m("turbo_housing"), (2, m("bearing")), TOUGH]),
+    **part_levels("spoiler",
+                  of(m("wing_blade"), (2, m("spoiler_mount")), m("carbon_sheet"), vanilla("black_dye")),
+                  [m("wing_blade"), m("carbon_sheet"), m("spoiler_mount"), m("hardened_plate")],
+                  [(2, m("wing_blade")), m("carbon_sheet"), m("spoiler_mount"), m("reinforced_plate")]),
+    # Storage is plain vanilla, but dear.
+    **part_levels("storage",
+                  of((3, CHEST), (4, IRON), vanilla("tripwire_hook")),
+                  [(2, CHEST), (3, IRON_BLOCK), (2, GOLD)],
+                  [(2, CHEST), (3, GOLD_BLOCK), (2, DIAMOND)]),
+    "fuel_tank": of((3, IRON), vanilla("bucket")),
+    "car_seats": of((3, vanilla("leather")), IRON),
+    "steel_panels": of((5, IRON), vanilla("flint")),
+    **part_levels("light_panels",
+                  of(m("steel_panels"), (4, COAL)),
+                  [(4, COAL), GOLD],
+                  [(4, COAL), DIAMOND]),
+    "car_glass": of((4, PANE), IRON),
+    "car_lights": of((2, PANE), (2, vanilla("glowstone_dust")), REDSTONE),
+    "basic_wheel": of((4, KELP), IRON),
+    "sports_wheel": of(m("basic_wheel"), GOLD),
+    "offroad_wheel": of(m("basic_wheel"), (4, KELP)),
+}
+
+RECIPES = {**COMPONENTS, **PARTS}
+
+# What mends a broken part at the garage workbench: its main material, more or rarer by level.
+REPAIR = {
+    **{f"frame_{body}": (IRON, 3) for body in ("roadster", "hatchback", "sedan", "coupe", "classic")},
+    "engine_1": (IRON, 4), "engine_2": (GOLD, 4), "engine_3": (DIAMOND, 2),
+    "gearbox_1": (IRON, 3), "gearbox_2": (GOLD, 3), "gearbox_3": (DIAMOND, 1),
+    "turbo_1": (COPPER, 4), "turbo_2": (GOLD, 3), "turbo_3": (DIAMOND, 2),
+    "spoiler_1": (COAL, 4), "spoiler_2": (GOLD, 2), "spoiler_3": (DIAMOND, 1),
+    "storage_1": (CHEST, 1), "storage_2": (IRON_BLOCK, 1), "storage_3": (GOLD_BLOCK, 1),
+    "light_panels_1": (COAL, 4), "light_panels_2": (GOLD, 2), "light_panels_3": (DIAMOND, 1),
+    "fuel_tank": (IRON, 2), "car_seats": (vanilla("leather"), 2), "steel_panels": (IRON, 3),
+    "car_glass": (PANE, 2), "car_lights": (vanilla("glowstone_dust"), 2),
+    "basic_wheel": (KELP, 2), "sports_wheel": (KELP, 2), "offroad_wheel": (KELP, 4),
+}
 
 
 def total(name):
-    """Everything a part costs, counting the parts and components inside it."""
+    """Every vanilla item a recipe costs, counting everything crafted on the way."""
     result = Counter()
     for item in RECIPES[name]:
         if item.startswith(MOD):
@@ -111,8 +143,96 @@ def total(name):
     return result
 
 
-if "--costs" in sys.argv:
-    for family in ("engine", "gearbox", "turbo", "spoiler", "storage"):
+def check():
+    seen = {}
+    for name, ingredients in RECIPES.items():
+        assert len(ingredients) <= 9, f"{name} does not fit the crafting grid ({len(ingredients)})"
+        key = tuple(sorted(ingredients))
+        assert key not in seen, f"{name} and {seen[key]} use the same ingredients"
+        seen[key] = name
+        for item in ingredients:
+            assert not item.startswith(MOD) or item[len(MOD):] in RECIPES, f"{name} needs unknown {item}"
+    for family in FAMILIES:
         for level in (1, 2, 3):
             name = f"{family}_{level}"
-            print(name, ", ".join(f"{count} {item}" for item, count in sorted(total(name).items())))
+            components = {item for item in RECIPES[name] if item[len(MOD):] in COMPONENTS}
+            assert len(components) >= 3, f"{name} uses only {len(components)} components"
+        for level in (2, 3):
+            lower, higher = total(f"{family}_{level - 1}"), total(f"{family}_{level}")
+            assert not lower - higher and sum((higher - lower).values()) > 0, f"{family}_{level} is not dearer"
+    parts = set(PARTS) - {"garage_bench"}
+    assert set(REPAIR) == parts, f"repair costs missing or extra: {set(REPAIR) ^ parts}"
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def picture():
+    """Part <- components <- vanilla items, with the mod's own icons."""
+    from PIL import Image, ImageDraw, ImageFont
+    textures = ROOT / "src/main/resources/assets/cars_3b5alek/textures/item"
+    font, bold = ImageFont.truetype("arial.ttf", 14), ImageFont.truetype("arialbd.ttf", 17)
+    ink, dim, panel = (240, 240, 244), (180, 184, 196), (62, 62, 70)
+
+    def words(name):
+        return name.split(":")[-1].replace("_", " ")
+
+    def icon(sheet, name, x, y):
+        big = Image.open(textures / f"{name}.png").convert("RGBA").resize((40, 40), Image.NEAREST)
+        ImageDraw.Draw(sheet).rectangle((x, y, x + 43, y + 43), fill=(139, 139, 139))
+        sheet.paste(big, (x + 2, y + 2), big)
+
+    rows = [f"{family}_{level}" for family in FAMILIES for level in (1, 2, 3)]
+    width, row = 1180, 58
+    sheet = Image.new("RGB", (width, 60 + row * len(rows) + 60 + 30 * len(COMPONENTS) + 20), (44, 44, 50))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((16, 16), "1. What each part is crafted from (all in one crafting grid)", fill=ink, font=bold)
+    for i, name in enumerate(rows):
+        y = 48 + row * i
+        if (i // 3) % 2 == 0:
+            draw.rectangle((8, y - 4, width - 8, y + 50), fill=panel)
+        icon(sheet, name, 16, y)
+        draw.text((68, y + 14), words(name), fill=ink, font=font)
+        x = 190
+        for item, count in Counter(RECIPES[name]).items():
+            short = item.split(":")[-1]
+            if item.startswith(MOD):
+                icon(sheet, short, x, y)
+                draw.text((x + 48, y + 6), f"x{count}", fill=ink, font=bold)
+                draw.text((x + 48, y + 28), words(short), fill=dim, font=font)
+            else:
+                draw.text((x, y + 14), f"{words(short)} x{count}", fill=dim, font=font)
+            x += 164
+    y = 60 + row * len(rows)
+    draw.text((16, y), "2. What each component is crafted from", fill=ink, font=bold)
+    for i, (name, ingredients) in enumerate(COMPONENTS.items()):
+        line = y + 34 + 30 * i
+        big = Image.open(textures / f"{name}.png").convert("RGBA").resize((24, 24), Image.NEAREST)
+        sheet.paste(big, (16, line), big)
+        draw.text((48, line + 5), words(name), fill=ink, font=font)
+        draw.text((210, line + 5), ",  ".join(f"{count} {words(item)}" for item, count in
+                                              Counter(ingredients).items()), fill=dim, font=font)
+    sheet.save(ROOT / "design/drafts/v2/recipe-tree.png")
+
+
+check()
+for name, ingredients in RECIPES.items():
+    write(DATA / "recipe" / f"{name}.json", {
+        "type": "minecraft:crafting_shapeless",
+        "category": "equipment",
+        "ingredients": ingredients,
+        "result": {"id": MOD + name},
+    })
+write(DATA / "advancement/recipes/car_parts.json", {
+    "criteria": {"has_diamond": {"trigger": "minecraft:inventory_changed",
+                                 "conditions": {"items": [{"items": DIAMOND}]}}},
+    "requirements": [["has_diamond"]],
+    "rewards": {"recipes": [MOD + name for name in RECIPES]},
+})
+write(DATA / "car_repair/default.json",
+      {"costs": {name: {"item": item, "count": count} for name, (item, count) in REPAIR.items()}})
+print(len(RECIPES), "recipes and", len(REPAIR), "repair costs written")
+if "--picture" in sys.argv:
+    picture()

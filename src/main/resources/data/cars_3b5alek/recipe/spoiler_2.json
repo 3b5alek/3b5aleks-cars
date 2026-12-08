@@ -3,11 +3,10 @@
   "category": "equipment",
   "ingredients": [
     "cars_3b5alek:spoiler_1",
+    "cars_3b5alek:wing_blade",
     "cars_3b5alek:carbon_sheet",
-    "cars_3b5alek:carbon_sheet",
-    "cars_3b5alek:carbon_sheet",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot"
+    "cars_3b5alek:spoiler_mount",
+    "cars_3b5alek:hardened_plate"
   ],
   "result": {
     "id": "cars_3b5alek:spoiler_2"

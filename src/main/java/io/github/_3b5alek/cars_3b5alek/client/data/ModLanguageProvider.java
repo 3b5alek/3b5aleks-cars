@@ -28,6 +28,16 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item." + CarsMod.MODID + ".frame_sedan", "Sedan Frame");
         add("item." + CarsMod.MODID + ".frame_coupe", "Sports Coupe Frame");
         add("item." + CarsMod.MODID + ".frame_classic", "Classic Car Frame");
+        add("item." + CarsMod.MODID + ".steel_plate", "Steel Plate");
+        add("item." + CarsMod.MODID + ".wiring", "Wiring Loom");
+        add("item." + CarsMod.MODID + ".bearing", "Bearing");
+        add("item." + CarsMod.MODID + ".hardened_plate", "Hardened Plate");
+        add("item." + CarsMod.MODID + ".reinforced_plate", "Reinforced Plate");
+        add("item." + CarsMod.MODID + ".crankshaft", "Crankshaft");
+        add("item." + CarsMod.MODID + ".clutch", "Clutch");
+        add("item." + CarsMod.MODID + ".turbo_housing", "Turbo Housing");
+        add("item." + CarsMod.MODID + ".wing_blade", "Wing Blade");
+        add("item." + CarsMod.MODID + ".spoiler_mount", "Spoiler Mount");
         add("item." + CarsMod.MODID + ".engine_block", "Engine Block");
         add("item." + CarsMod.MODID + ".piston_set", "Piston Set");
         add("item." + CarsMod.MODID + ".spark_plugs", "Spark Plugs");
