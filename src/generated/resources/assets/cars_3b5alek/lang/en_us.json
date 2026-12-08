@@ -7,6 +7,7 @@
   "car.cars_3b5alek.classic": "Classic Car",
   "car.cars_3b5alek.coupe": "Sports Coupe",
   "car.cars_3b5alek.hatchback": "Hatchback",
+  "car.cars_3b5alek.no_room": "Not enough room for the car here",
   "car.cars_3b5alek.roadster": "Roadster",
   "car.cars_3b5alek.sedan": "Sedan",
   "car_part.cars_3b5alek.engine": "Engine level %s",

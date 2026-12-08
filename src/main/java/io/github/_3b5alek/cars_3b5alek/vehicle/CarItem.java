@@ -78,7 +78,11 @@ public class CarItem extends Item {
         car.setBuild(build(context.getItemInHand()));
         Vec3 at = context.getClickLocation();
         car.snapTo(at.x, at.y, at.z, context.getRotation(), 0);
-        if (!level.noCollision(car, car.getBoundingBox())) {
+        if (!level.noCollision(car, car.getBoundingBox()) || !CarEntity.boxes(car.getBuild(), at, car.getYRot())
+                .stream().allMatch(box -> level.noCollision(car, box.deflate(1.0E-5)))) {
+            if (context.getPlayer() != null && !level.isClientSide()) {
+                context.getPlayer().sendOverlayMessage(Component.translatable("car." + CarsMod.MODID + ".no_room"));
+            }
             return InteractionResult.FAIL;
         }
         if (!level.isClientSide()) {

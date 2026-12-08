@@ -50,6 +50,18 @@ public class CarShapeCheck {
                 System.out.println("Different cubes: " + line + " (got " + cubes.size() + ")");
                 failed++;
             }
+            if (build.equals(CarBuild.basic(body))) {
+                for (int row = 0; row < 5; row++) {
+                    double from = body.length * row / 5.0;
+                    double to = body.length * (row + 1) / 5.0;
+                    int top = cubes.keySet().stream().filter(k -> CarShape.z(k) >= from && CarShape.z(k) < to)
+                            .mapToInt(k -> CarShape.y(k) + 1).max().orElse(0);
+                    if (top != body.rowHeight(row)) {
+                        System.out.println("CarBody." + body + " row " + row + " is " + top + " high, not " + body.rowHeight(row));
+                        failed++;
+                    }
+                }
+            }
             CarMesh mesh = CarMesh.of(cubes);
             long drawn = area(mesh.solid()) + area(mesh.glass());
             if (drawn != visibleFaces(cubes)) {

@@ -13,7 +13,8 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<CarEntity>> CAR = ENTITIES.registerEntityType(
             "car", CarEntity::new, MobCategory.MISC, builder -> builder
-                    .sized(1.8F, 1.0F)
+                    // Only the middle of the car; CarPart boxes cover the rest.
+                    .sized(1.4F, 1.0F)
                     .passengerAttachments(0.55F)
                     .noLootTable()
                     .clientTrackingRange(10)

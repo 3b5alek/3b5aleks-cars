@@ -9,11 +9,11 @@ package io.github._3b5alek.cars_3b5alek.vehicle;
  * y from the ground (with basic wheels), z from the nose.
  */
 public enum CarBody {
-    ROADSTER("roadster", 60, 10, 10, 41, 2),
-    HATCHBACK("hatchback", 62, 10, 10, 37, 3),
-    SEDAN("sedan", 72, 10, 10, 40, 3),
-    COUPE("coupe", 68, 10, 8, 44, 1),
-    CLASSIC("classic", 66, 10, 10, 33, 2);
+    ROADSTER("roadster", 60, 10, 10, 41, 2, 20, 20, 30, 24, 22),
+    HATCHBACK("hatchback", 62, 10, 10, 37, 3, 20, 30, 37, 37, 37),
+    SEDAN("sedan", 72, 10, 10, 40, 3, 20, 30, 35, 35, 22),
+    COUPE("coupe", 68, 10, 8, 44, 1, 19, 21, 31, 31, 25),
+    CLASSIC("classic", 66, 10, 10, 33, 2, 25, 38, 38, 38, 32);
 
     /** The middle of the grid across the car. */
     public static final int CENTRE_X = 18;
@@ -24,13 +24,20 @@ public enum CarBody {
     public final int driverY;
     public final int driverZ;
     public final int maxStorage;
+    /** The height of each fifth of the car, nose first, with basic wheels. */
+    private final int[] rowHeights;
 
-    CarBody(String id, int length, int driverX, int driverY, int driverZ, int maxStorage) {
+    CarBody(String id, int length, int driverX, int driverY, int driverZ, int maxStorage, int... rowHeights) {
         this.id = id;
         this.length = length;
         this.driverX = driverX;
         this.driverY = driverY;
         this.driverZ = driverZ;
         this.maxStorage = maxStorage;
+        this.rowHeights = rowHeights;
+    }
+
+    public int rowHeight(int row) {
+        return rowHeights[row];
     }
 }

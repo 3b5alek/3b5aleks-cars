@@ -2,10 +2,14 @@ package io.github._3b5alek.cars_3b5alek.vehicle;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -36,7 +40,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * A car: one seat, arcade driving. What it is made of (see CarBuild) only changes its looks and
@@ -63,9 +71,73 @@ public class CarEntity extends VehicleEntity {
     private static final EntityDataAccessor<Integer> DATA_BUILD =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
 
+    /** The solid boxes along the car. On a server their ids follow the car's, as they are made right after it. */
+    private final CarPart[] parts = new CarPart[CarFootprint.BOXES];
+    /** To count one explosion or sweep once, however many boxes it touches. */
+    private long lastHitTime = -1;
+    private Entity lastHitter;
+
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
         this.blocksBuilding = true;
+        for (int i = 0; i < this.parts.length; i++) {
+            this.parts[i] = new CarPart(this, i);
+        }
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public PartEntity<?>[] getParts() {
+        return this.parts;
+    }
+
+    /** Gives the boxes on a client the same ids they have on the server. */
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        for (int i = 0; i < this.parts.length; i++) {
+            this.parts[i].setId(packet.getId() + 1 + i);
+        }
+        placeParts();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_BUILD.equals(accessor)) {
+            for (CarPart part : this.parts) {
+                part.refreshDimensions();
+            }
+        }
+    }
+
+    private void placeParts() {
+        CarBody body = this.getBuild().body();
+        for (int i = 0; i < this.parts.length; i++) {
+            CarPart part = this.parts[i];
+            double[] offset = CarFootprint.offset(body, i, this.getYRot());
+            part.xo = part.xOld = part.getX();
+            part.yo = part.yOld = part.getY();
+            part.zo = part.zOld = part.getZ();
+            part.setPos(this.getX() + offset[0], this.getY(), this.getZ() + offset[1]);
+        }
+    }
+
+    /** The boxes the car would fill at this spot and angle. Also used to see if there is room to place one. */
+    public static List<AABB> boxes(CarBuild build, Vec3 at, float yRot) {
+        List<AABB> boxes = new ArrayList<>(CarFootprint.BOXES);
+        double half = CarFootprint.SIDE / 2;
+        for (int i = 0; i < CarFootprint.BOXES; i++) {
+            double[] offset = CarFootprint.offset(build.body(), i, yRot);
+            double x = at.x + offset[0];
+            double z = at.z + offset[1];
+            boxes.add(new AABB(x - half, at.y, z - half, x + half, at.y + CarFootprint.height(build, i), z + half));
+        }
+        return boxes;
     }
 
     @Override
@@ -95,6 +167,7 @@ public class CarEntity extends VehicleEntity {
             drive();
         }
         this.applyEffectsFromBlocks();
+        placeParts();
     }
 
     /** Smooths the movement clients see between the server's updates. */
@@ -116,7 +189,10 @@ public class CarEntity extends VehicleEntity {
         // In the air the wheels can neither push nor steer.
         if (this.onGround()) {
             speed = Driving.speed(speed, input.forward(), input.backward(), fastRoad);
-            this.setYRot(this.getYRot() + Driving.turn(speed, input.left(), input.right()));
+            float turned = this.getYRot() + Driving.turn(speed, input.left(), input.right());
+            if (turned != this.getYRot() && canTurnTo(turned)) {
+                this.setYRot(turned);
+            }
             ahead = Vec3.directionFromRotation(0, this.getYRot());
             sideways = sideways.scale(fastRoad ? Driving.SLIDE_ROAD : Driving.SLIDE_ELSEWHERE);
         }
@@ -127,7 +203,102 @@ public class CarEntity extends VehicleEntity {
 
         this.setDeltaMovement(ahead.x * speed + sideways.x, motion.y, ahead.z * speed + sideways.z);
         this.applyGravity();
-        this.move(MoverType.SELF, this.getDeltaMovement());
+        moveWholeCar();
+    }
+
+    /**
+     * Vanilla only collides the entity's own box, which is just the middle of the car. So the
+     * movement is first cut down to what every box can do, and only then given to vanilla.
+     */
+    private void moveWholeCar() {
+        Vec3 wanted = this.getDeltaMovement();
+        List<AABB> boxes = boxes(this.getBuild(), this.position(), this.getYRot());
+        boxes.add(this.getBoundingBox());
+
+        AABB reach = this.getBoundingBox();
+        for (AABB box : boxes) {
+            reach = reach.minmax(box);
+        }
+        reach = reach.expandTowards(wanted).expandTowards(0, this.maxUpStep(), 0).expandTowards(0, -this.maxUpStep(), 0);
+        List<VoxelShape> obstacles = new ArrayList<>(this.level().getEntityCollisions(this, reach));
+        this.level().getBlockCollisions(this, reach).forEach(obstacles::add);
+
+        Vec3 allowed = limit(boxes, wanted, obstacles);
+        boolean blocked = allowed.x != wanted.x || allowed.z != wanted.z;
+        if (blocked && (this.onGround() || wanted.y < 0 && allowed.y != wanted.y)) {
+            Vec3 stepped = stepUp(boxes, wanted, allowed, obstacles);
+            if (stepped.horizontalDistanceSqr() > allowed.horizontalDistanceSqr()) {
+                allowed = stepped;
+            }
+        }
+
+        this.move(MoverType.SELF, allowed);
+
+        boolean supported = wanted.y < 0 && allowed.y > wanted.y;
+        if (supported) {
+            // Something under the nose or tail holds the car up, which vanilla cannot see.
+            this.setOnGround(true);
+        }
+        Vec3 now = this.getDeltaMovement();
+        this.setDeltaMovement(allowed.x == wanted.x ? now.x : 0, supported ? 0 : now.y,
+                allowed.z == wanted.z ? now.z : 0);
+    }
+
+    /** Lifts every box by up to a step, moves across and sets down again. */
+    private Vec3 stepUp(List<AABB> boxes, Vec3 wanted, Vec3 allowed, List<VoxelShape> obstacles) {
+        List<AABB> grounded = shifted(boxes, new Vec3(0, wanted.y < 0 ? allowed.y : 0, 0));
+        double up = limit(grounded, new Vec3(0, this.maxUpStep(), 0), obstacles).y;
+        List<AABB> raised = shifted(grounded, new Vec3(0, up, 0));
+        Vec3 across = limit(raised, new Vec3(wanted.x, 0, wanted.z), obstacles);
+        double down = limit(shifted(raised, across), new Vec3(0, -up, 0), obstacles).y;
+        double base = wanted.y < 0 ? allowed.y : 0;
+        return new Vec3(across.x, base + up + down, across.z);
+    }
+
+    /** The part of a movement all the boxes can make together: down or up first, then across. */
+    private static Vec3 limit(List<AABB> boxes, Vec3 movement, List<VoxelShape> obstacles) {
+        double[] done = {movement.x, movement.y, movement.z};
+        Direction.Axis[] order = Math.abs(movement.x) < Math.abs(movement.z)
+                ? new Direction.Axis[] {Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X}
+                : new Direction.Axis[] {Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z};
+        Vec3 moved = Vec3.ZERO;
+        for (Direction.Axis axis : order) {
+            double distance = done[axis.ordinal()];
+            for (AABB box : boxes) {
+                distance = Shapes.collide(axis, box.move(moved), obstacles, distance);
+            }
+            done[axis.ordinal()] = distance;
+            moved = moved.add(axis == Direction.Axis.X ? distance : 0, axis == Direction.Axis.Y ? distance : 0,
+                    axis == Direction.Axis.Z ? distance : 0);
+        }
+        return new Vec3(done[0], done[1], done[2]);
+    }
+
+    private static List<AABB> shifted(List<AABB> boxes, Vec3 by) {
+        return new ArrayList<>(boxes.stream().map(box -> box.move(by)).toList());
+    }
+
+    /**
+     * A turn is refused if it would swing a box into something. Boxes that are already inside
+     * something are ignored, so a car can never end up unable to steer, and anything low enough
+     * to drive over does not count.
+     */
+    private boolean canTurnTo(float yRot) {
+        CarBuild build = this.getBuild();
+        List<AABB> before = boxes(build, this.position(), this.getYRot());
+        List<AABB> after = boxes(build, this.position(), yRot);
+        for (int i = 0; i < after.size(); i++) {
+            if (!isFree(after.get(i)) && isFree(before.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean isFree(AABB box) {
+        AABB aboveSteps = box.setMinY(box.minY + this.maxUpStep()).deflate(1.0E-5);
+        return this.level().noBlockCollision(this, aboveSteps)
+                && this.level().getEntityCollisions(this, aboveSteps).isEmpty();
     }
 
     @Override
@@ -171,12 +342,12 @@ public class CarEntity extends VehicleEntity {
     }
 
     /** How far from the middle of the car you stand after getting out: past the widest body. */
-    private static final double STEP_OUT = 1.5;
+    private static final double[] STEP_OUT = {1.8, -1.8, 2.4, -2.4};
 
     /** Out of the driver's door, else the other side, else wherever vanilla would put you. */
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        for (double side : new double[] {STEP_OUT, -STEP_OUT}) {
+        for (double side : STEP_OUT) {
             Vec3 at = this.position().add(new Vec3(side, 0, 0).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
             for (int down = 0; down <= 1; down++) {
                 BlockPos block = BlockPos.containing(at.x, this.getY() + 0.5 - down, at.z);
@@ -209,6 +380,12 @@ public class CarEntity extends VehicleEntity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (level.getGameTime() == this.lastHitTime && source.getDirectEntity() != null
+                && source.getDirectEntity() == this.lastHitter) {
+            return false;
+        }
+        this.lastHitTime = level.getGameTime();
+        this.lastHitter = source.getDirectEntity();
         return super.hurtServer(level, source, Math.min(MOST_PER_HIT, damage / TOUGHNESS));
     }
 
@@ -257,6 +434,7 @@ public class CarEntity extends VehicleEntity {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         this.setBuild(CarBuild.unpack(input.getIntOr("Build", 0)));
+        placeParts();
     }
 
     @Override
