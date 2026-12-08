@@ -4,6 +4,8 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -41,8 +43,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The red toolbox workbench, two blocks long. A car is assembled on the 3 by 5 floor on the side
- * it faces: use a part on the bench to put it in, an empty hand to see what is missing or to take
- * the finished car out, and sneak with an empty hand to take the last part back.
+ * it faces: use a part on the bench to put it in (or swap it for the one there), an empty hand to
+ * see what is missing or to take the finished car out, and sneak with an empty hand to take the
+ * last part back. Using a car item on an empty holder takes that car apart on it.
  */
 public class GarageBenchBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -126,23 +129,64 @@ public class GarageBenchBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof CarPartItem item)) {
+        boolean car = stack.getItem() instanceof CarItem;
+        if (!car && !(stack.getItem() instanceof CarPartItem)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         GarageBlockEntity garage = garage(level, pos, state);
         if (!level.isClientSide() && garage != null) {
-            Assembly.Problem problem = garage.assembly().check(item.kind);
-            if (problem == Assembly.Problem.NONE) {
-                garage.assembly().add(item.kind);
-                stack.consume(1, player);
-                garage.changed();
-                level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.3F, 1.6F);
-                tellState(player, garage.assembly());
+            if (car) {
+                takeApart(stack, level, pos, player, garage);
             } else {
-                player.sendOverlayMessage(text(problem.name().toLowerCase(java.util.Locale.ROOT)));
+                usePart(stack, ((CarPartItem) stack.getItem()).kind, level, pos, player, garage);
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static void takeApart(ItemStack stack, Level level, BlockPos pos, Player player,
+            GarageBlockEntity garage) {
+        if (!garage.assembly().isEmpty()) {
+            player.sendOverlayMessage(text("holder_busy"));
+            return;
+        }
+        garage.assembly().takeApart(CarItem.build(stack));
+        stack.consume(1, player);
+        finishChange(level, pos, garage);
+        player.sendOverlayMessage(text("taken_apart"));
+    }
+
+    private static void usePart(ItemStack stack, CarPartKind kind, Level level, BlockPos pos, Player player,
+            GarageBlockEntity garage) {
+        Assembly assembly = garage.assembly();
+        Assembly.Problem problem = assembly.check(kind);
+        if (problem != Assembly.Problem.NONE) {
+            player.sendOverlayMessage(text(problem.name().toLowerCase(java.util.Locale.ROOT)));
+            return;
+        }
+        int needed = assembly.needed(kind);
+        if (stack.getCount() < needed && !player.hasInfiniteMaterials()) {
+            player.sendOverlayMessage(text("need_wheels", needed));
+            return;
+        }
+        List<CarPartKind> out = assembly.put(kind);
+        // One use puts one part in; a change of wheels replaces all of them at once.
+        stack.consume(needed, player);
+        out.forEach(part -> give(level, player, part));
+        finishChange(level, pos, garage);
+        tellState(player, assembly);
+    }
+
+    private static void finishChange(Level level, BlockPos pos, GarageBlockEntity garage) {
+        garage.changed();
+        level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.3F, 1.6F);
+    }
+
+    private static void give(Level level, Player player, CarPartKind part) {
+        ItemStack stack = new ItemStack(ModItems.part(part));
+        if (!player.getInventory().add(stack)) {
+            Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), stack);
+        }
     }
 
     @Override
@@ -156,10 +200,7 @@ public class GarageBenchBlock extends Block implements EntityBlock {
         if (player.isSecondaryUseActive()) {
             CarPartKind part = assembly.removeLast();
             if (part != null) {
-                ItemStack back = new ItemStack(ModItems.part(part));
-                if (!player.getInventory().add(back)) {
-                    Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), back);
-                }
+                give(level, player, part);
                 garage.changed();
             }
         } else if (!assembly.isEmpty() && assembly.missing().isEmpty()) {

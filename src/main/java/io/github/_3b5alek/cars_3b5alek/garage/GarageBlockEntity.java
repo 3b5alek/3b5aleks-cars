@@ -63,7 +63,7 @@ public class GarageBlockEntity extends BlockEntity {
         for (String id : input.listOrEmpty("Parts", Codec.STRING)) {
             for (CarPartKind part : CarPartKind.values()) {
                 if (part.id().equals(id)) {
-                    assembly.add(part);
+                    assembly.put(part);
                 }
             }
         }

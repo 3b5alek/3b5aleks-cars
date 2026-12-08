@@ -65,7 +65,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("garage." + CarsMod.MODID + ".slot.wheel", "wheels");
         add("garage." + CarsMod.MODID + ".frame_first", "Start with a frame: use it on the bench");
         add("garage." + CarsMod.MODID + ".already_in", "That part is already in");
-        add("garage." + CarsMod.MODID + ".wheels_differ", "All four wheels must be the same kind");
+        add("garage." + CarsMod.MODID + ".need_wheels", "Hold %s of the new wheels to change them all");
+        add("garage." + CarsMod.MODID + ".holder_busy", "The holder already has a car on it");
+        add("garage." + CarsMod.MODID + ".taken_apart", "Taken apart. Use parts to change it, sneak to remove them");
         add("garage." + CarsMod.MODID + ".too_big", "This body cannot take that much storage");
         add("garage." + CarsMod.MODID + ".needs", "Still needs: %s");
         add("garage." + CarsMod.MODID + ".ready", "Complete. Use an empty hand on the bench to take the car out");

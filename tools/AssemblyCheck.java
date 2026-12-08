@@ -17,29 +17,52 @@ public class AssemblyCheck {
     public static void main(String[] args) {
         Assembly car = new Assembly();
         expect(car.check(CarPartKind.ENGINE_1) == Assembly.Problem.FRAME_FIRST, "nothing before the frame");
-        expect(car.add(CarPartKind.FRAME_COUPE), "frame goes in");
+        expect(car.put(CarPartKind.FRAME_COUPE) != null, "frame goes in");
         expect(car.check(CarPartKind.FRAME_SEDAN) == Assembly.Problem.ALREADY_IN, "one frame");
         expect(car.check(CarPartKind.STORAGE_2) == Assembly.Problem.TOO_BIG, "coupe takes small storage only");
         // Free order: wheels before the engine.
-        expect(car.add(CarPartKind.SPORTS_WHEEL), "first wheel");
-        expect(car.check(CarPartKind.BASIC_WHEEL) == Assembly.Problem.WHEELS_DIFFER, "wheels must match");
+        expect(car.put(CarPartKind.SPORTS_WHEEL) != null, "first wheel");
         for (int i = 0; i < 3; i++) {
-            expect(car.add(CarPartKind.SPORTS_WHEEL), "more wheels");
+            expect(car.put(CarPartKind.SPORTS_WHEEL) != null, "more wheels");
         }
+        expect(car.needed(CarPartKind.BASIC_WHEEL) == 4, "changing wheels takes four");
+        expect(car.put(CarPartKind.BASIC_WHEEL).size() == 4 && car.count(CarPartKind.Slot.WHEEL) == 4, "wheels swapped");
+        expect(car.put(CarPartKind.SPORTS_WHEEL).size() == 4, "and swapped back");
         expect(car.check(CarPartKind.SPORTS_WHEEL) == Assembly.Problem.ALREADY_IN, "four wheels at most");
         for (CarPartKind part : new CarPartKind[] {CarPartKind.ENGINE_3, CarPartKind.GEARBOX_2, CarPartKind.FUEL_TANK,
                 CarPartKind.CAR_SEATS, CarPartKind.LIGHT_PANELS_2, CarPartKind.CAR_GLASS}) {
-            expect(car.add(part), "adds " + part);
+            expect(car.put(part) != null, "adds " + part);
         }
         expect(car.missing().equals(java.util.List.of(CarPartKind.Slot.LIGHTS)), "only lights missing: " + car.missing());
-        expect(car.add(CarPartKind.CAR_LIGHTS) && car.missing().isEmpty(), "complete without extras");
-        expect(car.add(CarPartKind.TURBO_1), "extras go in after the wheels");
+        expect(car.put(CarPartKind.CAR_LIGHTS) != null && car.missing().isEmpty(), "complete without extras");
+        expect(car.put(CarPartKind.TURBO_1) != null, "extras go in after the wheels");
+        expect(car.check(CarPartKind.FRAME_SEDAN) == Assembly.Problem.ALREADY_IN, "the frame never swaps");
+        expect(car.check(CarPartKind.ENGINE_3) == Assembly.Problem.ALREADY_IN, "the same engine again");
+        expect(car.put(CarPartKind.ENGINE_1).equals(java.util.List.of(CarPartKind.ENGINE_3)), "engine swapped out");
+        car.put(CarPartKind.ENGINE_3);
         expect(car.build().equals(new CarBuild(CarBody.COUPE, 1, 3, 1, 0, 2, 0, 2)), "build is " + car.build());
         expect(car.removeLast() == CarPartKind.TURBO_1 && car.build().turbo() == 0, "last part comes back");
         while (car.removeLast() != null) {
             // take everything out
         }
         expect(car.isEmpty() && car.groups() == 0, "empty again");
+        // Every car that can exist must come apart and go back together as itself.
+        int builds = 0;
+        for (CarBody body : CarBody.values()) {
+            for (int packed = 0; packed < 1 << 14; packed++) {
+                CarBuild build = CarBuild.unpack(body.ordinal() | packed << 4);
+                car.takeApart(build);
+                Assembly again = new Assembly();
+                car.parts().forEach(again::put);
+                expect(car.missing().isEmpty() && car.build().equals(build) && again.build().equals(build)
+                        && again.parts().equals(car.parts()), "round trip of " + build);
+                builds++;
+                if (failed > 5) {
+                    System.exit(1);
+                }
+            }
+        }
+        System.out.println("Took apart and rebuilt " + builds + " cars");
         System.out.println(failed == 0 ? "OK: assembly rules" : failed + " problems");
         System.exit(failed == 0 ? 0 : 1);
     }

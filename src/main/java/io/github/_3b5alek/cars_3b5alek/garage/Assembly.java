@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 public final class Assembly {
     /** Why a part cannot go in. */
     public enum Problem {
-        NONE, FRAME_FIRST, ALREADY_IN, WHEELS_DIFFER, TOO_BIG
+        NONE, FRAME_FIRST, ALREADY_IN, TOO_BIG
     }
 
     private final List<CarPartKind> parts = new ArrayList<>();
@@ -27,31 +27,86 @@ public final class Assembly {
         return parts.isEmpty();
     }
 
+    /**
+     * Whether a part can be used on this car. A part for a place that already holds a different
+     * one is fine: the two are swapped. Only the frame can never be swapped.
+     */
     public Problem check(CarPartKind part) {
         if (parts.isEmpty()) {
             return part.slot == CarPartKind.Slot.FRAME ? Problem.NONE : Problem.FRAME_FIRST;
         }
-        if (count(part.slot) >= part.slot.count) {
+        if (part.slot == CarPartKind.Slot.FRAME) {
             return Problem.ALREADY_IN;
-        }
-        if (part.slot == CarPartKind.Slot.WHEEL) {
-            CarPartKind first = find(CarPartKind.Slot.WHEEL);
-            if (first != null && first != part) {
-                return Problem.WHEELS_DIFFER;
-            }
         }
         if (part.slot == CarPartKind.Slot.STORAGE && part.value > body().maxStorage) {
             return Problem.TOO_BIG;
         }
-        return Problem.NONE;
+        CarPartKind there = find(part.slot);
+        boolean full = count(part.slot) >= part.slot.count;
+        return there == part && full ? Problem.ALREADY_IN : Problem.NONE;
     }
 
-    public boolean add(CarPartKind part) {
+    /**
+     * How many of this item one use takes. All four wheels must be the same kind, so changing
+     * the kind takes as many new wheels as there are old ones.
+     */
+    public int needed(CarPartKind part) {
+        CarPartKind there = find(part.slot);
+        return part.slot == CarPartKind.Slot.WHEEL && there != null && there != part ? count(part.slot) : 1;
+    }
+
+    /** Puts a part in. Returns what came out to make room, or null if it cannot go in. */
+    public @Nullable List<CarPartKind> put(CarPartKind part) {
         if (check(part) != Problem.NONE) {
-            return false;
+            return null;
         }
-        parts.add(part);
-        return true;
+        CarPartKind there = find(part.slot);
+        if (there == null || there == part) {
+            parts.add(part);
+            return List.of();
+        }
+        List<CarPartKind> out = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++) {
+            // The new part takes the old one's place, so the order of taking back stays the same.
+            if (parts.get(i).slot == part.slot) {
+                out.add(parts.set(i, part));
+            }
+        }
+        return out;
+    }
+
+    /** Fills an empty holder with everything a finished car is made of, extras last. */
+    public void takeApart(CarBuild build) {
+        parts.clear();
+        parts.add(of(CarPartKind.Slot.FRAME, build.body().ordinal()));
+        parts.add(of(CarPartKind.Slot.ENGINE, build.engine()));
+        parts.add(of(CarPartKind.Slot.GEARBOX, build.gearbox()));
+        parts.add(CarPartKind.FUEL_TANK);
+        parts.add(CarPartKind.CAR_SEATS);
+        parts.add(of(CarPartKind.Slot.PANELS, build.panels()));
+        parts.add(CarPartKind.CAR_GLASS);
+        parts.add(CarPartKind.CAR_LIGHTS);
+        for (int wheel = 0; wheel < CarPartKind.Slot.WHEEL.count; wheel++) {
+            parts.add(of(CarPartKind.Slot.WHEEL, build.wheels()));
+        }
+        if (build.turbo() > 0) {
+            parts.add(of(CarPartKind.Slot.TURBO, build.turbo()));
+        }
+        if (build.spoiler() > 0) {
+            parts.add(of(CarPartKind.Slot.SPOILER, build.spoiler()));
+        }
+        if (build.storage() > 0) {
+            parts.add(of(CarPartKind.Slot.STORAGE, build.storage()));
+        }
+    }
+
+    private static CarPartKind of(CarPartKind.Slot slot, int value) {
+        for (CarPartKind part : CarPartKind.values()) {
+            if (part.slot == slot && part.value == value) {
+                return part;
+            }
+        }
+        throw new IllegalStateException("No part for " + slot + " " + value);
     }
 
     /** Takes back the part put in last, which can only be the frame once it is alone. */
