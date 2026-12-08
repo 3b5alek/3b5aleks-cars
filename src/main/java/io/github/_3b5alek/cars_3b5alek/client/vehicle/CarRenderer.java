@@ -18,7 +18,8 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Draws a car from its cubes. All colour comes from the corners of each face; the texture is
- * plain white and the game adds the light and shade.
+ * plain white and the game adds the light and shade. Window glass is fully clear, so its faces
+ * are not drawn at all (the mesh still keeps them apart, so the frames around them are complete).
  */
 public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
     private static final Identifier WHITE =
@@ -37,8 +38,6 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE),
                 (pose, buffer) -> draw(mesh.solid(), halfLength, state.lightCoords, pose, buffer));
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(WHITE),
-                (pose, buffer) -> draw(mesh.glass(), halfLength, state.lightCoords, pose, buffer));
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }
