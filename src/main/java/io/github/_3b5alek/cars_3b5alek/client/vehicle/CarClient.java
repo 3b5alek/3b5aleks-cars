@@ -4,7 +4,14 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import net.minecraft.client.Minecraft;
+import io.github._3b5alek.cars_3b5alek.registry.ModMenus;
+import io.github._3b5alek.cars_3b5alek.vehicle.OpenCarScreenPayload;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,6 +35,23 @@ public final class CarClient {
         if (player != null && player.getVehicle() instanceof CarEntity) {
             event.setDistance(Math.max(event.getDistance(), THIRD_PERSON_DISTANCE));
         }
+    }
+
+    /** E while riding a car opens the car's own screen instead of the inventory. */
+    @SubscribeEvent
+    static void carScreen(ScreenEvent.Opening event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && player.getVehicle() instanceof CarEntity
+                && (event.getNewScreen() instanceof InventoryScreen
+                        || event.getNewScreen() instanceof CreativeModeInventoryScreen)) {
+            event.setCanceled(true);
+            ClientPacketDistributor.sendToServer(new OpenCarScreenPayload());
+        }
+    }
+
+    @SubscribeEvent
+    static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.CAR.get(), CarScreen::new);
     }
 
     /** Every car that comes into view gets its engine sound, which stays silent until someone is in it. */

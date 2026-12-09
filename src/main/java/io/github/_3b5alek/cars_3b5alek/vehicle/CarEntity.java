@@ -96,6 +96,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_LIGHTS =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_DOORS =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> DATA_PLATE =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
 
@@ -213,6 +215,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         entityData.define(DATA_BUILD, 0);
         entityData.define(DATA_PLATE, "");
         entityData.define(DATA_LIGHTS, false);
+        entityData.define(DATA_DOORS, false);
         entityData.define(DATA_FUEL_PERCENT, 100);
     }
 
@@ -316,7 +319,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
         ridersSeen = riders;
         doorOpenBefore = doorOpen;
-        float target = doorTimer > 0 ? 1.0F : 0.0F;
+        float target = doorTimer > 0 || this.entityData.get(DATA_DOORS) ? 1.0F : 0.0F;
         doorTimer = Math.max(0, doorTimer - 1);
         doorOpen += Math.max(-0.15F, Math.min(0.15F, target - doorOpen));
     }
@@ -351,6 +354,32 @@ public class CarEntity extends VehicleEntity implements Fueled {
 
     public boolean isLightsOn() {
         return this.entityData.get(DATA_LIGHTS);
+    }
+
+    public boolean areDoorsHeldOpen() {
+        return this.entityData.get(DATA_DOORS);
+    }
+
+    /** The car screen's doors button: holds both doors open, or lets them close. */
+    public void toggleDoors() {
+        this.entityData.set(DATA_DOORS, !areDoorsHeldOpen());
+    }
+
+    /** The boot's contents; the car screen shows its slots. */
+    public net.minecraft.world.Container bootContainer() {
+        return this.storage;
+    }
+
+    /** Rows of boot slots the build gives (0 when the car has no boot). */
+    public int bootRows() {
+        CarBuild build = this.getBuild();
+        return build.storage() > 0 ? Math.min(6, build.storage() * build.body().rowsPerLevel) : 0;
+    }
+
+    /** Opens the car's own screen (the E key while riding): fuel, doors, lights, parts and the boot. */
+    public void openScreen(Player player) {
+        player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new CarMenu(id, inventory, this),
+                this.getDisplayName()), buf -> buf.writeVarInt(this.getId()));
     }
 
     public void toggleLights() {

@@ -1,0 +1,136 @@
+package io.github._3b5alek.cars_3b5alek.vehicle;
+
+import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
+import io.github._3b5alek.cars_3b5alek.registry.ModItems;
+import io.github._3b5alek.cars_3b5alek.registry.ModMenus;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The screen of the car you sit in (E key): a slot to pour a fuel can into the tank, buttons for the
+ * lights and doors, and the boot's slots when the car has a boot. Fuel, parts and the rest are
+ * read from the car itself, which the client already knows.
+ */
+public class CarMenu extends AbstractContainerMenu {
+    public static final int LIGHTS = 0;
+    public static final int DOORS = 1;
+    /** Height above the boot slots, matched by CarScreen. */
+    public static final int HEADER = 78;
+
+    private final @Nullable CarEntity car;
+    private final Container boot;
+    private final SimpleContainer can = new SimpleContainer(1);
+    private final int rows;
+    private boolean pouring;
+
+    /** On the client: the car comes from the entity id the server sent. */
+    public CarMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
+        this(id, inventory, inventory.player.level().getEntity(buf.readVarInt()) instanceof CarEntity car ? car : null);
+    }
+
+    public CarMenu(int id, Inventory inventory, @Nullable CarEntity car) {
+        super(ModMenus.CAR.get(), id);
+        this.car = car;
+        this.rows = car == null ? 0 : car.bootRows();
+        // The client has no boot contents of its own; the server's are synced into these slots.
+        this.boot = car != null && !car.level().isClientSide() ? car.bootContainer() : new SimpleContainer(rows * 9);
+        this.addSlot(new Slot(can, 0, 150, 16) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.is(ModItems.FUEL_CAN.get());
+            }
+        });
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < 9; column++) {
+                this.addSlot(new Slot(boot, row * 9 + column, 8 + column * 18, HEADER + row * 18));
+            }
+        }
+        this.addStandardInventorySlots(inventory, 8, imageHeight() - 82);
+    }
+
+    public @Nullable CarEntity car() {
+        return car;
+    }
+
+    public int rows() {
+        return rows;
+    }
+
+    public int imageHeight() {
+        return HEADER + rows * 18 + 97;
+    }
+
+    @Override
+    public void slotsChanged(Container changed) {
+        super.slotsChanged(changed);
+        if (changed == can && !pouring && car != null && !car.level().isClientSide()) {
+            ItemStack stack = can.getItem(0);
+            if (stack.is(ModItems.FUEL_CAN.get())) {
+                int used = car.addFuel(FuelCanItem.amount(stack));
+                if (used > 0) {
+                    pouring = true;
+                    can.setItem(0, FuelCanItem.after(stack, used));
+                    pouring = false;
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (car == null) {
+            return false;
+        }
+        if (id == LIGHTS) {
+            car.toggleLights();
+        } else if (id == DOORS) {
+            car.toggleDoors();
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        // An unpoured can goes back to the player.
+        if (!player.level().isClientSide() && !can.getItem(0).isEmpty()) {
+            net.minecraft.world.Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), can.removeItemNoUpdate(0));
+        }
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = this.slots.get(index);
+        if (!slot.hasItem()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = slot.getItem();
+        ItemStack before = stack.copy();
+        int own = 1 + rows * 9;
+        boolean moved = index < own ? this.moveItemStackTo(stack, own, this.slots.size(), true)
+                : this.moveItemStackTo(stack, 1, own, false);
+        if (!moved) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        return before;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return car != null && !car.isRemoved() && player.getVehicle() == car;
+    }
+}

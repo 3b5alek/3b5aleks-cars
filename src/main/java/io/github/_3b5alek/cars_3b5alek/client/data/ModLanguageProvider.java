@@ -82,6 +82,14 @@ public class ModLanguageProvider extends LanguageProvider {
         add("pump." + CarsMod.MODID + ".dry", "Nothing to pump below (or nowhere to send it). Pump holds %s buckets");
         add("tank." + CarsMod.MODID + ".holds", "Tank holds %s of %s buckets of fuel");
         add("gui." + CarsMod.MODID + ".tank", "Tank");
+        add("gui." + CarsMod.MODID + ".car.fuel", "Fuel (pour a can into the slot)");
+        add("gui." + CarsMod.MODID + ".car.parts1", "Engine %s  Gearbox %s  Turbo %s");
+        add("gui." + CarsMod.MODID + ".car.parts2", "Wheels %s  Tank %s  Panels %s");
+        add("gui." + CarsMod.MODID + ".car.lights.on", "Lights: on");
+        add("gui." + CarsMod.MODID + ".car.lights.off", "Lights: off");
+        add("gui." + CarsMod.MODID + ".car.doors.open", "Doors: open");
+        add("gui." + CarsMod.MODID + ".car.doors.closed", "Doors: closed");
+        add("gui." + CarsMod.MODID + ".car.no_boot", "This car has no boot");
         add("gui." + CarsMod.MODID + ".pump.pumping", "Pumping");
         add("gui." + CarsMod.MODID + ".pump.dry", "Nothing to pump, or no room");
         add("gui." + CarsMod.MODID + ".pump.stopped", "Stopped by redstone");

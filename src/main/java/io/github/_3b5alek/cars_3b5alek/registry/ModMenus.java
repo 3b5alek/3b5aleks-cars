@@ -3,6 +3,7 @@ package io.github._3b5alek.cars_3b5alek.registry;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.GarageMenu;
 import io.github._3b5alek.cars_3b5alek.fuel.FluidPumpMenu;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarMenu;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelRefineryMenu;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationMenu;
 import net.minecraft.core.registries.Registries;
@@ -27,6 +28,9 @@ public final class ModMenus {
             MENUS.register("fluid_pump", () -> new MenuType<>(FluidPumpMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<FuelStationMenu>> FUEL_STATION =
             MENUS.register("fuel_station", () -> new MenuType<>(FuelStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<CarMenu>> CAR =
+            MENUS.register("car", () -> IMenuTypeExtension.create((id, inventory, buf) -> new CarMenu(id, inventory, buf)));
 
     private ModMenus() {
     }

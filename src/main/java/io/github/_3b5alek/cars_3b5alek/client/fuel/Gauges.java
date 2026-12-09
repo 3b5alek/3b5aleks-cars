@@ -7,17 +7,17 @@ import net.minecraft.world.inventory.Slot;
 import java.util.List;
 
 /** Drawing the fuel screens share: the plain grey panel, slot boxes, and tank gauges with a percent. */
-final class Gauges {
+public final class Gauges {
     private Gauges() {
     }
 
-    static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+    public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, 0xFF000000);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFFFFFFF);
         g.fill(x + 2, y + 2, x + w - 1, y + h - 1, 0xFFC6C6C6);
     }
 
-    static void slots(GuiGraphicsExtractor g, int x, int y, List<Slot> slots) {
+    public static void slots(GuiGraphicsExtractor g, int x, int y, List<Slot> slots) {
         for (Slot slot : slots) {
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, 0xFF555555);
             g.fill(x + slot.x, y + slot.y, x + slot.x + 17, y + slot.y + 17, 0xFFFFFFFF);
@@ -26,7 +26,7 @@ final class Gauges {
     }
 
     /** A tank gauge 16 wide and {@code height} tall filled from the bottom, with its percent under it. */
-    static void gauge(GuiGraphicsExtractor g, Font font, int x, int y, int height, int value, int max, int colour,
+    public static void gauge(GuiGraphicsExtractor g, Font font, int x, int y, int height, int value, int max, int colour,
             int shine, Component label) {
         g.fill(x, y, x + 16, y + height + 2, 0xFF555555);
         g.fill(x + 1, y + 1, x + 15, y + height + 1, 0xFF2A2A30);
@@ -41,7 +41,7 @@ final class Gauges {
     }
 
     /** A wide bar with the percent inside it, filled from the left. */
-    static void bar(GuiGraphicsExtractor g, Font font, int x, int y, int width, int value, int max, int colour) {
+    public static void bar(GuiGraphicsExtractor g, Font font, int x, int y, int width, int value, int max, int colour) {
         g.fill(x, y, x + width, y + 14, 0xFF555555);
         g.fill(x + 1, y + 1, x + width - 1, y + 13, 0xFF2A2A30);
         int filled = (width - 2) * Math.min(value, max) / Math.max(max, 1);
