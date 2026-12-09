@@ -57,7 +57,48 @@ public final class CarModels {
     }
 
     /** A car on the road: everything that stays still, and its wheels. */
-    record Driving(CarMesh body, CarMesh lamps, List<Wheel> wheels, List<Door> doors) {
+    record Driving(CarMesh body, CarMesh lamps, List<Wheel> wheels, List<Door> doors, List<float[]> heads) {
+    }
+
+    /**
+     * The middle of each headlight, in grid units: the lamp faces that look forward at the front
+     * of the car, split into the left and the right one. Bikes have just one.
+     */
+    private static List<float[]> heads(CarMesh lamps, int centre) {
+        float[][] sum = new float[2][4];
+        int front = Integer.MAX_VALUE;
+        for (CarMesh.Quad quad : lamps.solid()) {
+            if (quad.nz() < 0) {
+                front = Math.min(front, quad.corners()[2]);
+            }
+        }
+        for (CarMesh.Quad quad : lamps.solid()) {
+            int[] c = quad.corners();
+            // Only the lamps at the nose: rear lamps face backward, side markers sideways.
+            if (quad.nz() >= 0 || c[2] > front + 3) {
+                continue;
+            }
+            float x = (c[0] + c[3] + c[6] + c[9]) / 4.0F;
+            float y = (c[1] + c[4] + c[7] + c[10]) / 4.0F;
+            float area = Math.abs((c[3] - c[0]) + (c[6] - c[0])) * Math.abs((c[4] - c[1]) + (c[7] - c[1])) + 1;
+            float[] side = sum[x < centre ? 0 : 1];
+            side[0] += x * area;
+            side[1] += y * area;
+            side[2] += c[2] * area;
+            side[3] += area;
+        }
+        List<float[]> heads = new ArrayList<>(2);
+        for (float[] side : sum) {
+            if (side[3] > 0) {
+                heads.add(new float[] {side[0] / side[3], side[1] / side[3], side[2] / side[3]});
+            }
+        }
+        // Two halves of one lamp in the middle (a bike) are one light.
+        if (heads.size() == 2 && Math.abs(heads.get(0)[0] - heads.get(1)[0]) < 4) {
+            float[] a = heads.get(0), b = heads.get(1);
+            return List.of(new float[] {(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2])});
+        }
+        return heads;
     }
 
     /** A door and its hinge: the front edge on the outside, in grid units. */
@@ -81,7 +122,8 @@ public final class CarModels {
                 }
             }
             int apart = CarShape.ALL_WHEELS | CarShape.DOORS | 1 << CarShape.LIGHTS;
-            return new Driving(make(key, ~apart), make(key, 1 << CarShape.LIGHTS), wheels, doors);
+            CarMesh lamps = make(key, 1 << CarShape.LIGHTS);
+            return new Driving(make(key, ~apart), lamps, wheels, doors, heads(lamps, key.body().centreX));
         });
     }
 

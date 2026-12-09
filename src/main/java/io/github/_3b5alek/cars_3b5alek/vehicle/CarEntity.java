@@ -151,6 +151,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
     /** Server only: the invisible light blocks this car's headlights have placed on the road. */
     /** The headlight glow this game has put on the road (client only). */
     private final java.util.Map<BlockPos, Long> beams = new java.util.HashMap<>();
+    /** Where the headlight light was last worked out from, on this player's game. */
+    private @org.jspecify.annotations.Nullable Vec3 beamFrom;
+    private float beamYaw;
 
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
@@ -363,22 +366,35 @@ public class CarEntity extends VehicleEntity implements Fueled {
      * players' games light their own view, and the light follows the car without a delay.
      */
     private void shineHeadlights(Level level) {
+        boolean on = isLightsOn() && !this.isRemoved();
+        // Only work again once the car has moved about a block or turned a little: every change of
+        // light makes the game rebuild the chunks round it.
+        if (on && beamFrom != null && beamFrom.distanceToSqr(this.position()) < 0.6
+                && Math.abs(Mth.wrapDegrees(this.getYRot() - beamYaw)) < 4) {
+            return;
+        }
+        if (!on && beams.isEmpty()) {
+            return;
+        }
+        beamFrom = on ? this.position() : null;
+        beamYaw = this.getYRot();
         java.util.Map<BlockPos, Integer> wanted = new java.util.HashMap<>();
-        if (isLightsOn() && !this.isRemoved()) {
+        if (on) {
             Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
-            // A glow round the car, then the beam: brightest close by, fading with distance.
-            wanted.put(BlockPos.containing(this.getX(), this.getY() + 1, this.getZ()), 11);
-            for (int distance = 2; distance <= 18; distance += 2) {
-                int light = Math.max(6, 15 - distance / 3);
-                BlockPos at = BlockPos.containing(this.getX() + ahead.x * distance, this.getY() + 1,
-                        this.getZ() + ahead.z * distance);
-                // Over a dip or a bump, the light goes where there is room nearest the road.
-                for (int up : new int[] {0, 1, -1, 2}) {
-                    BlockPos spot = at.above(up);
-                    net.minecraft.world.level.block.state.BlockState there = level.getBlockState(spot);
-                    if (there.isAir() || there.is(ModBlocks.HEADLIGHT.get())) {
-                        wanted.merge(spot, light, Math::max);
-                        break;
+            Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+            // A glow round the car, then a cone that widens and fades along the road.
+            wanted.put(BlockPos.containing(this.getX(), this.getY() + 1, this.getZ()), 10);
+            for (int distance = 3; distance <= 27; distance += 3) {
+                int light = Math.max(7, 15 - distance / 4);
+                double half = Math.min(4.5, 0.8 + distance * 0.22);
+                int across = half < 2 ? 0 : half < 3.5 ? 1 : 2;
+                for (int k = -across; k <= across; k++) {
+                    double sx = across == 0 ? 0 : half * k / across;
+                    double x = this.getX() + ahead.x * distance + side.x * sx;
+                    double z = this.getZ() + ahead.z * distance + side.z * sx;
+                    BlockPos spot = roadAirAbove(level, BlockPos.containing(x, this.getY() + 0.5, z));
+                    if (spot != null) {
+                        wanted.merge(spot, k == 0 ? light : light - 1, Math::max);
                     }
                 }
             }
@@ -399,6 +415,19 @@ public class CarEntity extends VehicleEntity implements Fueled {
             }
             beams.put(beam.getKey(), 0L);
         }
+    }
+
+    /** The first empty block just above the ground near {@code at}, where the beam meets the road. */
+    private static @org.jspecify.annotations.Nullable BlockPos roadAirAbove(Level level, BlockPos at) {
+        for (int up = 2; up >= -3; up--) {
+            BlockPos spot = at.above(up);
+            net.minecraft.world.level.block.state.BlockState there = level.getBlockState(spot);
+            boolean free = there.isAir() || there.is(ModBlocks.HEADLIGHT.get());
+            if (free && !level.getBlockState(spot.below()).getCollisionShape(level, spot.below()).isEmpty()) {
+                return spot;
+            }
+        }
+        return null;
     }
 
     public boolean isLightsOn() {

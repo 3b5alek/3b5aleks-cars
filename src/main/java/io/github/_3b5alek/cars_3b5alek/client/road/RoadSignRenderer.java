@@ -59,7 +59,7 @@ public class RoadSignRenderer implements BlockEntityRenderer<RoadSignBlockEntity
         SignLayout.Face face = SignLayout.of(state.design);
         float top = state.wall ? 0.5F + face.height() / 2.0F / SignLayout.UNIT : 1.0F + face.height() / (float) SignLayout.UNIT;
         // Just in front of the pole, or just off the wall.
-        float plane = state.wall ? -0.5F + 0.07F : 1.2F / 16;
+        float plane = state.wall ? -0.5F + 0.07F : 2.4F / 16;
         poseStack.pushPose();
         poseStack.translate(0.5F, 0, 0.5F);
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
@@ -96,7 +96,7 @@ public class RoadSignRenderer implements BlockEntityRenderer<RoadSignBlockEntity
         float[][] corners = {{x, y + h}, {x + w, y + h}, {x + w, y}, {x, y}};
         float[][] uvs = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
         for (int i = 0; i < 4; i++) {
-            float[] uv = uvs[Math.floorMod(i - turns, 4)];
+            float[] uv = uvs[Math.floorMod(i + turns, 4)];
             buffer.addVertex(pose, corners[i][0], corners[i][1], z)
                     .setColor(argb)
                     .setUv(uv[0], uv[1])

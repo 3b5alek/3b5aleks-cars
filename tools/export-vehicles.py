@@ -133,8 +133,10 @@ class Vehicle:
             top = max(y for _, y, _ in saddle) + 1
             first, last = min(z for _, _, z in saddle), max(z for _, _, z in saddle)
             seats = [(self.cx, top, first + 4)]
-            if last - first >= 12:
-                seats.append((self.cx, top, last - 3))
+            # As many riders as the drawing shows; a long saddle alone does not decide it.
+            riders = SADDLE_RIDERS.get(self.id, 2 if last - first >= 12 else 1)
+            if riders == 2:
+                seats.append((self.cx, top, max(first + 9, last - 3)))
         # The driver sits in front, on the left.
         seats.sort(key=lambda s: (s[2], s[0]))
         return seats
@@ -452,6 +454,10 @@ def references(v, plain, found, rng, count=6):
                        for (x, y, z), (r, g, b, a, _) in sorted(cells.items()))
         lines.append(f"{v.id} {' '.join(map(str, spec))} {len(cells)} {hashlib.sha1(text.encode()).hexdigest()}")
     return lines
+
+
+# Saddles whose length alone gives the wrong number of riders (checked against the drawings).
+SADDLE_RIDERS = {"street_bike": 2, "quad": 1}
 
 
 # ---- icons ----------------------------------------------------------------------------------------

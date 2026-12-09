@@ -16,6 +16,8 @@ public class CarRenderState extends EntityRenderState {
     /** How far the front doors are open, 0 to 1. */
     public float door;
     public boolean lights;
+    /** How strongly the headlight beams show in the air: 0 by day, up to 1 at night or in rain. */
+    public float beam;
     public CarBuild build = CarBuild.basic(CarBody.ROADSTER);
     String plate = "";
 }

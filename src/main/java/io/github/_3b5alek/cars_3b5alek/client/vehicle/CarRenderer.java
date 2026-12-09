@@ -50,6 +50,12 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         // The lamps glow when switched on, whatever the daylight.
         submit(car.lamps(), centre, 0, middle, state.lights ? FULL_BRIGHT : state.lightCoords, poseStack, collector);
         submitPlate(state.build, state.plate, middle, 0, state.lightCoords, poseStack, collector);
+        if (state.lights && state.beam > 0.01F) {
+            for (float[] head : car.heads()) {
+                submitBeam(poseStack, collector, (centre - head[0]) / 16.0F, head[1] / 16.0F,
+                        (middle - head[2]) / 16.0F, state.beam);
+            }
+        }
         for (CarModels.Door door : car.doors()) {
             // About the door's front edge, the back of the door swinging outward.
             float hingeX = (centre - door.x()) / 16.0F;
@@ -143,10 +149,45 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         }
     }
 
+    private static final int BEAM_SIDES = 10;
+    private static final float BEAM_LENGTH = 11.0F;
+    private static final float BEAM_WIDE = 2.2F;
+    private static final float BEAM_DROP = 1.1F;
+
+    /**
+     * A headlight's beam seen in the air: a soft cone, brightest at the lamp and fading to nothing,
+     * aimed a little down at the road. Drawn without culling, so the inside shows from the seat.
+     */
+    private static void submitBeam(PoseStack poseStack, SubmitNodeCollector collector, float x, float y, float z,
+            float strength) {
+        int near = (int) (strength * 46) << 24 | 0xFFF4D8;
+        int far = 0x00FFF4D8;
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(WHITE), (pose, buffer) -> {
+            for (int i = 0; i < BEAM_SIDES; i++) {
+                double a0 = Math.PI * 2 * i / BEAM_SIDES;
+                double a1 = Math.PI * 2 * (i + 1) / BEAM_SIDES;
+                // Wider than tall, like a real dipped beam.
+                float[] p0 = {(float) Math.cos(a0), (float) Math.sin(a0) * 0.45F};
+                float[] p1 = {(float) Math.cos(a1), (float) Math.sin(a1) * 0.45F};
+                float r = 0.07F;
+                beamVertex(pose, buffer, x + p0[0] * r, y + p0[1] * r, z, near);
+                beamVertex(pose, buffer, x + p1[0] * r, y + p1[1] * r, z, near);
+                beamVertex(pose, buffer, x + p1[0] * BEAM_WIDE, y - BEAM_DROP + p1[1] * BEAM_WIDE, z + BEAM_LENGTH, far);
+                beamVertex(pose, buffer, x + p0[0] * BEAM_WIDE, y - BEAM_DROP + p0[1] * BEAM_WIDE, z + BEAM_LENGTH, far);
+            }
+        });
+    }
+
+    private static void beamVertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, int argb) {
+        buffer.addVertex(pose, x, y, z).setColor(argb).setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+    }
+
     /** The model is far longer than the box you collide with; without this it vanishes at screen edges. */
     @Override
     protected AABB getBoundingBoxForCulling(CarEntity entity, float partialTicks) {
-        double reach = entity.getBuild().body().length / 32.0;
+        // With the lights on, the beams reach well past the nose.
+        double reach = entity.getBuild().body().length / 32.0 + (entity.isLightsOn() ? 11 : 0);
         return super.getBoundingBoxForCulling(entity, partialTicks).inflate(reach, 1.8, reach);
     }
 
@@ -167,5 +208,16 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         state.steer = entity.getSteer(partialTicks);
         state.door = entity.getDoorOpen(partialTicks);
         state.lights = entity.isLightsOn();
+        if (state.lights) {
+            var level = entity.level();
+            float night = Math.clamp((level.getSkyDarken() - 2) / 7.0F, 0.0F, 1.0F);
+            float rain = level.getRainLevel(partialTicks) * 0.7F;
+            state.beam = Math.max(night, rain);
+            // From the driver's seat the beam's haze would fill the windscreen; the lit road is enough.
+            Minecraft game = Minecraft.getInstance();
+            if (game.player != null && entity.hasPassenger(game.player) && game.options.getCameraType().isFirstPerson()) {
+                state.beam = 0;
+            }
+        }
     }
 }

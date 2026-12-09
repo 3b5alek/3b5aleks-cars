@@ -31,6 +31,7 @@ public record CarMesh(List<Quad> solid, List<Quad> glass) {
         if (cubes.isEmpty()) {
             return mesh;
         }
+        cubes = mesh.smoothGlass(cubes);
         for (int axis = 0; axis < 3; axis++) {
             for (int sign = -1; sign <= 1; sign += 2) {
                 for (int slice = low[axis]; slice <= high[axis]; slice++) {
@@ -90,6 +91,155 @@ public record CarMesh(List<Quad> solid, List<Quad> glass) {
         }
     }
 
+    /** Glass is drawn this clear whatever the model file says (the user asked for clearer glass). */
+    private static final int GLASS_ALPHA = 40;
+    /** Rows of glass longer than this are side windows, not a windscreen. */
+    private static final int PANE_DEPTH = 8;
+
+    /**
+     * Windscreens and rear windows are drawn in the model as stairs of glass cubes, one row per
+     * sixteenth, which from the seat look like bands. Each such staircase, one column at a time,
+     * becomes a single slanted pane from its lowest row to its highest, and its cubes are left out.
+     * Neighbouring columns with the same slope are joined. Upright glass is left as it is.
+     */
+    private Map<Integer, Integer> smoothGlass(Map<Integer, Integer> cubes) {
+        // column (x) -> row (y) -> glass z values
+        Map<Integer, java.util.TreeMap<Integer, java.util.TreeSet<Integer>>> columns = new java.util.TreeMap<>();
+        for (Map.Entry<Integer, Integer> cube : cubes.entrySet()) {
+            if (isGlass(cube.getValue())) {
+                int key = cube.getKey();
+                columns.computeIfAbsent(CarShape.x(key), x -> new java.util.TreeMap<>())
+                        .computeIfAbsent(CarShape.y(key), y -> new java.util.TreeSet<>()).add(CarShape.z(key));
+            }
+        }
+        if (columns.isEmpty()) {
+            return cubes;
+        }
+        Map<Integer, Integer> kept = new java.util.HashMap<>(cubes);
+        // pane shape (y0, y1, outer z at bottom, outer z at top, front?) and colour -> columns using it
+        Map<List<Integer>, java.util.TreeSet<Integer>> panes = new java.util.LinkedHashMap<>();
+        for (var column : columns.entrySet()) {
+            int x = column.getKey();
+            for (int[] run : chains(column.getValue())) {
+                // run: y0, y1, front z bottom, front z top, back z bottom, back z top (back is the last cube)
+                boolean front = run[3] > run[2];
+                boolean back = run[5] < run[4];
+                if (front == back) {
+                    continue;
+                }
+                int colour = 0;
+                // The stretch of each row that belongs to this chain: between the two leaning edges.
+                for (int y = run[0]; y <= run[1]; y++) {
+                    float t = run[1] == run[0] ? 0 : (y - run[0]) / (float) (run[1] - run[0]);
+                    float lo = run[2] + (run[3] - run[2]) * t - 1.5F;
+                    float hi = run[4] + (run[5] - run[4]) * t + 1.5F;
+                    for (int z : column.getValue().get(y)) {
+                        if (z >= lo && z <= hi) {
+                            Integer c = kept.remove(CarShape.key(x, y, z));
+                            if (c != null) {
+                                colour = c;
+                            }
+                        }
+                    }
+                }
+                List<Integer> shape = front
+                        ? List.of(run[0], run[1] + 1, run[2], run[3], 1, colour)
+                        : List.of(run[0], run[1] + 1, run[4] + 1, run[5] + 1, 0, colour);
+                panes.computeIfAbsent(shape, k -> new java.util.TreeSet<>()).add(x);
+            }
+        }
+        for (var pane : panes.entrySet()) {
+            List<Integer> p = pane.getKey();
+            Integer start = null;
+            Integer last = null;
+            for (int x : pane.getValue()) {
+                if (start != null && x != last + 1) {
+                    addPane(p, start, last + 1);
+                    start = null;
+                }
+                if (start == null) {
+                    start = x;
+                }
+                last = x;
+            }
+            addPane(p, start, last + 1);
+        }
+        return kept;
+    }
+
+    /**
+     * Stairs in one column: runs of glass along z, each short and touching a run in the row below.
+     * One row can hold several (a windscreen and a rear window). Each chain is
+     * {y0, y1, front z bottom, front z top, back z bottom, back z top}.
+     */
+    private static List<int[]> chains(java.util.TreeMap<Integer, java.util.TreeSet<Integer>> rows) {
+        List<int[]> found = new ArrayList<>();
+        List<int[]> open = new ArrayList<>();
+        for (var row : rows.entrySet()) {
+            int y = row.getKey();
+            List<int[]> next = new ArrayList<>();
+            for (int[] run : runs(row.getValue())) {
+                boolean pane = run[1] - run[0] + 1 <= PANE_DEPTH;
+                int[] chain = null;
+                for (int[] c : open) {
+                    if (pane && c[1] == y - 1 && run[0] <= c[5] + 3 && run[1] >= c[3] - 3 && !next.contains(c)) {
+                        chain = c;
+                        break;
+                    }
+                }
+                if (chain != null) {
+                    chain[1] = y;
+                    chain[3] = run[0];
+                    chain[5] = run[1];
+                    next.add(chain);
+                } else if (pane) {
+                    next.add(new int[] {y, y, run[0], run[0], run[1], run[1]});
+                }
+            }
+            for (int[] c : open) {
+                if (!next.contains(c) && c[1] > c[0]) {
+                    found.add(c);
+                }
+            }
+            open = next;
+        }
+        for (int[] c : open) {
+            if (c[1] > c[0]) {
+                found.add(c);
+            }
+        }
+        return found;
+    }
+
+    /** The unbroken stretches {first, last} of a row of z values. */
+    private static List<int[]> runs(java.util.TreeSet<Integer> zs) {
+        List<int[]> runs = new ArrayList<>();
+        int[] run = null;
+        for (int z : zs) {
+            if (run != null && z == run[1] + 1) {
+                run[1] = z;
+            } else {
+                run = new int[] {z, z};
+                runs.add(run);
+            }
+        }
+        return runs;
+    }
+
+    /** One slanted pane across columns x0 to x1, its outer face from (y0, zBottom) to (y1, zTop). */
+    private void addPane(List<Integer> p, int x0, int x1) {
+        int y0 = p.get(0);
+        int y1 = p.get(1);
+        int zb = p.get(2);
+        int zt = p.get(3);
+        boolean front = p.get(4) == 1;
+        int[] corners = front
+                ? new int[] {x0, y0, zb, x1, y0, zb, x1, y1, zt, x0, y1, zt}
+                : new int[] {x1, y0, zb, x0, y0, zb, x0, y1, zt, x1, y1, zt};
+        int colour = p.get(5) & 0xFFFFFF | GLASS_ALPHA << 24;
+        glass.add(new Quad(corners, 0, front ? 1 : 1, front ? -1 : 1, colour));
+    }
+
     private static boolean sameColumn(Integer[] column, int from, int count, Integer colour) {
         for (int j = from; j < from + count; j++) {
             if (!colour.equals(column[j])) {
@@ -113,7 +263,11 @@ public record CarMesh(List<Quad> solid, List<Quad> glass) {
         }
         int[] normal = new int[3];
         normal[axis] = sign;
-        (isGlass(colour) ? glass : solid).add(new Quad(corners, normal[0], normal[1], normal[2], colour));
+        if (isGlass(colour)) {
+            glass.add(new Quad(corners, normal[0], normal[1], normal[2], colour & 0xFFFFFF | GLASS_ALPHA << 24));
+        } else {
+            solid.add(new Quad(corners, normal[0], normal[1], normal[2], colour));
+        }
     }
 
     private static boolean isGlass(int argb) {
