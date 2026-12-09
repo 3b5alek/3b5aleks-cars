@@ -2,6 +2,7 @@ package io.github._3b5alek.cars_3b5alek.client.data;
 
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.MachineBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.TankValveBlock;
 import net.minecraft.world.level.block.Block;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
@@ -114,7 +115,15 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.FUEL_BUCKET.get(), ModelTemplates.FLAT_ITEM);
         machine(blockModels, ModBlocks.FLUID_PUMP.get(), "fluid_pump");
         machine(blockModels, ModBlocks.FUEL_REFINERY.get(), "fuel_refinery");
-        machine(blockModels, ModBlocks.FUEL_DRUM.get(), "fuel_drum");
+        Block tankBlock = ModBlocks.STORAGE_TANK.get();
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(tankBlock,
+                BlockModelGenerators.plainVariant(id("block/storage_tank"))));
+        blockModels.registerSimpleItemModel(tankBlock, id("block/storage_tank"));
+        Block valve = ModBlocks.TANK_VALVE.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(valve).with(
+                PropertyDispatch.initial(TankValveBlock.FACING, TankValveBlock.OUTPUT).generate((facing, output) ->
+                        turned(id("block/tank_valve_" + (output ? "out" : "in")), facing))));
+        blockModels.registerSimpleItemModel(valve, id("block/tank_valve_in"));
         pipe(blockModels);
         station(blockModels);
         // Invisible: the creative tab draws its headings over these.

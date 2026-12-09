@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,output=false": {
+      "model": "cars_3b5alek:block/tank_valve_in",
+      "y": 90
+    },
+    "facing=east,output=true": {
+      "model": "cars_3b5alek:block/tank_valve_out",
+      "y": 90
+    },
+    "facing=north,output=false": {
+      "model": "cars_3b5alek:block/tank_valve_in"
+    },
+    "facing=north,output=true": {
+      "model": "cars_3b5alek:block/tank_valve_out"
+    },
+    "facing=south,output=false": {
+      "model": "cars_3b5alek:block/tank_valve_in",
+      "y": 180
+    },
+    "facing=south,output=true": {
+      "model": "cars_3b5alek:block/tank_valve_out",
+      "y": 180
+    },
+    "facing=west,output=false": {
+      "model": "cars_3b5alek:block/tank_valve_in",
+      "y": 270
+    },
+    "facing=west,output=true": {
+      "model": "cars_3b5alek:block/tank_valve_out",
+      "y": 270
+    }
+  }
+}

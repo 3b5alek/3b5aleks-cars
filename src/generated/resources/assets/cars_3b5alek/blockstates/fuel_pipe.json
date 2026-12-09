@@ -25,15 +25,6 @@
     {
       "apply": {
         "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "x": 90
-      },
-      "when": {
-        "up": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_arm",
         "x": 270
       },
       "when": {
@@ -56,6 +47,15 @@
       },
       "when": {
         "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_arm",
+        "x": 90
+      },
+      "when": {
+        "up": "true"
       }
     }
   ]

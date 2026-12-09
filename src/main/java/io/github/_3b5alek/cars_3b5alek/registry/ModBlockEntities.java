@@ -3,7 +3,7 @@ package io.github._3b5alek.cars_3b5alek.registry;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlockEntity;
 import io.github._3b5alek.cars_3b5alek.fuel.FluidPumpBlockEntity;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelDrumBlockEntity;
+import io.github._3b5alek.cars_3b5alek.fuel.StorageTankBlockEntity;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelRefineryBlockEntity;
 import io.github._3b5alek.cars_3b5alek.garage.GarageBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -27,9 +27,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelRefineryBlockEntity>> FUEL_REFINERY =
             BLOCK_ENTITIES.register("fuel_refinery",
                     () -> new BlockEntityType<>(FuelRefineryBlockEntity::new, ModBlocks.FUEL_REFINERY.get()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelDrumBlockEntity>> FUEL_DRUM =
-            BLOCK_ENTITIES.register("fuel_drum",
-                    () -> new BlockEntityType<>(FuelDrumBlockEntity::new, ModBlocks.FUEL_DRUM.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageTankBlockEntity>> STORAGE_TANK =
+            BLOCK_ENTITIES.register("storage_tank",
+                    () -> new BlockEntityType<>(StorageTankBlockEntity::new, ModBlocks.STORAGE_TANK.get(),
+                            ModBlocks.TANK_VALVE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelStationBlockEntity>> FUEL_STATION =
             BLOCK_ENTITIES.register("fuel_station",
                     () -> new BlockEntityType<>(FuelStationBlockEntity::new, ModBlocks.FUEL_STATION.get()));

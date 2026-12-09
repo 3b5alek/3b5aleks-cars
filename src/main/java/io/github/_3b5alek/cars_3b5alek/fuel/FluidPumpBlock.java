@@ -1,7 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.fuel;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.fluid.PipeConnectable;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -16,7 +15,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /** Stands over an oil or lava pool and draws it up through a tube; pipes carry it away. */
-public class FluidPumpBlock extends MachineBlock implements PipeConnectable {
+public class FluidPumpBlock extends MachineBlock {
     public FluidPumpBlock(Properties properties) {
         super(properties);
     }

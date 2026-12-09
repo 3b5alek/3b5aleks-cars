@@ -10,7 +10,8 @@
     "cars_3b5alek:fluid_pump",
     "cars_3b5alek:fuel_refinery",
     "cars_3b5alek:fuel_pipe",
-    "cars_3b5alek:fuel_drum",
+    "cars_3b5alek:storage_tank",
+    "cars_3b5alek:tank_valve",
     "cars_3b5alek:fuel_station"
   ]
 }

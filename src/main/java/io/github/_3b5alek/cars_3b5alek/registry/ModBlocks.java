@@ -4,7 +4,8 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
 import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
 import io.github._3b5alek.cars_3b5alek.fuel.FluidPumpBlock;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelDrumBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.StorageTankBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.TankValveBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelRefineryBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelPipeBlock;
 import io.github._3b5alek.cars_3b5alek.garage.GarageBenchBlock;
@@ -52,8 +53,10 @@ public final class ModBlocks {
             BLOCKS.registerBlock("fluid_pump", FluidPumpBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelRefineryBlock> FUEL_REFINERY =
             BLOCKS.registerBlock("fuel_refinery", FuelRefineryBlock::new, ModBlocks::machineProperties);
-    public static final DeferredBlock<FuelDrumBlock> FUEL_DRUM =
-            BLOCKS.registerBlock("fuel_drum", FuelDrumBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<StorageTankBlock> STORAGE_TANK =
+            BLOCKS.registerBlock("storage_tank", StorageTankBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<TankValveBlock> TANK_VALVE =
+            BLOCKS.registerBlock("tank_valve", TankValveBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelPipeBlock> FUEL_PIPE =
             BLOCKS.registerBlock("fuel_pipe", FuelPipeBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelStationBlock> FUEL_STATION =

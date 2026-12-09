@@ -2,7 +2,7 @@ package io.github._3b5alek.cars_3b5alek.fuel;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fluid.FluidNet;
-import io.github._3b5alek.cars_3b5alek.fluid.FluidPort;
+import io.github._3b5alek.cars_3b5alek.fluid.Tank;
 import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
@@ -23,13 +23,17 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import java.util.List;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Four slots: an oil bucket, a lava bucket, empty buckets and the fuel bucket that comes out. Three
  * inner tanks hold oil, lava and fuel in millibuckets. Every second it uses 50 oil and 5 lava for 50
  * fuel, so a bucket of fuel takes twenty seconds and a tenth of a bucket of lava.
  */
-public class FuelRefineryBlockEntity extends BaseContainerBlockEntity implements FluidPort {
+public class FuelRefineryBlockEntity extends BaseContainerBlockEntity {
     public static final int OIL_SLOT = 0;
     public static final int LAVA_SLOT = 1;
     public static final int EMPTY_SLOT = 2;
@@ -44,9 +48,12 @@ public class FuelRefineryBlockEntity extends BaseContainerBlockEntity implements
     private static final int STEP = 20;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-    private int oil;
-    private int lava;
-    private int fuel;
+    private final Tank oil = new Tank(OIL_MAX, f -> f.isSame(ModFluids.OIL.get()), this::setChanged);
+    private final Tank lava = new Tank(LAVA_MAX, f -> f.isSame(Fluids.LAVA), this::setChanged);
+    private final Tank fuel = new Tank(FUEL_MAX, f -> f.isSame(ModFluids.FUEL.get()), this::setChanged);
+    private final ResourceHandler<FluidResource> inlets =
+            Tank.group(List.of(oil.view(true, false), lava.view(true, false)));
+    private final ResourceHandler<FluidResource> outlet = fuel.view(false, true);
     private int progress;
 
     /** For the screen: oil, lava, fuel and progress. */
@@ -54,9 +61,9 @@ public class FuelRefineryBlockEntity extends BaseContainerBlockEntity implements
         @Override
         public int get(int index) {
             return switch (index) {
-                case 0 -> oil;
-                case 1 -> lava;
-                case 2 -> fuel;
+                case 0 -> oil.amount();
+                case 1 -> lava.amount();
+                case 2 -> fuel.amount();
                 default -> progress * 100 / STEP;
             };
         }
@@ -84,81 +91,62 @@ public class FuelRefineryBlockEntity extends BaseContainerBlockEntity implements
         };
     }
 
-    /** Oil and lava come in through the two sides, left and right of the front. */
-    @Override
-    public int receive(Fluid fluid, int amount, Direction face) {
+    /** Oil and lava come in through the two sides, left and right of the front; fuel leaves from the back. */
+    public @Nullable ResourceHandler<FluidResource> handler(@Nullable Direction side) {
+        if (side == null) {
+            return null;
+        }
         Direction front = getBlockState().getValue(MachineBlock.FACING);
-        if (face != front.getClockWise() && face != front.getCounterClockWise()) {
-            return 0;
+        if (side == front.getClockWise() || side == front.getCounterClockWise()) {
+            return inlets;
         }
-        int used;
-        if (fluid.isSame(ModFluids.OIL.get())) {
-            used = Math.clamp(OIL_MAX - oil, 0, amount);
-            oil += used;
-        } else if (fluid.isSame(Fluids.LAVA)) {
-            used = Math.clamp(LAVA_MAX - lava, 0, amount);
-            lava += used;
-        } else {
-            return 0;
-        }
-        setChanged();
-        return used;
+        return side == front.getOpposite() ? outlet : null;
     }
 
     void tick(Level level, BlockPos pos, long time) {
-        boolean changed = emptyBucket(OIL_SLOT, OIL_MAX - oil, true) | emptyBucket(LAVA_SLOT, LAVA_MAX - lava, false);
-        if (oil >= OIL_USE && lava >= LAVA_USE && fuel + OIL_USE <= FUEL_MAX) {
+        emptyBucket(OIL_SLOT, oil, ModFluids.OIL.get());
+        emptyBucket(LAVA_SLOT, lava, Fluids.LAVA);
+        if (oil.amount() >= OIL_USE && lava.amount() >= LAVA_USE && fuel.amount() + OIL_USE <= FUEL_MAX) {
             if (++progress >= STEP) {
                 progress = 0;
-                oil -= OIL_USE;
-                lava -= LAVA_USE;
-                fuel += OIL_USE;
-                changed = true;
+                oil.remove(OIL_USE);
+                lava.remove(LAVA_USE);
+                fuel.add(ModFluids.FUEL.get(), OIL_USE);
             }
         } else {
             progress = 0;
         }
-        if (fuel >= 1000 && items.get(FUEL_SLOT).isEmpty() && items.get(EMPTY_SLOT).is(Items.BUCKET)) {
+        if (fuel.amount() >= 1000 && items.get(FUEL_SLOT).isEmpty() && items.get(EMPTY_SLOT).is(Items.BUCKET)) {
             items.get(EMPTY_SLOT).shrink(1);
             items.set(FUEL_SLOT, new ItemStack(ModItems.FUEL_BUCKET.get()));
-            fuel -= 1000;
-            changed = true;
+            fuel.remove(1000);
         }
-        if (fuel > 0 && time % 20 == 0) {
+        if (fuel.amount() > 0 && time % 4 == 0) {
             Direction back = getBlockState().getValue(MachineBlock.FACING).getOpposite();
-            int moved = FluidNet.push(level, pos, back, ModFluids.FUEL.get(), Math.min(fuel, 1000));
+            int moved = FluidNet.push(level, pos, back, ModFluids.FUEL.get(), Math.min(fuel.amount(), 400), false);
             if (moved > 0) {
-                fuel -= moved;
-                changed = true;
+                fuel.remove(moved);
             }
-        }
-        if (changed) {
-            setChanged();
         }
     }
 
     /** A full bucket in its slot is poured into the tank; the empty one goes to the empties slot. */
-    private boolean emptyBucket(int slot, int room, boolean isOil) {
+    private void emptyBucket(int slot, Tank tank, Fluid fluid) {
         ItemStack bucket = items.get(slot);
-        if (bucket.isEmpty() || room < 1000) {
-            return false;
+        if (bucket.isEmpty() || tank.capacity() - tank.amount() < 1000) {
+            return;
         }
         ItemStack empties = items.get(EMPTY_SLOT);
         if (!empties.isEmpty() && (!empties.is(Items.BUCKET) || empties.getCount() >= empties.getMaxStackSize())) {
-            return false;
+            return;
         }
         bucket.shrink(1);
-        if (isOil) {
-            oil += 1000;
-        } else {
-            lava += 1000;
-        }
+        tank.add(fluid, 1000);
         if (empties.isEmpty()) {
             items.set(EMPTY_SLOT, new ItemStack(Items.BUCKET));
         } else {
             empties.grow(1);
         }
-        return true;
     }
 
     @Override
@@ -195,9 +183,9 @@ public class FuelRefineryBlockEntity extends BaseContainerBlockEntity implements
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, items);
-        output.putInt("Oil", oil);
-        output.putInt("Lava", lava);
-        output.putInt("Fuel", fuel);
+        oil.serialize(output.child("Oil"));
+        lava.serialize(output.child("Lava"));
+        fuel.serialize(output.child("Fuel"));
         output.putInt("Progress", progress);
     }
 
@@ -206,9 +194,9 @@ public class FuelRefineryBlockEntity extends BaseContainerBlockEntity implements
         super.loadAdditional(input);
         items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
-        oil = input.getIntOr("Oil", 0);
-        lava = input.getIntOr("Lava", 0);
-        fuel = input.getIntOr("Fuel", 0);
+        input.child("Oil").ifPresent(oil::deserialize);
+        input.child("Lava").ifPresent(lava::deserialize);
+        input.child("Fuel").ifPresent(fuel::deserialize);
         progress = input.getIntOr("Progress", 0);
     }
 }

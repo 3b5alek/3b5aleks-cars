@@ -1,13 +1,15 @@
 package io.github._3b5alek.cars_3b5alek.fuel;
 
-import io.github._3b5alek.cars_3b5alek.fluid.PipeConnectable;
+import io.github._3b5alek.cars_3b5alek.fluid.FluidNet;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.redstone.Orientation;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -19,7 +21,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A pipe: it joins to pipes and fuel blocks beside it, which the shape shows. */
-public class FuelPipeBlock extends Block implements PipeConnectable {
+public class FuelPipeBlock extends Block {
     public static final Map<Direction, BooleanProperty> ARMS = Map.of(
             Direction.NORTH, BooleanProperty.create("north"), Direction.EAST, BooleanProperty.create("east"),
             Direction.SOUTH, BooleanProperty.create("south"), Direction.WEST, BooleanProperty.create("west"),
@@ -45,21 +47,42 @@ public class FuelPipeBlock extends Block implements PipeConnectable {
         return connected(this.defaultBlockState(), context.getLevel(), context.getClickedPos());
     }
 
+    /** Beside a pipe the arm is certain; beside nothing it goes; machines are decided in neighborChanged. */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
             Direction side, BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
-        return state.setValue(ARMS.get(side), joins(neighbour));
+        if (neighbour.getBlock() instanceof FuelPipeBlock) {
+            return state.setValue(ARMS.get(side), true);
+        }
+        return neighbour.isAir() ? state.setValue(ARMS.get(side), false) : state;
     }
 
-    private BlockState connected(BlockState state, LevelAccessor level, BlockPos pos) {
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation from,
+            boolean moved) {
+        BlockState now = connected(state, level, pos);
+        if (now != state) {
+            level.setBlock(pos, now, 2);
+        }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        BlockState now = connected(state, level, pos);
+        if (now != state) {
+            level.setBlock(pos, now, 2);
+        }
+    }
+
+    /** An arm toward a pipe, or toward any block with a fluid handler on the face that touches this pipe. */
+    private BlockState connected(BlockState state, Level level, BlockPos pos) {
         for (Map.Entry<Direction, BooleanProperty> arm : ARMS.entrySet()) {
-            state = state.setValue(arm.getValue(), joins(level.getBlockState(pos.relative(arm.getKey()))));
+            BlockPos next = pos.relative(arm.getKey());
+            boolean joins = level.getBlockState(next).getBlock() instanceof FuelPipeBlock
+                    || FluidNet.handlerAt(level, next, arm.getKey().getOpposite()) != null;
+            state = state.setValue(arm.getValue(), joins);
         }
         return state;
-    }
-
-    private static boolean joins(BlockState other) {
-        return other.getBlock() instanceof PipeConnectable;
     }
 
     @Override

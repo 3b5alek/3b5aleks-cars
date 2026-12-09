@@ -76,8 +76,10 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("fluid_pump", ModBlocks.FLUID_PUMP);
     public static final DeferredItem<BlockItem> FUEL_REFINERY =
             ITEMS.registerSimpleBlockItem("fuel_refinery", ModBlocks.FUEL_REFINERY);
-    public static final DeferredItem<BlockItem> FUEL_DRUM =
-            ITEMS.registerSimpleBlockItem("fuel_drum", ModBlocks.FUEL_DRUM);
+    public static final DeferredItem<BlockItem> STORAGE_TANK =
+            ITEMS.registerSimpleBlockItem("storage_tank", ModBlocks.STORAGE_TANK);
+    public static final DeferredItem<BlockItem> TANK_VALVE =
+            ITEMS.registerSimpleBlockItem("tank_valve", ModBlocks.TANK_VALVE);
     public static final DeferredItem<BlockItem> FUEL_PIPE =
             ITEMS.registerSimpleBlockItem("fuel_pipe", ModBlocks.FUEL_PIPE);
     public static final DeferredItem<BlockItem> FUEL_STATION =

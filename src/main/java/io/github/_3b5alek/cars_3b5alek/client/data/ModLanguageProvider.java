@@ -70,10 +70,14 @@ public class ModLanguageProvider extends LanguageProvider {
         add("block." + CarsMod.MODID + ".fluid_pump", "Fluid Pump");
         add("block." + CarsMod.MODID + ".fuel_refinery", "Fuel Refinery");
         add("block." + CarsMod.MODID + ".fuel_pipe", "Fuel Pipe");
-        add("block." + CarsMod.MODID + ".fuel_drum", "Storage Drum");
+        add("block." + CarsMod.MODID + ".storage_tank", "Storage Tank");
+        add("block." + CarsMod.MODID + ".tank_valve", "Tank Valve");
+        add("tank." + CarsMod.MODID + ".incomplete", "Not a full tank yet: fill a box up to 5 wide and 16 tall with tank blocks");
+        add("valve." + CarsMod.MODID + ".in", "Valve: fuel goes IN");
+        add("valve." + CarsMod.MODID + ".out", "Valve: fuel goes OUT");
         add("pump." + CarsMod.MODID + ".working", "Pump holds %s buckets");
-        add("pump." + CarsMod.MODID + ".dry", "No oil or lava below! Pump holds %s buckets");
-        add("tank." + CarsMod.MODID + ".holds", "Tank: %s of %s buckets of fuel");
+        add("pump." + CarsMod.MODID + ".dry", "Nothing to pump below (or nowhere to send it). Pump holds %s buckets");
+        add("tank." + CarsMod.MODID + ".holds", "Tank holds %s of %s buckets of fuel");
         add("gui." + CarsMod.MODID + ".oil", "Oil");
         add("gui." + CarsMod.MODID + ".lava", "Lava");
         add("gui." + CarsMod.MODID + ".fuel", "Fuel");

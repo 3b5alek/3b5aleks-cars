@@ -2,11 +2,10 @@ package io.github._3b5alek.cars_3b5alek.fuel;
 
 import io.github._3b5alek.cars_3b5alek.fluid.FluidNet;
 import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
+import io.github._3b5alek.cars_3b5alek.fluid.Tank;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,20 +15,26 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Takes one source block of oil or lava from the pool under it every four seconds. The pool does
- * not fill up again, so it runs out. What it holds goes to any pipe beside it.
+ * Like BuildCraft's pump: it lowers a tube to a pool of oil or lava and draws one source block
+ * every five seconds, but only when something connected can take the whole bucket (so a pump with
+ * no pipe, or a full pipeline, leaves the pool alone), and not while a redstone signal is on. It
+ * holds one bucket and pushes it out of its left, right and back faces; the pool does not refill.
  */
 public class FluidPumpBlockEntity extends BlockEntity {
-    private static final int TICKS_PER_BUCKET = 80;
-    private static final int CAPACITY = 4000;
+    private static final int TICKS_PER_BUCKET = 100;
+    private static final int BUCKET = 1000;
     /** How far down the tube reaches, and how far around the pool it looks for a source. */
     private static final int DEPTH = 40;
     private static final int AROUND = 4;
 
-    private Fluid fluid = Fluids.EMPTY;
-    private int amount;
+    private final Tank tank = new Tank(BUCKET, fluid -> fluid.isSame(ModFluids.OIL.get()) || fluid.isSame(Fluids.LAVA),
+            this::setChanged);
+    private final ResourceHandler<FluidResource> out = tank.view(false, true);
     private boolean source;
 
     public FluidPumpBlockEntity(BlockPos pos, BlockState state) {
@@ -37,45 +42,54 @@ public class FluidPumpBlockEntity extends BlockEntity {
     }
 
     public int amount() {
-        return amount;
+        return tank.amount();
     }
 
     public boolean hasSource() {
         return source;
     }
 
+    /** Left, right and back of the front, where the pump shows its pipe stubs. */
+    public @Nullable ResourceHandler<FluidResource> handler(@Nullable Direction side) {
+        if (side == null || side.getAxis().isVertical()) {
+            return null;
+        }
+        Direction front = getBlockState().getValue(MachineBlock.FACING);
+        return side == front ? null : out;
+    }
+
     void tick(Level level, BlockPos pos) {
         long time = level.getGameTime();
-        if (time % TICKS_PER_BUCKET == 0 && amount + 1000 <= CAPACITY) {
+        if (tank.amount() == 0 && time % TICKS_PER_BUCKET == 0 && !level.hasNeighborSignal(pos)) {
             BlockPos found = findSource(level, pos);
             source = found != null;
             if (found != null) {
                 Fluid taken = level.getFluidState(found).getType();
                 Fluid kind = taken.isSame(Fluids.LAVA) ? Fluids.LAVA : ModFluids.OIL.get();
-                if (amount == 0 || kind == fluid) {
+                if (flow(level, pos, kind, BUCKET, true) >= BUCKET) {
                     level.setBlock(found, Blocks.AIR.defaultBlockState(), 3);
-                    fluid = kind;
-                    amount += 1000;
-                    setChanged();
+                    tank.add(kind, BUCKET);
                 }
             }
         }
-        if (amount > 0 && time % 20 == 0) {
-            int moved = 0;
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                moved += FluidNet.push(level, pos, side, fluid, Math.min(amount - moved, 1000 - moved));
-                if (moved >= 1000 || moved >= amount) {
-                    break;
-                }
-            }
+        if (tank.amount() > 0 && time % 4 == 0) {
+            int moved = flow(level, pos, tank.fluid(), Math.min(tank.amount(), 400), false);
             if (moved > 0) {
-                amount -= moved;
-                if (amount == 0) {
-                    fluid = Fluids.EMPTY;
-                }
-                setChanged();
+                tank.remove(moved);
             }
         }
+    }
+
+    /** Pushes out of the three faces; with simulate, only says how much would be taken. */
+    private int flow(Level level, BlockPos pos, Fluid fluid, int amount, boolean simulate) {
+        Direction front = getBlockState().getValue(MachineBlock.FACING);
+        int moved = 0;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (side != front && moved < amount) {
+                moved += FluidNet.push(level, pos, side, fluid, amount - moved, simulate);
+            }
+        }
+        return moved;
     }
 
     private static boolean isPool(FluidState state) {
@@ -83,7 +97,7 @@ public class FluidPumpBlockEntity extends BlockEntity {
     }
 
     /** Down the tube to the pool, then the nearest source block around the spot where it enters. */
-    private static BlockPos findSource(Level level, BlockPos pump) {
+    private static @Nullable BlockPos findSource(Level level, BlockPos pump) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int dy = 1; dy <= DEPTH; dy++) {
             at.set(pump.getX(), pump.getY() - dy, pump.getZ());
@@ -98,7 +112,7 @@ public class FluidPumpBlockEntity extends BlockEntity {
         return null;
     }
 
-    private static BlockPos nearestSource(Level level, BlockPos entry) {
+    private static @Nullable BlockPos nearestSource(Level level, BlockPos entry) {
         BlockPos best = null;
         double closest = Double.MAX_VALUE;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -123,15 +137,12 @@ public class FluidPumpBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("Amount", amount);
-        output.putString("Fluid", BuiltInRegistries.FLUID.getKey(fluid).toString());
+        tank.serialize(output);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        amount = input.getIntOr("Amount", 0);
-        fluid = BuiltInRegistries.FLUID.getOptional(Identifier.parse(input.getStringOr("Fluid", "minecraft:empty")))
-                .orElse(Fluids.EMPTY);
+        tank.deserialize(input);
     }
 }

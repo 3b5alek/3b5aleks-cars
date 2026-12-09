@@ -1,6 +1,5 @@
 package io.github._3b5alek.cars_3b5alek.fuel;
 
-import io.github._3b5alek.cars_3b5alek.fluid.PipeConnectable;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -17,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * Turns oil and a little lava into fuel. Oil and lava come in through its two sides (pipes) or as
  * buckets in the screen; fuel leaves through the back.
  */
-public class FuelRefineryBlock extends MachineBlock implements PipeConnectable {
+public class FuelRefineryBlock extends MachineBlock {
     public FuelRefineryBlock(Properties properties) {
         super(properties);
     }

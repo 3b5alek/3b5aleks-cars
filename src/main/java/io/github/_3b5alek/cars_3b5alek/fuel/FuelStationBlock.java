@@ -1,9 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.fuel;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
-import io.github._3b5alek.cars_3b5alek.fluid.PipeConnectable;
-import net.minecraft.core.Direction;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -30,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * A filling pump with a tank under it. Use fuel cans on it to fill it, and an empty hand to fill
  * the nearest car; an empty can takes fuel back out.
  */
-public class FuelStationBlock extends MachineBlock implements PipeConnectable {
+public class FuelStationBlock extends MachineBlock {
     /** How full the tank is, in quarters: the screen shows it. */
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 4);
     private static final double HOSE = 5;
@@ -56,7 +53,7 @@ public class FuelStationBlock extends MachineBlock implements PipeConnectable {
         if (stack.is(ModItems.FUEL_BUCKET.get())) {
             // A bucket of fuel can be poured straight in.
             if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FuelStationBlockEntity station
-                    && station.receive(ModFluids.FUEL.get(), 1000, Direction.UP) == 1000) {
+                    && station.addMilli(1000) == 1000) {
                 player.setItemInHand(hand, player.hasInfiniteMaterials() ? stack : new ItemStack(Items.BUCKET));
                 level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.7F, 1.1F);
                 tell(player, station);

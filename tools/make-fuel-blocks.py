@@ -14,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "design/drafts/v5"))
-import fuel_system as design  # noqa: E402
+import fuel_system3 as design  # noqa: E402
 
 ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
 DATA = ROOT / "src/main/resources/data/cars_3b5alek"
@@ -24,7 +24,7 @@ MOD = "cars_3b5alek:"
 PALETTE = [(58, 58, 64), (140, 144, 154), (210, 214, 222), (30, 30, 34), (184, 40, 36), (226, 180, 54),
            (70, 126, 84), (236, 240, 246), (120, 220, 140), (240, 120, 30), (60, 110, 190), (28, 24, 34),
            (110, 90, 150), (160, 165, 175), (140, 30, 28), (170, 205, 225)]
-BLOCKS = ("fluid_pump", "fuel_refinery", "fuel_pipe", "fuel_drum", "fuel_station")
+BLOCKS = ("fluid_pump", "fuel_refinery", "fuel_pipe", "storage_tank", "tank_valve", "fuel_station")
 
 
 def nearest(colour):
@@ -58,8 +58,11 @@ def boxes_of(model):
 
 
 def shapes():
-    out = {"fluid_pump": boxes_of(design.pump("oil")), "fuel_refinery": boxes_of(design.refinery()),
-           "fuel_drum": boxes_of(design.tank(1, 1, "d"))}
+    pump = design.pump("oil")
+    pump.cells = {k: v for k, v in pump.cells.items() if k[1] >= -16}
+    out = {"fluid_pump": boxes_of(pump), "fuel_refinery": boxes_of(design.refinery()),
+           "storage_tank": boxes_of(design.tank_block()), "tank_valve_in": boxes_of(design.valve("in")),
+           "tank_valve_out": boxes_of(design.valve("out"))}
     for level in range(5):
         out[f"fuel_station_{level}"] = boxes_of(design.station(level))
     out["fuel_pipe_core"] = [(1, 5, 5, 5, 6, 6, 6)]
@@ -106,7 +109,7 @@ def main():
 
     tag = ROOT / "src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json"
     values = json.loads(tag.read_text(encoding="utf-8"))
-    keep = [v for v in values["values"] if not v.startswith(tuple(MOD + x for x in ("fuel_", "fluid_", "oil_")))]
+    keep = [v for v in values["values"] if not v.startswith(tuple(MOD + x for x in ("fuel_", "fluid_", "oil_", "storage_", "tank_")))]
     values["values"] = keep + [MOD + name for name in BLOCKS]
     write(tag, values)
 
@@ -115,7 +118,8 @@ def main():
         "fluid_pump": [plate, plate, plate, "minecraft:bucket", "minecraft:piston", iron, MOD + "gear_set"],
         "fuel_refinery": [plate, plate, plate, plate, "minecraft:furnace", "minecraft:bucket", "minecraft:glass", iron,
                           iron],
-        "fuel_drum": [plate, plate, plate, "minecraft:bucket", iron],
+        "storage_tank": [plate, plate, plate, plate, "minecraft:bucket", iron, iron],
+        "tank_valve": [plate, iron, "minecraft:lever", "minecraft:bucket"],
         "fuel_pipe": [iron, iron, iron],
         "fuel_station": [plate, plate, wiring, "minecraft:bucket", "minecraft:red_dye", iron, iron],
         "empty_can": [iron, iron, iron, "minecraft:green_dye"],

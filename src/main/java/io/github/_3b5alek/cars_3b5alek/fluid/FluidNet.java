@@ -7,13 +7,17 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
- * Moves fluid along pipes. A block that has fluid to give pushes it out of one face; it travels
- * through every connected pipe and goes into whatever accepts it. So the direction of a pipe is
- * always from where fluid is given to where it is taken, with nothing to set by hand.
+ * Moves fluid along pipes to whatever takes it. A block with fluid to give pushes it out of one
+ * face; it travels through every connected pipe into any block that offers a fluid handler on the
+ * face the pipe touches, the same handler other mods' blocks offer. So pipes need no direction set
+ * by hand: fluid goes from where it is given to where it is taken.
  */
 public final class FluidNet {
     /** Most pipes followed, so a loop or a huge network cannot slow the server. */
@@ -22,13 +26,20 @@ public final class FluidNet {
     private FluidNet() {
     }
 
-    /** Pushes out of {@code face} of {@code from}; returns how much was taken. */
-    public static int push(Level level, BlockPos from, Direction face, Fluid fluid, int amount) {
+    /** Fluid handler of the block at pos, on the face that touches a neighbour; null if none. */
+    public static ResourceHandler<FluidResource> handlerAt(Level level, BlockPos pos, Direction face) {
+        return level.getCapability(Capabilities.Fluid.BLOCK, pos, face);
+    }
+
+    /**
+     * Pushes out of {@code face} of {@code from}. With {@code simulate} nothing moves and the result
+     * says how much would. Returns how much was (or would be) taken.
+     */
+    public static int push(Level level, BlockPos from, Direction face, Fluid fluid, int amount, boolean simulate) {
         BlockPos start = from.relative(face);
+        FluidResource resource = FluidResource.of(fluid);
         if (!(level.getBlockState(start).getBlock() instanceof FuelPipeBlock)) {
-            // Touching a machine directly needs no pipe.
-            return level.getBlockEntity(start) instanceof FluidPort port
-                    ? port.receive(fluid, amount, face.getOpposite()) : 0;
+            return give(level, start, face.getOpposite(), resource, amount, simulate);
         }
         int left = amount;
         Set<BlockPos> seen = new HashSet<>();
@@ -49,16 +60,28 @@ public final class FluidNet {
                         queue.add(next);
                     }
                 } else {
-                    BlockEntity entity = level.getBlockEntity(next);
-                    if (entity instanceof FluidPort port) {
-                        left -= port.receive(fluid, left, side.getOpposite());
-                        if (left <= 0) {
-                            break;
-                        }
+                    left -= give(level, next, side.getOpposite(), resource, left, simulate);
+                    if (left <= 0) {
+                        break;
                     }
                 }
             }
         }
         return amount - left;
+    }
+
+    private static int give(Level level, BlockPos pos, Direction face, FluidResource resource, int amount,
+            boolean simulate) {
+        ResourceHandler<FluidResource> handler = handlerAt(level, pos, face);
+        if (handler == null) {
+            return 0;
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            int used = handler.insert(resource, amount, transaction);
+            if (!simulate) {
+                transaction.commit();
+            }
+            return used;
+        }
     }
 }
