@@ -141,6 +141,15 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// JEI pages: compiled against the JEI jar the dev game already loads from run/mods. Without that
+// jar the JEI code is left out, and the mod builds and runs without JEI.
+def jeiJar = file("run/mods/jei-26.3-neoforge-31.24.0.132.jar")
+if (jeiJar.exists()) {
+    dependencies { compileOnly files(jeiJar) }
+} else {
+    sourceSets.main.java.exclude '**/compat/jei/**'
+}
+
 dependencies {
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

@@ -137,6 +137,13 @@ public class ModLanguageProvider extends LanguageProvider {
         add("car." + CarsMod.MODID + ".seat_driver", "You are driving");
         add("car." + CarsMod.MODID + ".seat_passenger", "Seat %s");
         add("car." + CarsMod.MODID + ".fuel", "Fuel %s%%");
+        add("jei." + CarsMod.MODID + "refinery", "Turns oil into car fuel. Put an oil bucket and a lava bucket in the left slots, or pipe oil and lava into it. Every second it uses 50 mB of oil and 5 mB of lava to make 50 mB of fuel: one bucket of fuel takes 20 seconds and a tenth of a bucket of lava. Empty buckets in the third slot are filled with fuel, and fuel is pushed out of its back into pipes.");
+        add("jei." + CarsMod.MODID + "garage_bench", "Builds and changes cars. The bench faces a 3 by 5 floor. Put a frame and parts (engine, gearbox, wheels, turbo, spoiler, storage...) in its screen and the car is assembled on the floor, piece by piece. Drive a car onto the floor to swap its parts. Use a broken part on the bench to mend it with the items it asks for; use a car item on an empty floor to take it apart.");
+        add("jei." + CarsMod.MODID + "pump", "Stand it over a pool of oil or lava. It lowers a tube and draws the highest source block of the pool every 5 seconds, but only when a pipe on its left, right or back can take the whole bucket. A redstone signal stops it. The pool does not refill.");
+        add("jei." + CarsMod.MODID + "station", "Fills cars. Pipe fuel into its back, pour buckets or jerry cans into it, then press the button to fuel the nearest car. Its screen also shows how much is in the storage tanks piped to it. Empty cans put in its right side come out full.");
+        add("jei." + CarsMod.MODID + "storage_tank", "Place blocks in a box with a square floor (up to 5 wide and 16 tall) and they merge into one tank; each block holds 8 buckets. Pipes connect only to Tank Valves: blue takes fuel in, gold lets it out (right-click a valve to switch).");
+        add("jei." + CarsMod.MODID + "fuel_can", "Carries about 25 minutes of driving. Use a full can on a car to pour it in. Sneak and use a can on a parked car to draw fuel out of it into the can, for a car that ran dry far from a station; the car always keeps a tenth of its tank. Fill empty cans at a fuel station.");
+        add("jei." + CarsMod.MODID + "oil", "Oil lakes form underground in the Overworld, below height 30. Collect oil with a bucket or a Fluid Pump, then make fuel from it in a Fuel Refinery.");
         add("car." + CarsMod.MODID + ".siphoned", "Can %s%% full, car left with %s%%");
         add("car." + CarsMod.MODID + ".siphon_low", "Too little fuel to share: the car keeps 10%% (now %s%%)");
         add("car." + CarsMod.MODID + ".can_full", "The can is already full");
