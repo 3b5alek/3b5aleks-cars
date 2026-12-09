@@ -1,0 +1,47 @@
+{
+  "criteria": {
+    "has_iron": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "cars_3b5alek:boatyard",
+      "cars_3b5alek:hull_rowboat",
+      "cars_3b5alek:hull_jet_ski",
+      "cars_3b5alek:hull_speedboat",
+      "cars_3b5alek:hull_fishing_boat",
+      "cars_3b5alek:hull_pontoon",
+      "cars_3b5alek:hull_patrol_boat",
+      "cars_3b5alek:hull_cabin_cruiser",
+      "cars_3b5alek:hull_tugboat",
+      "cars_3b5alek:hull_yacht",
+      "cars_3b5alek:oars",
+      "cars_3b5alek:boat_engine_1",
+      "cars_3b5alek:boat_engine_2",
+      "cars_3b5alek:boat_engine_3",
+      "cars_3b5alek:propeller_1",
+      "cars_3b5alek:propeller_2",
+      "cars_3b5alek:propeller_3",
+      "cars_3b5alek:rudder_1",
+      "cars_3b5alek:rudder_2",
+      "cars_3b5alek:rudder_3",
+      "cars_3b5alek:hull_plating_1",
+      "cars_3b5alek:hull_plating_2",
+      "cars_3b5alek:hull_plating_3",
+      "cars_3b5alek:marine_tank_1",
+      "cars_3b5alek:marine_tank_2",
+      "cars_3b5alek:marine_tank_3",
+      "cars_3b5alek:cargo_hold_1",
+      "cars_3b5alek:cargo_hold_2",
+      "cars_3b5alek:cargo_hold_3"
+    ]
+  }
+}

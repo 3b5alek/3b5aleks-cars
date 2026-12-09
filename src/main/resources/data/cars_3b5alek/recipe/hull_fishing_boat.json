@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "minecraft:oak_planks",
+    "minecraft:oak_planks",
+    "minecraft:oak_planks",
+    "minecraft:oak_planks",
+    "minecraft:green_dye"
+  ],
+  "result": {
+    "id": "cars_3b5alek:hull_fishing_boat"
+  }
+}

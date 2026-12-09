@@ -1,20 +1,21 @@
 package io.github._3b5alek.cars_3b5alek.client.fuel;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
+import io.github._3b5alek.cars_3b5alek.fuel.Fueled;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** While in a car: a fuel dial with the speed beside it, in the bottom right corner. */
+/** While in a car or motor boat: a fuel dial with the speed beside it, in the bottom right corner. */
 @EventBusSubscriber(modid = CarsMod.MODID, value = Dist.CLIENT)
 public final class FuelHud {
     private static final int RADIUS = 26;
@@ -31,7 +32,7 @@ public final class FuelHud {
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.gui.hud.isHidden() || !(player.getVehicle() instanceof CarEntity car)) {
+        if (player == null || minecraft.gui.hud.isHidden() || !(player.getVehicle() instanceof Fueled car) || !car.usesFuel()) {
             return;
         }
         int percent = car.getFuelPercent();
@@ -58,7 +59,8 @@ public final class FuelHud {
         graphics.centeredText(minecraft.font, percent + "%", middle, base + 3,
                 percent <= 15 ? 0xFFFF6A5C : 0xFFFFFFFF);
         // Blocks are metres: blocks a tick, times 20 ticks, times 3.6.
-        double moved = Math.hypot(car.getX() - car.xo, car.getZ() - car.zo);
+        Entity ride = player.getVehicle();
+        double moved = Math.hypot(ride.getX() - ride.xo, ride.getZ() - ride.zo);
         Component speed = Component.translatable("hud." + CarsMod.MODID + ".speed", Math.round(moved * 72));
         graphics.text(minecraft.font, speed, middle - RADIUS - 6 - minecraft.font.width(speed), base - 6,
                 0xFFFFFFFF, true);

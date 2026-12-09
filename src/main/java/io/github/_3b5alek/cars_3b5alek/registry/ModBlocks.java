@@ -1,16 +1,17 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.craft.BoatyardBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.PumpJackBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.RefineryBlock;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
-import net.minecraft.world.level.block.Block;
-import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.GarageBenchBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkBlock;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -43,6 +44,8 @@ public final class ModBlocks {
             BLOCKS.registerBlock("pump_jack", PumpJackBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<RefineryBlock> REFINERY =
             BLOCKS.registerBlock("refinery", RefineryBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<BoatyardBlock> BOATYARD =
+            BLOCKS.registerBlock("boatyard", BoatyardBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelStationBlock> FUEL_STATION =
             BLOCKS.registerBlock("fuel_station", FuelStationBlock::new, ModBlocks::machineProperties);
 

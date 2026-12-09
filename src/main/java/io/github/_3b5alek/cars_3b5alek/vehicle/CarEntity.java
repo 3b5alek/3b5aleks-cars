@@ -1,6 +1,10 @@
 package io.github._3b5alek.cars_3b5alek.vehicle;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelStats;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelStatsLoader;
+import io.github._3b5alek.cars_3b5alek.fuel.Fueled;
 import io.github._3b5alek.cars_3b5alek.garage.Assembly;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
@@ -8,10 +12,6 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelStats;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelStatsLoader;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -25,14 +25,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.Containers;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
@@ -70,7 +71,7 @@ import net.neoforged.neoforge.entity.PartEntity;
  * them) and clients only show the result. That is unlike a boat, where the driver's own game
  * moves it: this cannot be cheated as easily, but on a distant server it reacts a bit late.
  */
-public class CarEntity extends VehicleEntity {
+public class CarEntity extends VehicleEntity implements Fueled {
     public static final TagKey<Block> FAST_ROAD =
             TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(CarsMod.MODID, "fast_road"));
 
@@ -213,6 +214,11 @@ public class CarEntity extends VehicleEntity {
 
     private void showFuel() {
         this.entityData.set(DATA_FUEL_PERCENT, FuelStatsLoader.current().percent(this.getBuild(), this.fuel));
+    }
+
+    @Override
+    public double distanceFromHose(Vec3 from) {
+        return this.position().distanceTo(from);
     }
 
     /** Pours fuel in; returns how much fitted. */
@@ -488,7 +494,7 @@ public class CarEntity extends VehicleEntity {
     }
 
     /** The part of a movement all the boxes can make together: down or up first, then across. */
-    private static Vec3 limit(List<AABB> boxes, Vec3 movement, List<VoxelShape> obstacles) {
+    public static Vec3 limit(List<AABB> boxes, Vec3 movement, List<VoxelShape> obstacles) {
         double[] done = {movement.x, movement.y, movement.z};
         Direction.Axis[] order = Math.abs(movement.x) < Math.abs(movement.z)
                 ? new Direction.Axis[] {Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X}

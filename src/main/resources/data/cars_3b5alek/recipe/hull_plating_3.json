@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:hull_plating_2",
+    "minecraft:diamond",
+    "minecraft:diamond",
+    "minecraft:obsidian"
+  ],
+  "result": {
+    "id": "cars_3b5alek:hull_plating_3"
+  }
+}

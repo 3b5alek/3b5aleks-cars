@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:cargo_hold_1",
+    "minecraft:chest",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "cars_3b5alek:cargo_hold_2"
+  }
+}

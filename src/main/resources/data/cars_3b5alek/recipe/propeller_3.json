@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:propeller_2",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "cars_3b5alek:propeller_3"
+  }
+}

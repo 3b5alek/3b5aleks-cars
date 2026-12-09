@@ -2,13 +2,13 @@ package io.github._3b5alek.cars_3b5alek.fuel;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
-import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -66,7 +66,7 @@ public class FuelStationBlock extends MachineBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FuelStationBlockEntity station) {
-            CarEntity car = nearest(level, Vec3.atCenterOf(pos));
+            Fueled car = nearest(level, Vec3.atCenterOf(pos));
             if (car == null) {
                 tell(player, station);
             } else {
@@ -82,13 +82,17 @@ public class FuelStationBlock extends MachineBlock {
         return InteractionResult.SUCCESS;
     }
 
-    /** The closest car whose middle the hose reaches. */
-    private static @Nullable CarEntity nearest(Level level, Vec3 from) {
-        CarEntity best = null;
-        for (CarEntity car : level.getEntitiesOfClass(CarEntity.class, new AABB(from, from).inflate(HOSE))) {
-            if (car.position().distanceTo(from) <= HOSE
-                    && (best == null || car.distanceToSqr(from) < best.distanceToSqr(from))) {
-                best = car;
+    /** The closest car or boat the hose reaches. */
+    private static @Nullable Fueled nearest(Level level, Vec3 from) {
+        Fueled best = null;
+        double closest = HOSE;
+        // Looks well past the hose, as a long boat's middle can be far from its side.
+        for (Entity entity : level.getEntities((Entity) null, new AABB(from, from).inflate(HOSE + 6),
+                found -> found instanceof Fueled vehicle && vehicle.usesFuel())) {
+            double distance = ((Fueled) entity).distanceFromHose(from);
+            if (distance <= closest) {
+                closest = distance;
+                best = (Fueled) entity;
             }
         }
         return best;

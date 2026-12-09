@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "minecraft:gold_block",
+    "minecraft:diamond",
+    "minecraft:glass",
+    "minecraft:white_dye"
+  ],
+  "result": {
+    "id": "cars_3b5alek:hull_yacht"
+  }
+}

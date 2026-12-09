@@ -1,6 +1,8 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.craft.BoatPartItem;
+import io.github._3b5alek.cars_3b5alek.craft.BoatPartKind;
 import io.github._3b5alek.cars_3b5alek.craft.BoatType;
 import io.github._3b5alek.cars_3b5alek.craft.CraftItem;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
@@ -93,6 +95,18 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("garage_bench", ModBlocks.GARAGE_BENCH);
     public static final DeferredItem<BlockItem> LARGE_GARAGE_BENCH =
             ITEMS.registerSimpleBlockItem("large_garage_bench", ModBlocks.LARGE_GARAGE_BENCH);
+
+    public static final DeferredItem<BlockItem> BOATYARD =
+            ITEMS.registerSimpleBlockItem("boatyard", ModBlocks.BOATYARD);
+
+    public static final Map<BoatPartKind, DeferredItem<BoatPartItem>> BOAT_PARTS = new EnumMap<>(BoatPartKind.class);
+
+    static {
+        for (BoatPartKind kind : BoatPartKind.values()) {
+            BOAT_PARTS.put(kind, ITEMS.registerItem(kind.id(), properties -> new BoatPartItem(kind, properties),
+                    properties -> properties.stacksTo(1)));
+        }
+    }
 
     public static final Map<CarPartKind, DeferredItem<CarPartItem>> PARTS = new EnumMap<>(CarPartKind.class);
 

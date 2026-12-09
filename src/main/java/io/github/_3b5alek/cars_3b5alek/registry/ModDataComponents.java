@@ -53,6 +53,12 @@ public final class ModDataComponents {
                     .persistent(CarExtras.CODEC)
                     .networkSynchronized(CarExtras.STREAM_CODEC));
 
+    /** A boat item's parts, packed as BoatBuild does; none means a stock boat. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BOAT_BUILD =
+            COMPONENTS.registerComponentType("boat_build", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Which filler of the creative tab a stack is; see TabLabelItem. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAB_LABEL =
             COMPONENTS.registerComponentType("tab_label", builder -> builder

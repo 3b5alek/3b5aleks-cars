@@ -22,8 +22,6 @@ import net.minecraft.world.phys.Vec3;
 /**
  * What boats share: seats, getting in and out, and being moved by the server from
  * the driver's keys, as cars are.
- *
- * A first version to try the physics: one solid box in the middle, no fuel, no parts.
  */
 public abstract class CraftEntity extends VehicleEntity {
     protected CraftEntity(EntityType<? extends CraftEntity> type, Level level) {
@@ -65,6 +63,11 @@ public abstract class CraftEntity extends VehicleEntity {
         return motion.x * ahead.x + motion.z * ahead.z;
     }
 
+    /** The thing as an item, with whatever it carries written on it. */
+    protected ItemStack asStack() {
+        return new ItemStack(this.getDropItem());
+    }
+
     /** Whether it can go into the inventory as it is. */
     protected boolean mayPickUp(Player player) {
         return true;
@@ -83,7 +86,7 @@ public abstract class CraftEntity extends VehicleEntity {
                 return InteractionResult.SUCCESS;
             }
             if (this.level() instanceof ServerLevel) {
-                ItemStack item = new ItemStack(this.getDropItem());
+                ItemStack item = asStack();
                 if (!player.getInventory().add(item)) {
                     return InteractionResult.FAIL;
                 }
@@ -135,7 +138,7 @@ public abstract class CraftEntity extends VehicleEntity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(this.getDropItem());
+        return asStack();
     }
 
     @Override

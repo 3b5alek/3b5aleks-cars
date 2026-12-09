@@ -31,7 +31,8 @@ public final class ModEntities {
     static {
         for (BoatType boat : BoatType.values()) {
             BOATS.put(boat, ENTITIES.registerEntityType(boat.id, BoatEntity::new, MobCategory.MISC, builder -> builder
-                    .sized(boat.boxWidth, boat.boxHeight)
+                    // Only the middle; the rest of the hull is the boat's own boxes.
+                    .sized((float) (boat.side() * 1.4), (float) boat.rowHeight(boat.rows() - 1))
                     .noLootTable()
                     .clientTrackingRange(10)
                     .updateInterval(1)));

@@ -108,6 +108,8 @@ public class ModModelProvider extends ModelProvider {
         blockModels.createTrivialCube(ModBlocks.OIL_DEPOSIT.get());
         machine(blockModels, ModBlocks.PUMP_JACK.get(), "pump_jack");
         machine(blockModels, ModBlocks.REFINERY.get(), "refinery");
+        machine(blockModels, ModBlocks.BOATYARD.get(), "boatyard");
+        ModItems.BOAT_PARTS.values().forEach(part -> itemModels.generateFlatItem(part.get(), ModelTemplates.FLAT_ITEM));
         machine(blockModels, ModBlocks.FUEL_STATION.get(), "fuel_station");
         // Invisible: the creative tab draws its headings over these.
         itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
