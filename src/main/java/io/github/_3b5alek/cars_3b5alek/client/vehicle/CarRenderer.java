@@ -22,12 +22,13 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Draws a car from its cubes. All colour comes from the corners of each face; the texture is
- * plain white and the game adds the light and shade. Window glass is fully clear, so its faces
- * are not drawn at all (the mesh still keeps them apart, so the frames around them are complete).
+ * plain white and the game adds the light and shade. Window glass is drawn apart, see-through.
  */
 public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
     private static final Identifier WHITE =
             Identifier.fromNamespaceAndPath(CarsMod.MODID, "textures/entity/white.png");
+
+    private static final float DOOR_ANGLE = 60.0F;
 
     public CarRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -46,6 +47,17 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         int centre = state.build.body().centreX;
         submit(car.body(), centre, 0, middle, state.lightCoords, poseStack, collector);
         submitPlate(state.build, state.plate, middle, 0, state.lightCoords, poseStack, collector);
+        for (CarModels.Door door : car.doors()) {
+            // About the door's front edge, the back of the door swinging outward.
+            float hingeX = (centre - door.x()) / 16.0F;
+            float hingeZ = (middle - door.z()) / 16.0F;
+            poseStack.pushPose();
+            poseStack.translate(hingeX, 0, hingeZ);
+            poseStack.rotateDegrees(Axis.YP, (door.left() ? -DOOR_ANGLE : DOOR_ANGLE) * state.door);
+            poseStack.translate(-hingeX, 0, -hingeZ);
+            submit(door.mesh(), centre, 0, middle, state.lightCoords, poseStack, collector);
+            poseStack.popPose();
+        }
         for (int i = 0; i < car.wheels().size(); i++) {
             CarModels.Wheel wheel = car.wheels().get(i);
             poseStack.pushPose();
@@ -101,6 +113,11 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
             SubmitNodeCollector collector) {
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE),
                 (pose, buffer) -> draw(mesh.solid(), originX, up, originZ, light, pose, buffer));
+        if (!mesh.glass().isEmpty()) {
+            // Pale, untinted panes you can see through.
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(WHITE),
+                    (pose, buffer) -> draw(mesh.glass(), originX, up, originZ, light, pose, buffer));
+        }
     }
 
     /**
@@ -145,5 +162,6 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         state.drop = entity.getTiltDrop(partialTicks);
         state.rolled = entity.getRolled(partialTicks);
         state.steer = entity.getSteer(partialTicks);
+        state.door = entity.getDoorOpen(partialTicks);
     }
 }

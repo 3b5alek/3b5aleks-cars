@@ -35,7 +35,9 @@ public final class CarModels {
 
     /** A car on the garage holder, showing only the part groups put in so far. */
     public static CarMesh partial(CarBuild build, int groups) {
-        return PARTIALS.computeIfAbsent(new Partial(build.looks(), groups), key -> make(key.build(), key.groups()));
+        // The doors come with the panels.
+        int shown = (groups >> CarShape.PANELS & 1) != 0 ? groups | CarShape.DOORS : groups;
+        return PARTIALS.computeIfAbsent(new Partial(build.looks(), shown), key -> make(key.build(), key.groups()));
     }
 
     /** A piece of a garage drawing: "base" (floor and bench) or "stands". */
@@ -55,7 +57,11 @@ public final class CarModels {
     }
 
     /** A car on the road: everything that stays still, and its wheels. */
-    record Driving(CarMesh body, List<Wheel> wheels) {
+    record Driving(CarMesh body, List<Wheel> wheels, List<Door> doors) {
+    }
+
+    /** A door and its hinge: the front edge on the outside, in grid units. */
+    record Door(CarMesh mesh, float x, float z, boolean left) {
     }
 
     static Driving driving(CarBuild build) {
@@ -67,8 +73,33 @@ public final class CarModels {
                     wheels.add(wheel);
                 }
             }
-            return new Driving(make(key, ~CarShape.ALL_WHEELS), wheels);
+            List<Door> doors = new ArrayList<>(2);
+            for (int group : new int[] {CarShape.LEFT_DOOR, CarShape.RIGHT_DOOR}) {
+                Door door = door(key, group);
+                if (door != null) {
+                    doors.add(door);
+                }
+            }
+            return new Driving(make(key, ~(CarShape.ALL_WHEELS | CarShape.DOORS)), wheels, doors);
         });
+    }
+
+    private static @Nullable Door door(CarBuild build, int group) {
+        try {
+            JsonObject file = FILES.computeIfAbsent(build.body(), body -> read(body.id));
+            Map<Integer, Integer> cubes = CarShape.compose(file, build, 1 << group);
+            if (cubes.isEmpty()) {
+                return null;
+            }
+            IntSummaryStatistics x = cubes.keySet().stream().mapToInt(CarShape::x).summaryStatistics();
+            int z = cubes.keySet().stream().mapToInt(CarShape::z).min().getAsInt();
+            boolean left = group == CarShape.LEFT_DOOR;
+            // The grid counts x from the left, so the left door's outside is its lowest x.
+            return new Door(CarMesh.of(cubes), left ? x.getMin() : x.getMax() + 1, z, left);
+        } catch (RuntimeException e) {
+            CarsMod.LOGGER.error("Could not build a door for {}", build, e);
+            return null;
+        }
     }
 
     private static @Nullable Wheel wheel(CarBuild build, int group) {

@@ -70,7 +70,7 @@ public class CarShapeCheck {
                 }
             }
             int inGroups = 0;
-            for (int group = 0; group <= 16; group++) {
+            for (int group = 0; group <= 18; group++) {
                 inGroups += CarShape.compose(model, build, 1 << group).size();
             }
             if (inGroups != cubes.size()) {

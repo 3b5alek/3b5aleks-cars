@@ -33,7 +33,7 @@ ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
 DATA = ROOT / "src/main/resources/data/cars_3b5alek"
 JAVA = ROOT / "src/main/java/io/github/_3b5alek/cars_3b5alek"
 MODELS = ASSETS / "car_models"
-GLASS_ALPHA = 115
+GLASS_ALPHA = 70
 ALONG_MAX = 8
 
 # The five first cars: their drawings are exported by export-car-models.py, so their numbers are
@@ -52,12 +52,14 @@ FRAME, ENGINE, GEARBOX, TANK, SEATS, PANELS, GLASS, LIGHTS = range(8)
 TURBO, SPOILER, STORAGE = 12, 13, 14
 WHEEL_GROUPS = (8, 9, 10, 11, 15, 16)  # front left, front right, rear left, rear right, third axle
 NAMED = {
-    FRAME: ("chassis", "axle", "frame", "tube", "rail", "arm", "fork", "hub", "stand", "cradle", "column", "shock",
+    17: ("doorL",),
+    18: ("doorR",),
+    FRAME: ("chassis", "tub", "axle", "frame", "tube", "rail", "arm", "fork", "hub", "stand", "cradle", "column", "shock",
             "springs", "hitch", "firewall"),
     ENGINE: ("engine", "blower", "fin", "exhaust", "pipe", "stack", "tips", "scoop", "side pipes"),
     GEARBOX: ("gearbox",),
     TANK: ("fueltank",),
-    SEATS: ("seat", "saddle", "dash", "steering", "floor", "bars", "grip"),
+    SEATS: ("seat", "saddle", "dash", "steering", "floor", "bars", "grip", "card", "lining", "pedal", "console"),
     GLASS: ("glass", "mirror", "window"),
     LIGHTS: ("lamp", "grille", "bar", "pod", "blink", "beacon", "glow"),
     TURBO: ("turbo",),

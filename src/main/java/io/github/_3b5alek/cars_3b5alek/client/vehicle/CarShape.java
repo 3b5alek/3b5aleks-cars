@@ -52,6 +52,10 @@ public final class CarShape {
     public static final int THIRD_AXLE = 3 << 15;
     public static final int[] WHEEL_GROUPS = {8, 9, 10, 11, 15, 16};
     public static final int ALL_WHEELS = 0xF << FIRST_WHEEL | THIRD_AXLE;
+    /** The front doors, which swing: left (the driver's side) and right. */
+    public static final int LEFT_DOOR = 17;
+    public static final int RIGHT_DOOR = 18;
+    public static final int DOORS = 3 << LEFT_DOOR;
 
     /** The whole car: position to ARGB colour. */
     public static Map<Integer, Integer> compose(JsonObject model, CarBuild build) {

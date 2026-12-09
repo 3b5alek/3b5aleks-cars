@@ -132,6 +132,11 @@ public class CarEntity extends VehicleEntity implements Fueled {
     private double rolledBefore;
     private float steer;
     private float steerBefore;
+    /** Client only: the doors open for a moment when someone gets in or out. */
+    private float doorOpen;
+    private float doorOpenBefore;
+    private int doorTimer;
+    private int ridersSeen = -1;
 
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
@@ -290,7 +295,24 @@ public class CarEntity extends VehicleEntity implements Fueled {
             this.tiltBefore = this.tilt;
             this.tilt = this.tilt.towards(wantedTilt(), 0.35F);
             turnWheels();
+            moveDoors();
         }
+    }
+
+    private void moveDoors() {
+        int riders = this.getPassengers().size();
+        if (ridersSeen >= 0 && riders != ridersSeen) {
+            doorTimer = 24;
+        }
+        ridersSeen = riders;
+        doorOpenBefore = doorOpen;
+        float target = doorTimer > 0 ? 1.0F : 0.0F;
+        doorTimer = Math.max(0, doorTimer - 1);
+        doorOpen += Math.max(-0.15F, Math.min(0.15F, target - doorOpen));
+    }
+
+    public float getDoorOpen(float partialTicks) {
+        return doorOpenBefore + (doorOpen - doorOpenBefore) * partialTicks;
     }
 
     private void turnWheels() {
