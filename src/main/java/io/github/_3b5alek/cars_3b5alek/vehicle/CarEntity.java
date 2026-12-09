@@ -98,6 +98,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_DOORS =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Who sits where: entity ids by seat, the driver's seat first, -1 for an empty seat. */
+    private static final EntityDataAccessor<String> DATA_SEATS =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_PLATE =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
 
@@ -144,7 +147,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
     private int doorTimer;
     private int ridersSeen = -1;
     /** Server only: the invisible light blocks this car's headlights have placed on the road. */
-    private final java.util.Set<BlockPos> beams = new java.util.HashSet<>();
+    /** Light blocks the headlights placed, and the game time each may be taken away. */
+    private final java.util.Map<BlockPos, Long> beams = new java.util.HashMap<>();
 
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
@@ -216,6 +220,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         entityData.define(DATA_PLATE, "");
         entityData.define(DATA_LIGHTS, false);
         entityData.define(DATA_DOORS, false);
+        entityData.define(DATA_SEATS, "");
         entityData.define(DATA_FUEL_PERCENT, 100);
     }
 
@@ -300,7 +305,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
             }
         }
         this.applyEffectsFromBlocks();
-        if (this.level() instanceof ServerLevel level && this.tickCount % 4 == 0) {
+        if (this.level() instanceof ServerLevel level && this.tickCount % 2 == 0) {
             shineHeadlights(level);
         }
         placeParts();
@@ -324,30 +329,41 @@ public class CarEntity extends VehicleEntity implements Fueled {
         doorOpen += Math.max(-0.15F, Math.min(0.15F, target - doorOpen));
     }
 
-    /** Lights the road ahead with a few invisible light blocks, moved as the car moves. */
+    /**
+     * Lights the road ahead with invisible light blocks every two blocks along the beam, brightest
+     * near the car. They are placed a little ahead of where the car is going and each stays a few
+     * ticks after the car has passed, so the light slides along instead of blinking.
+     */
     private void shineHeadlights(ServerLevel level) {
-        java.util.Set<BlockPos> wanted = new java.util.HashSet<>();
+        long now = level.getGameTime();
         if (isLightsOn() && !this.isRemoved()) {
             Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
-            for (int distance : new int[] {2, 6, 10, 14}) {
-                BlockPos at = BlockPos.containing(this.getX() + ahead.x * distance, this.getY() + 1.2,
-                        this.getZ() + ahead.z * distance);
-                if (level.getBlockState(at).isAir() || beams.contains(at)) {
-                    wanted.add(at);
+            Vec3 lead = this.position().add(this.getDeltaMovement().multiply(3, 0, 3));
+            for (int distance = 2; distance <= 16; distance += 2) {
+                int light = 15 - distance / 3;
+                for (double up : new double[] {1.2, 2.2}) {
+                    BlockPos at = BlockPos.containing(lead.x + ahead.x * distance, this.getY() + up,
+                            lead.z + ahead.z * distance);
+                    net.minecraft.world.level.block.state.BlockState there = level.getBlockState(at);
+                    if (beams.containsKey(at) || there.isAir()) {
+                        if (!beams.containsKey(at) || !there.is(Blocks.LIGHT)
+                                || there.getValue(LightBlock.LEVEL) < light) {
+                            level.setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, light), 2);
+                        }
+                        beams.put(at, now + 6);
+                        break;
+                    }
                 }
             }
         }
-        for (BlockPos old : java.util.List.copyOf(beams)) {
-            if (!wanted.contains(old)) {
-                if (level.getBlockState(old).is(Blocks.LIGHT)) {
-                    level.setBlock(old, Blocks.AIR.defaultBlockState(), 3);
+        var it = beams.entrySet().iterator();
+        while (it.hasNext()) {
+            var beam = it.next();
+            if (beam.getValue() < now || !isLightsOn() || this.isRemoved()) {
+                if (level.getBlockState(beam.getKey()).is(Blocks.LIGHT)) {
+                    level.setBlock(beam.getKey(), Blocks.AIR.defaultBlockState(), 2);
                 }
-                beams.remove(old);
-            }
-        }
-        for (BlockPos at : wanted) {
-            if (beams.add(at)) {
-                level.setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 13), 2);
+                it.remove();
             }
         }
     }
@@ -420,7 +436,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
     }
 
     private void drive() {
-        Input input = this.getFirstPassenger() instanceof ServerPlayer driver ? driver.getLastClientInput() : Input.EMPTY;
+        Input input = this.getDriver() instanceof ServerPlayer driver ? driver.getLastClientInput() : Input.EMPTY;
         boolean fastRoad = this.level().getBlockState(BlockPos.containing(this.getX(), this.getY() - 0.05, this.getZ()))
                 .is(FAST_ROAD);
 
@@ -456,7 +472,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
      * car to a crawl.
      */
     private CarStats.Tuning burnFuel(CarStats.Tuning car, Input input) {
-        if (!(this.getFirstPassenger() instanceof ServerPlayer driver) || driver.hasInfiniteMaterials()) {
+        if (!(this.getDriver() instanceof ServerPlayer driver) || driver.hasInfiniteMaterials()) {
             return car;
         }
         FuelStats stats = FuelStatsLoader.current();
@@ -534,7 +550,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
      * a dropped item would destroy it.
      */
     private void hitWhatIsInTheWay(ServerLevel level, Vec3 moved) {
-        if (this.getFirstPassenger() instanceof Player player) {
+        if (this.getDriver() instanceof Player player) {
             this.lastDriver = player;
             this.lastDriverTime = level.getGameTime();
         }
@@ -571,7 +587,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
     }
 
     private LivingEntity whoAnswersForHits(ServerLevel level) {
-        if (this.getFirstPassenger() instanceof LivingEntity driver) {
+        if (this.getDriver() instanceof LivingEntity driver) {
             return driver;
         }
         boolean justLeft = this.lastDriver != null && !this.lastDriver.isRemoved()
@@ -681,7 +697,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
     public void remove(Entity.RemovalReason reason) {
         if (this.level() instanceof ServerLevel level) {
             // Take the headlights' light blocks off the road.
-            for (BlockPos old : beams) {
+            for (BlockPos old : beams.keySet()) {
                 if (level.getBlockState(old).is(Blocks.LIGHT)) {
                     level.setBlock(old, Blocks.AIR.defaultBlockState(), 3);
                 }
@@ -793,12 +809,108 @@ public class CarEntity extends VehicleEntity implements Fueled {
         return total / 2;
     }
 
+    private int[] seats() {
+        int count = this.getBuild().body().seatCount();
+        int[] seats = new int[count];
+        java.util.Arrays.fill(seats, -1);
+        String saved = this.entityData.get(DATA_SEATS);
+        if (!saved.isEmpty()) {
+            String[] parts = saved.split(",");
+            for (int i = 0; i < Math.min(count, parts.length); i++) {
+                seats[i] = Integer.parseInt(parts[i]);
+            }
+        }
+        return seats;
+    }
+
+    private void setSeats(int[] seats) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < seats.length; i++) {
+            text.append(i == 0 ? "" : ",").append(seats[i]);
+        }
+        this.entityData.set(DATA_SEATS, text.toString());
+    }
+
+    /** The seat a rider sits in (0 is the driver's); riders without one yet go by boarding order. */
+    public int seatOf(Entity passenger) {
+        int[] seats = seats();
+        for (int i = 0; i < seats.length; i++) {
+            if (seats[i] == passenger.getId()) {
+                return i;
+            }
+        }
+        return Math.max(0, this.getPassengers().indexOf(passenger));
+    }
+
+    /** Whoever is in the driver's seat, or null when it is empty (then the car does not drive). */
+    public @org.jspecify.annotations.Nullable Entity getDriver() {
+        int id = seats()[0];
+        if (id < 0) {
+            return this.entityData.get(DATA_SEATS).isEmpty() ? this.getFirstPassenger() : null;
+        }
+        for (Entity rider : this.getPassengers()) {
+            if (rider.getId() == id) {
+                return rider;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        if (!this.level().isClientSide()) {
+            int[] seats = seats();
+            for (int i = 0; i < seats.length; i++) {
+                if (seats[i] < 0) {
+                    seats[i] = passenger.getId();
+                    break;
+                }
+            }
+            setSeats(seats);
+        }
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!this.level().isClientSide()) {
+            int[] seats = seats();
+            for (int i = 0; i < seats.length; i++) {
+                if (seats[i] == passenger.getId()) {
+                    seats[i] = -1;
+                }
+            }
+            setSeats(seats);
+        }
+    }
+
+    /** Moves a rider to the next free seat (any rider, driver or not). Returns the new seat, or -1. */
+    public int nextSeat(Entity rider) {
+        int[] seats = seats();
+        int from = seatOf(rider);
+        for (int step = 1; step < seats.length; step++) {
+            int to = (from + step) % seats.length;
+            if (seats[to] < 0) {
+                for (int i = 0; i < seats.length; i++) {
+                    if (seats[i] == rider.getId()) {
+                        seats[i] = -1;
+                    }
+                }
+                seats[to] = rider.getId();
+                setSeats(seats);
+                return to;
+            }
+        }
+        return -1;
+    }
+
     /** Puts everyone in a drawn seat, the driver first. Seats ride up on off-road wheels. */
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         CarBuild build = this.getBuild();
         CarBody body = build.body();
-        int[] seat = body.seat(this.getPassengers().indexOf(passenger));
+        int[] seat = body.seat(this.seatOf(passenger));
         double ahead = (body.length / 2.0 - seat[2]) / 16.0;
         // The seat goes down and up with the drawn car (only clients lean it).
         return new Vec3((body.centreX - seat[0]) / 16.0,

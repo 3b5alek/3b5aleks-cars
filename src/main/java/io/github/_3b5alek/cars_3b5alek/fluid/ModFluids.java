@@ -4,6 +4,8 @@ import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
+import net.neoforged.neoforge.common.SoundActions;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -17,12 +19,16 @@ public final class ModFluids {
             DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, CarsMod.MODID);
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, CarsMod.MODID);
 
-    public static final DeferredHolder<FluidType, FluidType> OIL_TYPE = TYPES.register("oil", () -> new FluidType(
+    public static final DeferredHolder<FluidType, FluidType> OIL_TYPE = TYPES.register("oil", () -> new LiquidType(
             FluidType.Properties.create().descriptionId("block." + CarsMod.MODID + ".oil").density(1100)
-                    .viscosity(2500).canSwim(true).canDrown(false).canPushEntity(true)));
-    public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = TYPES.register("fuel", () -> new FluidType(
+                    .viscosity(2500).canSwim(true).canDrown(true).canPushEntity(true).fallDistanceModifier(0F)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY), 0.7F));
+    public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = TYPES.register("fuel", () -> new LiquidType(
             FluidType.Properties.create().descriptionId("block." + CarsMod.MODID + ".fuel").density(800)
-                    .viscosity(800).canSwim(true).canDrown(false).canPushEntity(true)));
+                    .viscosity(800).canSwim(true).canDrown(true).canPushEntity(true).fallDistanceModifier(0F)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY), 1.0F));
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> OIL =
             FLUIDS.register("oil", () -> new BaseFlowingFluid.Source(oil()));

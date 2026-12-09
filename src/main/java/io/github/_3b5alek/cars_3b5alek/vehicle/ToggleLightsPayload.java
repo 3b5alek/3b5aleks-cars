@@ -30,7 +30,7 @@ public record ToggleLightsPayload() implements CustomPacketPayload {
     }
 
     private static void handle(ToggleLightsPayload payload, IPayloadContext context) {
-        if (context.player().getVehicle() instanceof CarEntity car && car.getFirstPassenger() == context.player()) {
+        if (context.player().getVehicle() instanceof CarEntity car && car.getDriver() == context.player()) {
             car.toggleLights();
         }
     }

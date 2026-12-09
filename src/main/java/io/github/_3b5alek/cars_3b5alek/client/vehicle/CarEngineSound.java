@@ -47,7 +47,7 @@ class CarEngineSound extends AbstractTickableSoundInstance {
         }
         follow();
         float speed = (float) Math.min(1.2, Math.hypot(this.car.getX() - this.car.xo, this.car.getZ() - this.car.zo));
-        boolean running = this.car.getFirstPassenger() != null && this.car.level().tickRateManager().runsNormally();
+        boolean running = this.car.getDriver() != null && this.car.level().tickRateManager().runsNormally();
         float wanted = running ? 0.18F + speed * 0.45F : 0.0F;
         this.volume = Mth.lerp(0.25F, this.volume, wanted);
         this.pitch = Mth.lerp(0.25F, this.pitch, 0.6F + speed * 1.1F);

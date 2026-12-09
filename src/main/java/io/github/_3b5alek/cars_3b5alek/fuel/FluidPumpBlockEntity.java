@@ -37,7 +37,9 @@ public class FluidPumpBlockEntity extends BlockEntity implements MenuProvider {
     private static final int BUCKET = 1000;
     /** How far down the tube reaches, and how far around the pool it looks for a source. */
     private static final int DEPTH = 40;
-    private static final int AROUND = 4;
+    /** Most pool blocks looked at, and how far from the tube. */
+    private static final int MOST_POOL = 8192;
+    private static final int REACH = 64;
 
     private final Tank tank = new Tank(BUCKET, fluid -> fluid.isSame(ModFluids.OIL.get()) || fluid.isSame(Fluids.LAVA),
             this::setChanged);
@@ -125,14 +127,14 @@ public class FluidPumpBlockEntity extends BlockEntity implements MenuProvider {
         return state.getType().isSame(ModFluids.OIL.get()) || state.getType().isSame(Fluids.LAVA);
     }
 
-    /** Down the tube to the pool, then the nearest source block around the spot where it enters. */
+    /** Down the tube to the pool, then the source in the whole connected pool that the pump takes next. */
     private static @Nullable BlockPos findSource(Level level, BlockPos pump) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int dy = 1; dy <= DEPTH; dy++) {
             at.set(pump.getX(), pump.getY() - dy, pump.getZ());
             BlockState state = level.getBlockState(at);
             if (isPool(state.getFluidState())) {
-                return nearestSource(level, at.immutable());
+                return poolSource(level, at.immutable(), state.getFluidState().getType());
             }
             if (!state.isAir() && state.getFluidState().isEmpty()) {
                 return null;
@@ -141,22 +143,39 @@ public class FluidPumpBlockEntity extends BlockEntity implements MenuProvider {
         return null;
     }
 
-    private static @Nullable BlockPos nearestSource(Level level, BlockPos entry) {
+    /**
+     * Follows every block of the same fluid connected to where the tube enters, however deep or
+     * wide the pool is (up to {@link #MOST_POOL} blocks and {@link #REACH} blocks away), and picks the
+     * highest source, the furthest one on that layer: like BuildCraft, the pool is drained from the top
+     * and from its edges, so it never leaves holes that refill from flowing fluid.
+     */
+    private static @Nullable BlockPos poolSource(Level level, BlockPos entry, Fluid kind) {
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        queue.add(entry);
+        seen.add(entry);
         BlockPos best = null;
-        double closest = Double.MAX_VALUE;
-        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int y = 0; y >= -3; y--) {
-            for (int x = -AROUND; x <= AROUND; x++) {
-                for (int z = -AROUND; z <= AROUND; z++) {
-                    at.set(entry.getX() + x, entry.getY() + y, entry.getZ() + z);
-                    FluidState state = level.getFluidState(at);
-                    if (state.isSource() && isPool(state)) {
-                        double distance = at.distSqr(entry);
-                        if (distance < closest) {
-                            closest = distance;
-                            best = at.immutable();
-                        }
-                    }
+        double bestDistance = -1;
+        while (!queue.isEmpty() && seen.size() < MOST_POOL) {
+            BlockPos here = queue.poll();
+            FluidState state = level.getFluidState(here);
+            if (state.isSource()) {
+                double distance = here.distSqr(entry);
+                if (best == null || here.getY() > best.getY()
+                        || here.getY() == best.getY() && distance > bestDistance) {
+                    best = here;
+                    bestDistance = distance;
+                }
+            }
+            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+                BlockPos next = here.relative(side);
+                if (Math.abs(next.getX() - entry.getX()) > REACH || Math.abs(next.getZ() - entry.getZ()) > REACH
+                        || Math.abs(next.getY() - entry.getY()) > REACH || !level.isLoaded(next)) {
+                    continue;
+                }
+                if (!seen.contains(next) && level.getFluidState(next).getType().isSame(kind)) {
+                    seen.add(next);
+                    queue.add(next);
                 }
             }
         }
