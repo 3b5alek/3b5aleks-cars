@@ -456,13 +456,18 @@ def references(v, plain, found, rng, count=6):
 
 # ---- icons ----------------------------------------------------------------------------------------
 OUTLINE = (30, 26, 34, 255)
+# Dark vehicles vanish against the grey slot with a dark edge, so theirs is light (user's choice A,
+# design/drafts/v8-dark-icon-options.png). "frame_" entries are for the frame icon only.
+LIGHT_EDGE = (226, 226, 220, 255)
+LIGHT_EDGED = {"formula", "drag", "grand_tourer", "large_suv", "jeep", "hypercar",
+               "frame_formula", "frame_grand_tourer", "frame_large_suv", "frame_jeep"}
 BOLT = ((3, 0), (2, 1), (1, 2), (2, 3), (3, 3), (2, 4), (1, 5), (2, 2), (3, 2))
 HILLS = ((2, 1), (1, 2), (2, 2), (3, 2), (0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (4, 2), (5, 1), (5, 2), (5, 3),
          (6, 2), (6, 3))
 
 
-def side_view(cells):
-    """The left side, nose to the left, shrunk to fit 16 pixels with a dark edge."""
+def side_view(cells, edge_colour=OUTLINE):
+    """The left side, nose to the left, shrunk to fit 16 pixels with an edge (dark unless asked)."""
     zs, ys = [k[2] for k in cells], [k[1] for k in cells]
     first, top = min(zs), max(ys)
     side = Image.new("RGBA", (max(zs) - first + 1, top - min(ys) + 1))
@@ -477,7 +482,7 @@ def side_view(cells):
         0 <= x + a < 16 and 0 <= y + b < 16 and picture.getpixel((x + a, y + b))[3]
         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
     for spot in edge:
-        picture.putpixel(spot, OUTLINE)
+        picture.putpixel(spot, edge_colour)
     return picture
 
 
@@ -494,7 +499,7 @@ def badge(picture, pixels, colour):
 def icons(v, plain, found):
     textures = ASSETS / "textures/item"
     whole = compose(v, plain, found, 0, 1, 0, 0, 0, 0)
-    car = side_view(whole)
+    car = side_view(whole, LIGHT_EDGE if v.id in LIGHT_EDGED else OUTLINE)
     for ending, pixels, colour in (("", None, None), ("_speed", BOLT, (255, 214, 40)),
                                    ("_offroad", HILLS, (92, 190, 90))):
         name = f"car_{v.id}{ending}"
@@ -510,7 +515,7 @@ def icons(v, plain, found):
     # The frame: the same outline without wheels and glass, mostly in the paint colour, like the first five.
     bare = {k: value for k, value in plain.items() if value[3] == 255}
     metal = {k: (*(int(0.12 * 150 + 0.88 * c) for c in value[:3]), 255, value[4]) for k, value in bare.items()}
-    side_view(metal).save(textures / f"frame_{v.id}.png")
+    side_view(metal, LIGHT_EDGE if f"frame_{v.id}" in LIGHT_EDGED else OUTLINE).save(textures / f"frame_{v.id}.png")
 
 
 # ---- the numbers Java needs -----------------------------------------------------------------------
@@ -666,6 +671,13 @@ def redo(names):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--icons":
+        # Only the item icons, for every vehicle; nothing else is touched.
+        for ident, name, module, category, _, _, _, max_storage, rows in VEHICLES:
+            v = Vehicle(ident, module, category, max_storage)
+            plain, found = export(v)
+            icons(v, plain, found)
+        return
     if len(sys.argv) > 1:
         redo(set(sys.argv[1:]))
         return
