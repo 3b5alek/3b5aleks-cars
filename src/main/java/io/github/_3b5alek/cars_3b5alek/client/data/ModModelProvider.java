@@ -1,5 +1,8 @@
 package io.github._3b5alek.cars_3b5alek.client.data;
 
+import io.github._3b5alek.cars_3b5alek.client.road.SignIcon;
+import io.github._3b5alek.cars_3b5alek.road.SignDesign;
+
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.MachineBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.TankValveBlock;
@@ -188,7 +191,22 @@ public class ModModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.ROAD_SIGN.get()).with(
                 PropertyDispatch.initial(RoadSignBlock.PART).generate(part -> BlockModelGenerators.plainVariant(
                         id("block/road_sign_" + part.getSerializedName())))));
-        itemModels.generateFlatItem(ModItems.ROAD_SIGN.get(), ModelTemplates.FLAT_ITEM);
+        // The icon shows the sign's own outline in its own colour (textures from tools/make-street-blocks.py).
+        java.util.List<net.minecraft.client.renderer.item.SelectItemModel.SwitchCase<SignDesign.Shape>> cases =
+                new java.util.ArrayList<>();
+        for (SignDesign.Shape shape : SignDesign.Shape.values()) {
+            String name = "road_sign_" + shape.getSerializedName();
+            Identifier model = ModelTemplates.THREE_LAYERED_ITEM.create(id("item/" + name),
+                    new TextureMapping().put(TextureSlot.LAYER0, new Material(id("item/" + name + "_rim")))
+                            .put(TextureSlot.LAYER1, new Material(id("item/" + name + "_face")))
+                            .put(TextureSlot.LAYER2, new Material(id("item/" + name + "_pole"))),
+                    itemModels.modelOutput);
+            cases.add(ItemModelUtils.when(shape, ItemModelUtils.tintedModel(model,
+                    new SignIcon.Colour(false), new SignIcon.Colour(true))));
+        }
+        itemModels.itemModelOutput.accept(ModItems.ROAD_SIGN.get(), ItemModelUtils.select(new SignIcon.Shape(),
+                ItemModelUtils.plainModel(itemModels.createFlatItemModel(ModItems.ROAD_SIGN.get(), ModelTemplates.FLAT_ITEM)),
+                cases));
     }
 
     /** The pipe: a core, and an arm toward each side it joins. */

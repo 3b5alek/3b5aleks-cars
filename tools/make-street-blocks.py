@@ -262,6 +262,51 @@ def road_sign_icon():
     img.save(ASSETS / "textures/item/road_sign.png")
 
 
+def sign_shape_icons():
+    """16 by 16 per shape, in three white layers the game tints: rim (the sign's colour), face (its colour, or
+    white for a ring sign) and an untinted dark edge with the post. See client/road/SignIcon.java."""
+    big = {"circle": (64, 64), "triangle": (64, 64), "give_way": (64, 64), "octagon": (64, 64),
+           "square": (64, 64), "diamond": (64, 64), "board": (128, 64), "big_board": (192, 128)}
+    # Where the face goes in the icon: left, top, width, height; and the posts' x.
+    place = {"board": (0, 2, 16, 8, (3, 12)), "big_board": (0, 0, 16, 11, (3, 12))}
+    # How far in the face starts, in the 64-a-block drawing: about two icon pixels.
+    ring = {"triangle": 7, "give_way": 7, "circle": 12, "octagon": 11, "square": 11, "diamond": 13,
+            "board": 9, "big_board": 15}
+
+    def shrink(layer, w, h):
+        a = layer.getchannel("A").resize((w, h), Image.LANCZOS).point(lambda v: 255 if v > 120 else 0)
+        out = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+        out.putalpha(a)
+        return out
+
+    for shape, (w, h) in big.items():
+        x0, y0, iw, ih, posts = place.get(shape, (1, 0, 14, 14, (7,)))
+        rim = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        face = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        rim.paste(shrink(mask(shape, w, h, 0), iw, ih), (x0, y0))
+        face.paste(shrink(mask(shape, w, h, ring[shape]), iw, ih), (x0, y0))
+        extra = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        inside = {(x, y) for x in range(16) for y in range(16) if rim.getpixel((x, y))[3]}
+        for px in posts:
+            for y in range(y0 + ih, 16):
+                for x in (px, px + 1) if len(posts) == 1 else (px,):
+                    extra.putpixel((x, y), (128, 132, 140, 255))
+        if len(posts) == 1:
+            for x in range(5, 11):
+                extra.putpixel((x, 15), (70, 72, 78, 255))
+        # A dark edge round the outside, so white and yellow signs still stand out in a slot.
+        for x in range(16):
+            for y in range(16):
+                if (x, y) not in inside and not extra.getpixel((x, y))[3] and any(
+                        (x + a, y + b) in inside for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    extra.putpixel((x, y), (40, 40, 46, 255))
+        # Faces need the rim under them: anything in the face is in the rim too.
+        name = f"road_sign_{shape}"
+        rim.save(ASSETS / f"textures/item/{name}_rim.png")
+        face.save(ASSETS / f"textures/item/{name}_face.png")
+        extra.save(ASSETS / f"textures/item/{name}_pole.png")
+
+
 # ---- data ---------------------------------------------------------------------------------------
 def data():
     def loot(name, entry_extra=None, state=None):
@@ -323,6 +368,7 @@ def main():
     sign_models()
     sign_textures()
     road_sign_icon()
+    sign_shape_icons()
     data()
     print("street files written")
 

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cars_3b5alek:item/road_sign_triangle_rim",
+    "layer1": "cars_3b5alek:item/road_sign_triangle_face",
+    "layer2": "cars_3b5alek:item/road_sign_triangle_pole"
+  }
+}

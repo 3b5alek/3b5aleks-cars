@@ -7,9 +7,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
+import net.minecraft.resources.Identifier;
 
-/** The road signs' renderer and the Sign Maker's screen. */
+/** The road signs' renderer, their icons and the Sign Maker's screen. */
 @EventBusSubscriber(modid = CarsMod.MODID, value = Dist.CLIENT)
 public final class RoadClient {
     private RoadClient() {
@@ -23,5 +26,15 @@ public final class RoadClient {
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.SIGN_MAKER.get(), SignMakerScreen::new);
+    }
+
+    @SubscribeEvent
+    static void registerIconProperty(RegisterSelectItemModelPropertyEvent event) {
+        event.register(Identifier.fromNamespaceAndPath(CarsMod.MODID, "sign_shape"), SignIcon.Shape.TYPE);
+    }
+
+    @SubscribeEvent
+    static void registerIconTint(RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(Identifier.fromNamespaceAndPath(CarsMod.MODID, "sign_colour"), SignIcon.Colour.MAP_CODEC);
     }
 }

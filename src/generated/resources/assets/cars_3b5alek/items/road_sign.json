@@ -1,6 +1,148 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "cars_3b5alek:item/road_sign"
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "cars_3b5alek:item/road_sign_circle",
+          "tints": [
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": false
+            },
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": true
+            }
+          ]
+        },
+        "when": "circle"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "cars_3b5alek:item/road_sign_triangle",
+          "tints": [
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": false
+            },
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": true
+            }
+          ]
+        },
+        "when": "triangle"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "cars_3b5alek:item/road_sign_give_way",
+          "tints": [
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": false
+            },
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": true
+            }
+          ]
+        },
+        "when": "give_way"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "cars_3b5alek:item/road_sign_octagon",
+          "tints": [
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": false
+            },
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": true
+            }
+          ]
+        },
+        "when": "octagon"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "cars_3b5alek:item/road_sign_square",
+          "tints": [
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": false
+            },
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": true
+            }
+          ]
+        },
+        "when": "square"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "cars_3b5alek:item/road_sign_diamond",
+          "tints": [
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": false
+            },
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": true
+            }
+          ]
+        },
+        "when": "diamond"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "cars_3b5alek:item/road_sign_board",
+          "tints": [
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": false
+            },
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": true
+            }
+          ]
+        },
+        "when": "board"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "cars_3b5alek:item/road_sign_big_board",
+          "tints": [
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": false
+            },
+            {
+              "type": "cars_3b5alek:sign_colour",
+              "inner": true
+            }
+          ]
+        },
+        "when": "big_board"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "cars_3b5alek:item/road_sign"
+    },
+    "property": "cars_3b5alek:sign_shape"
   }
 }
