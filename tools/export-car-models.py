@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "design/drafts/v2"))
 import cars    # noqa: E402
 import parts   # noqa: E402
+import refit   # noqa: E402
 
 OUT = ROOT / "src/main/resources/assets/cars_3b5alek/car_models"
 REFERENCE = ROOT / "tools/car-model-reference.txt"  # read by tools/CarShapeCheck.java
@@ -44,6 +45,10 @@ GROUPS = (
     ("turbo",),
     ("spoiler",),
     ("storage", "bay floor"),
+    (),  # 15, 16: the third axle's wheels, which these cars do not have
+    (),
+    ("doorL",),
+    ("doorR",),
 )
 GROUP_OF = {name: number for number, names in enumerate(GROUPS) for name in names}
 
@@ -53,8 +58,25 @@ def cubes(model):
     return {k: (*map(int, c[0]), GLASS_ALPHA if c[2] else 255, GROUP_OF[c[1]]) for k, c in model.cells.items()}
 
 
+# The newer cars' cabin fitted to these five (user's go-ahead 2026-12-09, preview
+# design/drafts/v6-first-five-cabins.png): dash z, dash y, floor y, cabin end z, seat colour.
+CABIN = {"sedan": (27, 14, 5, 56, refit.MODERN), "hatchback": (23, 14, 5, 52, refit.MODERN),
+         "roadster": (29, 13, 6, 50, refit.LEATHER), "coupe": (29, 12, 5, 50, refit.MODERN),
+         "classic": (25, 17, 6, 60, refit.LEATHER)}
+
+
+def draw(body):
+    dash_z, dash_y, floor_y, end_z, colour = CABIN[body]
+    refit.install(colour)
+    try:
+        m = getattr(cars, body)()
+    finally:
+        refit.uninstall()
+    return refit.cabin(m, dash_z, dash_y, floor_y, end_z)
+
+
 def bare(body):
-    m = getattr(cars, body)()
+    m = draw(body)
     m.drop(*LOOSE)
     return m
 
@@ -77,7 +99,7 @@ def patches(body):
                        [k for k in before if k not in after])
 
     for kind in WHEELS:
-        m = getattr(cars, body)()
+        m = draw(body)
         parts.add_wheels(m, kind)
         found["wheels_" + kind] = ({k: v for k, v in cubes(m).items()
                                     if m.cells[k][1] in parts.c.WHEEL_PARTS + ("springs",)}, [])
@@ -253,7 +275,7 @@ def check(count=100):
             spec = (rng.randrange(3), rng.randrange(1, 4), rng.randrange(4), rng.randrange(4), rng.randrange(4),
                     rng.randrange(base.mounts["max_storage"] + 1))
             wheels, engine, turbo, spoiler, panels, storage = spec
-            m = parts.build(getattr(cars, body), WHEELS[wheels], engine, turbo, spoiler, panels)
+            m = parts.build(lambda: draw(body), WHEELS[wheels], engine, turbo, spoiler, panels)
             if storage:
                 parts.storage(m, storage, "B")
             real, ours = cubes(m), compose(plain, found, *spec)

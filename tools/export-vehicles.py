@@ -46,6 +46,8 @@ FIRST = [
     ("coupe", "Sports Coupe", "SMALL", 68, (10, 8, 44), 1, (13, 52), (9, 68), (19, 21, 31, 31, 25)),
     ("classic", "Classic Car", "SMALL", 66, (10, 10, 33), 2, (12, 52), (12, 64), (25, 38, 38, 38, 32)),
 ]
+# Where the back row sits (z of the hip), for the first five that have a rear bench.
+FIRST_REAR = {"sedan": 54, "hatchback": 48, "classic": 46}
 
 # ---- groups, as numbered in CarShape -------------------------------------------------------------
 FRAME, ENGINE, GEARBOX, TANK, SEATS, PANELS, GLASS, LIGHTS = range(8)
@@ -691,8 +693,11 @@ def main():
     entries, lines = [], []
     for ident, name, category, length, driver, storage, axles, plate, heights in FIRST:
         passenger = (36 - driver[0], driver[1], driver[2])
+        seats = [driver, passenger]
+        if ident in FIRST_REAR:
+            seats += [(driver[0], driver[1], FIRST_REAR[ident]), (36 - driver[0], driver[1], FIRST_REAR[ident])]
         entries.append(java_entry(ident, name, category, length, 18, 36, 5, 4, storage, 1, axles, plate,
-                                  [driver, passenger], heights))
+                                  seats, heights))
     for ident, name, module, category, _, _, _, max_storage, rows in VEHICLES:
         v = Vehicle(ident, module, category, max_storage)
         plain, found = export(v)
