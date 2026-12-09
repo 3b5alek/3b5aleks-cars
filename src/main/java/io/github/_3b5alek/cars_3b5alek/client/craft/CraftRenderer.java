@@ -39,7 +39,7 @@ public class CraftRenderer extends EntityRenderer<CraftEntity, CraftRenderer.Sta
         CarRenderer.submit(CarModels.craft(boat.id), boat.middleX, 0, boat.middleZ, state.lightCoords, poseStack,
                 collector);
         // Upgrades that show: a bigger outboard or two, and a band of armour round the hull.
-        if (state.engine > 1) {
+        if (state.engine > 1 || state.engine == 1 && boat.outboards()) {
             overlay("_engine" + state.engine, state, poseStack, collector);
         }
         if (state.plating > 0) {

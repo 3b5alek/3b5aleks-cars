@@ -73,16 +73,24 @@ def box(cells, taken, x, y, z, w, h, d, rgb):
                     cells[(i, j, k)] = rgb
 
 
-def outboard(cells, taken, cx, top, back, big, stripe):
-    w, h, d = (8, 8, 7) if big else (6, 7, 6)
-    box(cells, taken, cx - w // 2, top - 1, back, w, h, d, (34, 36, 42))
-    box(cells, taken, cx - w // 2, top + h - 4, back, w, 2, d, stripe)
-    box(cells, taken, cx - 1, 2, back + 1, 2, top - 3, 2, (200, 204, 212))
-    box(cells, taken, cx - 3, 1, back + 2, 6, 1, 2, (150, 154, 164))
+def outboard(cells, taken, cx, top, back, big, stripe, narrow):
+    """Bigger than the drawn stock motor (8 wide, 16 tall), which these stand in for."""
+    w, h, d = (10, 15, 8) if big else (8, 14, 7)
+    if narrow:
+        w, h, d = w - 3, h - 5, d - 2
+    y = min(top - 4, 7)
+    box(cells, taken, cx - w // 2, y, back, w, h, d, (58, 62, 72))
+    box(cells, taken, cx - w // 2 + 1, y + h, back + 1, w - 2, 3, d - 2, (34, 36, 42))
+    box(cells, taken, cx - w // 2, y + h - 4, back, w, 3, d, stripe)
+    box(cells, taken, cx - 2, 0, back + 1, 4, y, 3, (150, 154, 164))
+    box(cells, taken, cx - 4, 2, back + 4, 8, 2, 1, (232, 186, 56))
+    box(cells, taken, cx - 1, 0, back + 4, 2, 7, 1, (232, 186, 56))
 
 
 def upgrades(name, make, half):
-    taken = set(make()[0].cells)
+    model = make()[0]
+    motor = {k for k, c in model.cells.items() if c[1] in ("motor", "shaft", "prop")}
+    taken = set(model.cells) - motor
     width = half * 2
     hull = [(x, y, z) for x, y, z in taken if 0 <= x < width]
     # The stern is measured near a side, where no outboard or platform sticks out past the hull.
@@ -93,9 +101,17 @@ def upgrades(name, make, half):
     transom = min(14, max(y for y, z in stern if z >= end - 4 and y <= 18))
     if name != "rowboat":
         engine2, engine3 = {}, {}
-        outboard(engine2, taken, half, transom, end, True, (196, 44, 40))
-        for cx in (half - max(5, half // 2), half + max(5, half // 2)):
-            outboard(engine3, taken, cx, transom, end, half >= 18, (232, 186, 56))
+        red, gold = (196, 44, 40), (232, 186, 56)
+        pair = (half - max(5, half // 2) - 1, half + max(5, half // 2) + 1)
+        if name == "patrol_boat":
+            # Already two: both grow.
+            for cx in pair:
+                outboard(engine2, taken, cx, transom, end, False, red, half < 12)
+                outboard(engine3, taken, cx, transom, end, True, gold, half < 12)
+        else:
+            outboard(engine2, taken, half, transom, end, True, red, half < 12)
+            for cx in pair:
+                outboard(engine3, taken, cx, transom, end, half >= 18, gold, half < 12)
         overlay(f"{name}_engine2", engine2)
         overlay(f"{name}_engine3", engine3)
     # A band of plates one cube outside the hull, just above the water.

@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
@@ -31,9 +32,12 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
@@ -159,6 +163,53 @@ public class BoatEntity extends CraftEntity implements Fueled {
     @Override
     protected Vec3[] seats() {
         return boat.seats();
+    }
+
+    /** Beside the hull on either side, level with the seat or lower; failing that, on the very top. */
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        // How far along the boat the rider is sitting.
+        Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
+        double along = (passenger.getX() - this.getX()) * ahead.x + (passenger.getZ() - this.getZ()) * ahead.z;
+        // Turned diagonally, the square boxes stick out further than the hull.
+        double clear = boat.side() * 1.25 + 0.55;
+        for (double side : new double[] {clear, -clear, clear + 0.5, -clear - 0.5, clear + 1.2, -clear - 1.2}) {
+            Vec3 at = this.position().add(ahead.scale(along))
+                    .add(new Vec3(side, 0, 0).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
+            // A shore or jetty first.
+            for (int up = 2; up >= -1; up--) {
+                BlockPos block = BlockPos.containing(at.x, this.getY() + up, at.z);
+                double floor = this.level().getBlockFloorHeight(block);
+                if (!DismountHelper.isBlockFloorValid(floor)) {
+                    continue;
+                }
+                Vec3 target = new Vec3(at.x, block.getY() + floor, at.z);
+                for (Pose pose : passenger.getDismountPoses()) {
+                    if (DismountHelper.canDismountTo(this.level(), target, passenger, pose)
+                            && clearOfHull(passenger, pose, target)) {
+                        passenger.setPose(pose);
+                        return target;
+                    }
+                }
+            }
+            // Otherwise into the water alongside, if nothing is there.
+            Vec3 target = new Vec3(at.x, this.getY() + boat.draft, at.z);
+            if (clearOfHull(passenger, Pose.STANDING, target) && this.level().noBlockCollision(passenger,
+                    passenger.getDimensions(Pose.STANDING).makeBoundingBox(target))) {
+                return target;
+            }
+        }
+        double top = 0;
+        for (int row = 0; row < boat.rows(); row++) {
+            top = Math.max(top, boat.rowHeight(row));
+        }
+        return this.position().add(0, top, 0);
+    }
+
+    /** The vanilla check only looks at blocks, so the boat's own boxes are looked at here. */
+    private boolean clearOfHull(LivingEntity passenger, Pose pose, Vec3 at) {
+        AABB body = passenger.getDimensions(pose).makeBoundingBox(at);
+        return boxes(this.position(), this.getYRot()).stream().noneMatch(body::intersects);
     }
 
     // The solid boxes.

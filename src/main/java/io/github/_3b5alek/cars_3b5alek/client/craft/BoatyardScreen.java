@@ -20,7 +20,7 @@ public class BoatyardScreen extends AbstractContainerScreen<BoatyardMenu> {
     private Button launch;
 
     public BoatyardScreen(BoatyardMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 176, 190);
+        super(menu, inventory, title, 176, 202);
         this.titleLabelY = 6;
         this.inventoryLabelY = BoatyardMenu.INVENTORY_Y - 10;
     }

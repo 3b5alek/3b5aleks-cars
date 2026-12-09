@@ -19,7 +19,7 @@ public class BoatyardMenu extends AbstractContainerMenu {
     public static final int SLOT_X = 12;
     public static final int SLOT_STEP = 22;
     public static final int SLOT_Y = 20;
-    public static final int INVENTORY_Y = 108;
+    public static final int INVENTORY_Y = 120;
 
     public static final int LAUNCH = 0;
     public static final int BRING_IN = 1;

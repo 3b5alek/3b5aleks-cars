@@ -18,9 +18,23 @@ ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
 GLASS_ALPHA = 115
 
 
+# Drawn as part of the boat, but swapped by the engine upgrades in the game.
+MOTOR = ("motor", "shaft", "prop")
+
+
 def export(name, make):
     model = make()[0]
-    cells = {k: (c[0], GLASS_ALPHA if c[2] else 255) for k, c in model.cells.items()}
+    every = {k: (c[0], GLASS_ALPHA if c[2] else 255) for k, c in model.cells.items()}
+    motor = {k: every[k] for k, c in model.cells.items() if c[1] in MOTOR}
+    cells = {k: v for k, v in every.items() if k not in motor}
+    if motor:
+        write(f"{name}_engine1", motor)
+    write(name, cells)
+    icon(name, every)
+    print(name, len(cells), "cubes", len(motor), "in the motor")
+
+
+def write(name, cells):
     assert all(-64 <= v < 192 for key in cells for v in key), f"{name} leaves the game's grid"
     palette, body, done = [], [], set()
     # Runs along z of one colour, to keep the file small.
@@ -37,8 +51,6 @@ def export(name, make):
         body += [x, y, z, 1, 1, length, palette.index(argb)]
     (ASSETS / "car_models" / f"{name}.json").write_text(
         json.dumps({"palette": palette, "body": body}, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
-    icon(name, cells)
-    print(name, len(cells), "cubes")
 
 
 def icon(name, cells):

@@ -103,6 +103,11 @@ public enum BoatType {
         return middleZ / 8.0;
     }
 
+    /** Whether its drawing has outboards, which the engine levels replace. */
+    public boolean outboards() {
+        return this == SPEEDBOAT || this == FISHING_BOAT || this == PONTOON || this == PATROL_BOAT;
+    }
+
     /** Whether it is rowed: no engine, propeller, rudder or fuel. */
     public boolean rowed() {
         return this == ROWBOAT;
