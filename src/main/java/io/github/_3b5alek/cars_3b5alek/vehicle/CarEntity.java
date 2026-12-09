@@ -307,6 +307,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
             }
         }
         this.applyEffectsFromBlocks();
+        if (!this.level().isClientSide()) {
+            matchWhatClientsSee();
+        }
         if (this.level().isClientSide()) {
             shineHeadlights(this.level());
         }
@@ -316,6 +319,29 @@ public class CarEntity extends VehicleEntity implements Fueled {
             this.tilt = this.tilt.towards(wantedTilt(), 0.35F);
             turnWheels();
             moveDoors();
+        }
+    }
+
+    /**
+     * Keeps the car where players' games will put it, to the last bit. The server sends positions
+     * in steps of 1/4096 block and headings in steps of 1.4 degrees; a car between those steps stood
+     * a little apart on each game, and anyone walking into it or standing on it was pushed back by
+     * the server over and over (the "vibrating"). Positions always land on a step (too small to see);
+     * the heading does once the car stands still, so steering is untouched.
+     */
+    private void matchWhatClientsSee() {
+        double x = Math.round(this.getX() * 4096.0) / 4096.0;
+        double y = Math.round(this.getY() * 4096.0) / 4096.0;
+        double z = Math.round(this.getZ() * 4096.0) / 4096.0;
+        if (x != this.getX() || y != this.getY() || z != this.getZ()) {
+            this.setPos(x, y, z);
+        }
+        if (this.getDriver() == null && this.getDeltaMovement().horizontalDistanceSqr() < 1.0E-6) {
+            float heading = Mth.floor(this.getYRot() * 256.0F / 360.0F) * 360.0F / 256.0F;
+            if (heading != this.getYRot() && canTurnTo(heading)) {
+                this.setYRot(heading);
+                this.yRotO = heading;
+            }
         }
     }
 

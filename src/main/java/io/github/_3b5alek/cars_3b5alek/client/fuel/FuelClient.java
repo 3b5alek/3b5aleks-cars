@@ -27,7 +27,12 @@ public final class FuelClient {
 
     @SubscribeEvent
     static void registerFluids(RegisterFluidModelsEvent event) {
-        event.register(tinted(0xFF1C1822), ModFluids.OIL.get(), ModFluids.OIL_FLOWING.get());
+        // Oil has its own thick, nearly black texture with a dull sheen; fuel is see-through amber.
+        event.register(new FluidModel.Unbaked(
+                new Material(Identifier.fromNamespaceAndPath("cars_3b5alek", "block/oil_still")),
+                new Material(Identifier.fromNamespaceAndPath("cars_3b5alek", "block/oil_flow")),
+                new Material(Identifier.withDefaultNamespace("block/water_overlay")), state -> 0xFFFFFFFF),
+                ModFluids.OIL.get(), ModFluids.OIL_FLOWING.get());
         event.register(tinted(0xFFE8BE28), ModFluids.FUEL.get(), ModFluids.FUEL_FLOWING.get());
     }
 
