@@ -15,6 +15,13 @@ public record CarMesh(List<Quad> solid, List<Quad> glass) {
      * and the direction the face points.
      */
     public record Quad(int[] corners, int nx, int ny, int nz, int argb) {
+        Quad scaled(int factor) {
+            int[] bigger = corners.clone();
+            for (int i = 0; i < bigger.length; i++) {
+                bigger[i] *= factor;
+            }
+            return new Quad(bigger, nx, ny, nz, argb);
+        }
     }
 
     public static CarMesh of(Map<Integer, Integer> cubes) {
@@ -40,6 +47,49 @@ public record CarMesh(List<Quad> solid, List<Quad> glass) {
             }
         }
         return mesh;
+    }
+
+    /**
+     * The same shape with less detail, for cars far away: each {@code factor}-sided cube of the grid becomes one
+     * cube, kept when at least a quarter of it is filled, in its most common colour. Thin panels survive; the
+     * many small faces of patterns and the cabin go. Corners come back in the full grid's units.
+     */
+    public static CarMesh coarse(Map<Integer, Integer> cubes, int factor) {
+        Map<Integer, Map<Integer, Integer>> counts = new java.util.HashMap<>();
+        for (Map.Entry<Integer, Integer> cube : cubes.entrySet()) {
+            int key = cube.getKey();
+            int big = CarShape.key(Math.floorDiv(CarShape.x(key), factor), Math.floorDiv(CarShape.y(key), factor),
+                    Math.floorDiv(CarShape.z(key), factor));
+            counts.computeIfAbsent(big, k -> new java.util.HashMap<>()).merge(cube.getValue(), 1, Integer::sum);
+        }
+        Map<Integer, Integer> coarse = new java.util.HashMap<>();
+        int needed = Math.max(1, factor * factor * factor / 4);
+        for (Map.Entry<Integer, Map<Integer, Integer>> cell : counts.entrySet()) {
+            int filled = 0;
+            int best = 0;
+            int colour = 0;
+            for (Map.Entry<Integer, Integer> c : cell.getValue().entrySet()) {
+                filled += c.getValue();
+                // Solid colours win over glass, so a far car is not see-through in patches.
+                int weight = c.getValue() * (isGlass(c.getKey()) ? 1 : 2);
+                if (weight > best) {
+                    best = weight;
+                    colour = c.getKey();
+                }
+            }
+            if (filled >= needed) {
+                coarse.put(cell.getKey(), colour);
+            }
+        }
+        CarMesh small = of(coarse);
+        CarMesh scaled = new CarMesh(new ArrayList<>(small.solid.size()), new ArrayList<>(small.glass.size()));
+        for (Quad quad : small.solid) {
+            scaled.solid.add(quad.scaled(factor));
+        }
+        for (Quad quad : small.glass) {
+            scaled.glass.add(quad.scaled(factor));
+        }
+        return scaled;
     }
 
     /** All faces of one layer that point one way. */

@@ -57,7 +57,12 @@ public final class CarModels {
     }
 
     /** A car on the road: everything that stays still, and its wheels. */
-    record Driving(CarMesh body, CarMesh lamps, List<Wheel> wheels, List<Door> doors, List<float[]> heads) {
+    record Driving(CarMesh body, CarMesh lamps, List<Wheel> wheels, List<Door> doors, List<float[]> heads,
+            CarMesh half, CarMesh quarter) {
+        /** Less detail the further away: full up close, half past 20 blocks, a quarter past 48. */
+        CarMesh body(double distanceSquared) {
+            return distanceSquared > 48 * 48 ? quarter : distanceSquared > 20 * 20 ? half : body;
+        }
     }
 
     /**
@@ -123,7 +128,9 @@ public final class CarModels {
             }
             int apart = CarShape.ALL_WHEELS | CarShape.DOORS | 1 << CarShape.LIGHTS;
             CarMesh lamps = make(key, 1 << CarShape.LIGHTS);
-            return new Driving(make(key, ~apart), lamps, wheels, doors, heads(lamps, key.body().centreX));
+            Map<Integer, Integer> body = cubes(key, ~apart);
+            return new Driving(CarMesh.of(body), lamps, wheels, doors, heads(lamps, key.body().centreX),
+                    CarMesh.coarse(body, 2), CarMesh.coarse(body, 4));
         });
     }
 
@@ -162,6 +169,16 @@ public final class CarModels {
         } catch (RuntimeException e) {
             CarsMod.LOGGER.error("Could not build a wheel for {}", build, e);
             return null;
+        }
+    }
+
+    private static Map<Integer, Integer> cubes(CarBuild build, int groups) {
+        try {
+            JsonObject file = FILES.computeIfAbsent(build.body(), body -> read(body.id));
+            return CarShape.compose(file, build, groups);
+        } catch (RuntimeException e) {
+            CarsMod.LOGGER.error("Could not build the model for {}", build, e);
+            return Map.of();
         }
     }
 

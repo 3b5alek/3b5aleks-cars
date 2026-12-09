@@ -46,7 +46,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         poseStack.rotateDegrees(Axis.XP, -(float) Math.toDegrees(state.pitch));
         float middle = state.build.body().length / 2.0F;
         int centre = state.build.body().centreX;
-        submit(car.body(), centre, 0, middle, state.lightCoords, poseStack, collector);
+        submit(car.body(state.distanceToCameraSq), centre, 0, middle, state.lightCoords, poseStack, collector);
         // The lamps glow when switched on, whatever the daylight.
         submit(car.lamps(), centre, 0, middle, state.lights ? FULL_BRIGHT : state.lightCoords, poseStack, collector);
         submitPlate(state.build, state.plate, middle, 0, state.lightCoords, poseStack, collector);
