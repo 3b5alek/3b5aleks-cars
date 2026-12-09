@@ -5,7 +5,19 @@ import io.github._3b5alek.cars_3b5alek.fluid.Tank;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.registry.ModItems;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -14,12 +26,40 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.Nullable;
 
 /** The station's own tank: 20 buckets, filled through its back, by bucket, or from cans. */
-public class FuelStationBlockEntity extends BlockEntity {
+public class FuelStationBlockEntity extends BaseContainerBlockEntity {
     /** Millibuckets: twenty buckets. */
     public static final int CAPACITY = 20000;
     /** One millibucket is this many units of fuel (a bucket is ten minutes of driving). */
     private static final int UNITS = 12;
 
+    public static final int BUCKET_IN = 0;
+    public static final int BUCKET_OUT = 1;
+    public static final int CAN_IN = 2;
+    public static final int CAN_OUT = 3;
+    public static final int SLOTS = 4;
+
+    private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    /** Percent of the nearest car's tank, or -1 with no car in reach. */
+    private int carPercent = -1;
+    private final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> tank.amount();
+                case 1 -> CAPACITY;
+                default -> carPercent;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+        }
+
+        @Override
+        public int getCount() {
+            return 3;
+        }
+    };
     private final Tank tank = new Tank(CAPACITY, f -> f.isSame(ModFluids.FUEL.get()), this::changed);
     private final ResourceHandler<FluidResource> inlet = tank.view(true, false);
 
@@ -71,12 +111,71 @@ public class FuelStationBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        tank.serialize(output);
+        tank.serialize(output.child("Tank"));
+        ContainerHelper.saveAllItems(output, items);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        tank.deserialize(input);
+        input.child("Tank").ifPresent(tank::deserialize);
+        items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(input, items);
+    }
+
+    void tick(Level level, BlockPos pos) {
+        // A bucket of fuel in the top slot is poured in; the empty bucket comes out below.
+        ItemStack bucket = items.get(BUCKET_IN);
+        if (bucket.is(ModItems.FUEL_BUCKET.get()) && items.get(BUCKET_OUT).isEmpty()
+                && tank.capacity() - tank.amount() >= 1000) {
+            bucket.shrink(1);
+            tank.add(ModFluids.FUEL.get(), 1000);
+            items.set(BUCKET_OUT, new ItemStack(Items.BUCKET));
+        }
+        // An empty can is filled from the tank.
+        ItemStack can = items.get(CAN_IN);
+        if (can.is(ModItems.EMPTY_CAN.get()) && items.get(CAN_OUT).isEmpty() && tank.amount() > 0) {
+            int moved = take(FuelStatsLoader.current().canSize());
+            if (moved > 0) {
+                can.shrink(1);
+                items.set(CAN_OUT, FuelCanItem.filled(moved));
+            }
+        }
+        if (level.getGameTime() % 10 == 0) {
+            Fueled car = FuelStationBlock.nearest(level, Vec3.atCenterOf(pos));
+            carPercent = car == null ? -1 : car.getFuelPercent();
+        }
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot == BUCKET_IN ? stack.is(ModItems.FUEL_BUCKET.get())
+                : slot == CAN_IN && stack.is(ModItems.EMPTY_CAN.get());
+    }
+
+    @Override
+    public int getContainerSize() {
+        return SLOTS;
+    }
+
+    @Override
+    protected NonNullList<ItemStack> getItems() {
+        return items;
+    }
+
+    @Override
+    protected void setItems(NonNullList<ItemStack> items) {
+        this.items = items;
+    }
+
+    @Override
+    protected Component getDefaultName() {
+        return Component.translatable("block." + CarsMod.MODID + ".fuel_station");
+    }
+
+    @Override
+    protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+        return new FuelStationMenu(id, inventory, this, data, net.minecraft.world.inventory.ContainerLevelAccess
+                .create(level, worldPosition));
     }
 }

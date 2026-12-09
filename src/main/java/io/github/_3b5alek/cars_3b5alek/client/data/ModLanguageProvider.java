@@ -70,7 +70,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("block." + CarsMod.MODID + ".fluid_pump", "Fluid Pump");
         add("block." + CarsMod.MODID + ".fuel_refinery", "Fuel Refinery");
         add("block." + CarsMod.MODID + ".fuel_pipe", "Fuel Pipe");
-        add("block." + CarsMod.MODID + ".storage_tank", "Storage Tank");
+        add("block." + CarsMod.MODID + ".storage_tank", "Storage Tank Block");
+        add("item." + CarsMod.MODID + ".small_tank", "Small Storage Tank (2x2x3, 96 buckets)");
+        add("item." + CarsMod.MODID + ".large_tank", "Large Storage Tank (5x5x7, 1400 buckets)");
+        add("tank." + CarsMod.MODID + ".no_room", "No room: needs a free %s x %s x %s space");
         add("block." + CarsMod.MODID + ".tank_valve", "Tank Valve");
         add("tank." + CarsMod.MODID + ".incomplete", "Not a full tank yet: fill a box up to 5 wide and 16 tall with tank blocks");
         add("valve." + CarsMod.MODID + ".in", "Valve: fuel goes IN");
@@ -78,6 +81,16 @@ public class ModLanguageProvider extends LanguageProvider {
         add("pump." + CarsMod.MODID + ".working", "Pump holds %s buckets");
         add("pump." + CarsMod.MODID + ".dry", "Nothing to pump below (or nowhere to send it). Pump holds %s buckets");
         add("tank." + CarsMod.MODID + ".holds", "Tank holds %s of %s buckets of fuel");
+        add("gui." + CarsMod.MODID + ".tank", "Tank");
+        add("gui." + CarsMod.MODID + ".pump.pumping", "Pumping");
+        add("gui." + CarsMod.MODID + ".pump.dry", "Nothing to pump, or no room");
+        add("gui." + CarsMod.MODID + ".pump.stopped", "Stopped by redstone");
+        add("gui." + CarsMod.MODID + ".pump.hint", "Pool must be below");
+        add("gui." + CarsMod.MODID + ".station.fuel_car", "Fuel nearest car");
+        add("gui." + CarsMod.MODID + ".station.buckets", "%s / %s buckets");
+        add("gui." + CarsMod.MODID + ".station.no_car", "No car in reach");
+        add("gui." + CarsMod.MODID + ".station.car", "Car fuel %s%%");
+        add("station." + CarsMod.MODID + ".no_car", "No car within reach of the hose");
         add("gui." + CarsMod.MODID + ".oil", "Oil");
         add("gui." + CarsMod.MODID + ".lava", "Lava");
         add("gui." + CarsMod.MODID + ".fuel", "Fuel");

@@ -20,7 +20,7 @@ public final class CarKeys {
     private static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(CarsMod.MODID, "cars"));
     public static final KeyMapping LIGHTS =
-            new KeyMapping("key." + CarsMod.MODID + ".lights", InputConstants.Type.KEYBOARD, InputConstants.KEY_L, CATEGORY);
+            new KeyMapping("key." + CarsMod.MODID + ".lights", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY);
 
     private CarKeys() {
     }

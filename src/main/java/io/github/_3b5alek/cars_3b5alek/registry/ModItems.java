@@ -18,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
 import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
+import io.github._3b5alek.cars_3b5alek.fuel.StorageTankItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -76,6 +77,10 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("fluid_pump", ModBlocks.FLUID_PUMP);
     public static final DeferredItem<BlockItem> FUEL_REFINERY =
             ITEMS.registerSimpleBlockItem("fuel_refinery", ModBlocks.FUEL_REFINERY);
+    public static final DeferredItem<StorageTankItem> SMALL_TANK = ITEMS.registerItem("small_tank",
+            properties -> new StorageTankItem(properties, 2, 3), properties -> properties.stacksTo(4));
+    public static final DeferredItem<StorageTankItem> LARGE_TANK = ITEMS.registerItem("large_tank",
+            properties -> new StorageTankItem(properties, 5, 7), properties -> properties.stacksTo(1));
     public static final DeferredItem<BlockItem> STORAGE_TANK =
             ITEMS.registerSimpleBlockItem("storage_tank", ModBlocks.STORAGE_TANK);
     public static final DeferredItem<BlockItem> TANK_VALVE =

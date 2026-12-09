@@ -1,78 +1,153 @@
 {
   "variants": {
-    "facing=east,level=0": {
+    "facing=east,half=lower,level=0": {
       "model": "cars_3b5alek:block/fuel_station_0",
       "y": 90
     },
-    "facing=east,level=1": {
+    "facing=east,half=lower,level=1": {
       "model": "cars_3b5alek:block/fuel_station_1",
       "y": 90
     },
-    "facing=east,level=2": {
+    "facing=east,half=lower,level=2": {
       "model": "cars_3b5alek:block/fuel_station_2",
       "y": 90
     },
-    "facing=east,level=3": {
+    "facing=east,half=lower,level=3": {
       "model": "cars_3b5alek:block/fuel_station_3",
       "y": 90
     },
-    "facing=east,level=4": {
+    "facing=east,half=lower,level=4": {
       "model": "cars_3b5alek:block/fuel_station_4",
       "y": 90
     },
-    "facing=north,level=0": {
+    "facing=east,half=upper,level=0": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 90
+    },
+    "facing=east,half=upper,level=1": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 90
+    },
+    "facing=east,half=upper,level=2": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 90
+    },
+    "facing=east,half=upper,level=3": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 90
+    },
+    "facing=east,half=upper,level=4": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 90
+    },
+    "facing=north,half=lower,level=0": {
       "model": "cars_3b5alek:block/fuel_station_0"
     },
-    "facing=north,level=1": {
+    "facing=north,half=lower,level=1": {
       "model": "cars_3b5alek:block/fuel_station_1"
     },
-    "facing=north,level=2": {
+    "facing=north,half=lower,level=2": {
       "model": "cars_3b5alek:block/fuel_station_2"
     },
-    "facing=north,level=3": {
+    "facing=north,half=lower,level=3": {
       "model": "cars_3b5alek:block/fuel_station_3"
     },
-    "facing=north,level=4": {
+    "facing=north,half=lower,level=4": {
       "model": "cars_3b5alek:block/fuel_station_4"
     },
-    "facing=south,level=0": {
+    "facing=north,half=upper,level=0": {
+      "model": "cars_3b5alek:block/fuel_station_top"
+    },
+    "facing=north,half=upper,level=1": {
+      "model": "cars_3b5alek:block/fuel_station_top"
+    },
+    "facing=north,half=upper,level=2": {
+      "model": "cars_3b5alek:block/fuel_station_top"
+    },
+    "facing=north,half=upper,level=3": {
+      "model": "cars_3b5alek:block/fuel_station_top"
+    },
+    "facing=north,half=upper,level=4": {
+      "model": "cars_3b5alek:block/fuel_station_top"
+    },
+    "facing=south,half=lower,level=0": {
       "model": "cars_3b5alek:block/fuel_station_0",
       "y": 180
     },
-    "facing=south,level=1": {
+    "facing=south,half=lower,level=1": {
       "model": "cars_3b5alek:block/fuel_station_1",
       "y": 180
     },
-    "facing=south,level=2": {
+    "facing=south,half=lower,level=2": {
       "model": "cars_3b5alek:block/fuel_station_2",
       "y": 180
     },
-    "facing=south,level=3": {
+    "facing=south,half=lower,level=3": {
       "model": "cars_3b5alek:block/fuel_station_3",
       "y": 180
     },
-    "facing=south,level=4": {
+    "facing=south,half=lower,level=4": {
       "model": "cars_3b5alek:block/fuel_station_4",
       "y": 180
     },
-    "facing=west,level=0": {
+    "facing=south,half=upper,level=0": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 180
+    },
+    "facing=south,half=upper,level=1": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 180
+    },
+    "facing=south,half=upper,level=2": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 180
+    },
+    "facing=south,half=upper,level=3": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 180
+    },
+    "facing=south,half=upper,level=4": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 180
+    },
+    "facing=west,half=lower,level=0": {
       "model": "cars_3b5alek:block/fuel_station_0",
       "y": 270
     },
-    "facing=west,level=1": {
+    "facing=west,half=lower,level=1": {
       "model": "cars_3b5alek:block/fuel_station_1",
       "y": 270
     },
-    "facing=west,level=2": {
+    "facing=west,half=lower,level=2": {
       "model": "cars_3b5alek:block/fuel_station_2",
       "y": 270
     },
-    "facing=west,level=3": {
+    "facing=west,half=lower,level=3": {
       "model": "cars_3b5alek:block/fuel_station_3",
       "y": 270
     },
-    "facing=west,level=4": {
+    "facing=west,half=lower,level=4": {
       "model": "cars_3b5alek:block/fuel_station_4",
+      "y": 270
+    },
+    "facing=west,half=upper,level=0": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 270
+    },
+    "facing=west,half=upper,level=1": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 270
+    },
+    "facing=west,half=upper,level=2": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 270
+    },
+    "facing=west,half=upper,level=3": {
+      "model": "cars_3b5alek:block/fuel_station_top",
+      "y": 270
+    },
+    "facing=west,half=upper,level=4": {
+      "model": "cars_3b5alek:block/fuel_station_top",
       "y": 270
     }
   }

@@ -38,9 +38,7 @@ public class FluidPumpBlock extends MachineBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FluidPumpBlockEntity pump) {
-            player.sendOverlayMessage(Component.translatable(
-                    pump.hasSource() ? "pump." + CarsMod.MODID + ".working" : "pump." + CarsMod.MODID + ".dry",
-                    pump.amount() / 1000.0));
+            player.openMenu(pump);
         }
         return InteractionResult.SUCCESS;
     }

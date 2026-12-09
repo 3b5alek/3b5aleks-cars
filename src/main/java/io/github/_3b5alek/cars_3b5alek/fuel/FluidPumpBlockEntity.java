@@ -4,7 +4,14 @@ import io.github._3b5alek.cars_3b5alek.fluid.FluidNet;
 import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
 import io.github._3b5alek.cars_3b5alek.fluid.Tank;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
+import io.github._3b5alek.cars_3b5alek.CarsMod;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -25,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * no pipe, or a full pipeline, leaves the pool alone), and not while a redstone signal is on. It
  * holds one bucket and pushes it out of its left, right and back faces; the pool does not refill.
  */
-public class FluidPumpBlockEntity extends BlockEntity {
+public class FluidPumpBlockEntity extends BlockEntity implements MenuProvider {
     private static final int TICKS_PER_BUCKET = 100;
     private static final int BUCKET = 1000;
     /** How far down the tube reaches, and how far around the pool it looks for a source. */
@@ -36,6 +43,27 @@ public class FluidPumpBlockEntity extends BlockEntity {
             this::setChanged);
     private final ResourceHandler<FluidResource> out = tank.view(false, true);
     private boolean source;
+    private boolean blocked;
+    private final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> tank.amount();
+                case 1 -> source ? 1 : 0;
+                case 2 -> blocked ? 1 : 0;
+                default -> tank.amount() == 0 ? 0 : tank.fluid().isSame(Fluids.LAVA) ? 2 : 1;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+        }
+
+        @Override
+        public int getCount() {
+            return 4;
+        }
+    };
 
     public FluidPumpBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FLUID_PUMP.get(), pos, state);
@@ -60,6 +88,7 @@ public class FluidPumpBlockEntity extends BlockEntity {
 
     void tick(Level level, BlockPos pos) {
         long time = level.getGameTime();
+        blocked = level.hasNeighborSignal(pos);
         if (tank.amount() == 0 && time % TICKS_PER_BUCKET == 0 && !level.hasNeighborSignal(pos)) {
             BlockPos found = findSource(level, pos);
             source = found != null;
@@ -144,5 +173,16 @@ public class FluidPumpBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         tank.deserialize(input);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block." + CarsMod.MODID + ".fluid_pump");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        return new FluidPumpMenu(id, data, user -> !isRemoved() && user.distanceToSqr(
+                worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5) < 64);
     }
 }

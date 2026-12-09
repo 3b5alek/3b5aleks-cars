@@ -19,10 +19,10 @@ public final class ModFluids {
 
     public static final DeferredHolder<FluidType, FluidType> OIL_TYPE = TYPES.register("oil", () -> new FluidType(
             FluidType.Properties.create().descriptionId("block." + CarsMod.MODID + ".oil").density(1100)
-                    .viscosity(2500).canSwim(false).canDrown(false)));
+                    .viscosity(2500).canSwim(true).canDrown(false).canPushEntity(true)));
     public static final DeferredHolder<FluidType, FluidType> FUEL_TYPE = TYPES.register("fuel", () -> new FluidType(
             FluidType.Properties.create().descriptionId("block." + CarsMod.MODID + ".fuel").density(800)
-                    .viscosity(800).canSwim(false).canDrown(false)));
+                    .viscosity(800).canSwim(true).canDrown(false).canPushEntity(true)));
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> OIL =
             FLUIDS.register("oil", () -> new BaseFlowingFluid.Source(oil()));

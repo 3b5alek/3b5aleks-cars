@@ -64,7 +64,8 @@ def shapes():
            "storage_tank": boxes_of(design.tank_block()), "tank_valve_in": boxes_of(design.valve("in")),
            "tank_valve_out": boxes_of(design.valve("out"))}
     for level in range(5):
-        out[f"fuel_station_{level}"] = boxes_of(design.station(level))
+        out[f"fuel_station_{level}"] = boxes_of(design.station_lower(level))
+    out["fuel_station_top"] = boxes_of(design.station_upper())
     out["fuel_pipe_core"] = [(1, 5, 5, 5, 6, 6, 6)]
     out["fuel_pipe_arm"] = [(1, 5, 5, 0, 6, 6, 5), (2, 4, 4, 1, 8, 8, 1)]
     return out
@@ -103,9 +104,13 @@ def main():
         write(ASSETS / f"models/block/{name}.json", model(boxes))
 
     for name in BLOCKS:
+        pool = {"rolls": 1, "entries": [{"type": "minecraft:item", "name": MOD + name}]}
+        if name == "fuel_station":
+            # Two-block station: only the lower half drops it.
+            pool["conditions"] = [{"condition": "minecraft:block_state_property", "block": MOD + name,
+                                   "properties": {"half": "lower"}}]
         write(DATA / f"loot_table/blocks/{name}.json", {
-            "type": "minecraft:block", "random_sequence": MOD + "blocks/" + name,
-            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": MOD + name}]}]})
+            "type": "minecraft:block", "random_sequence": MOD + "blocks/" + name, "pools": [pool]})
 
     tag = ROOT / "src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json"
     values = json.loads(tag.read_text(encoding="utf-8"))
@@ -120,6 +125,9 @@ def main():
                           iron],
         "storage_tank": [plate, plate, plate, plate, "minecraft:bucket", iron, iron],
         "tank_valve": [plate, iron, "minecraft:lever", "minecraft:bucket"],
+        "small_tank": [plate, plate, plate, plate, plate, plate, "minecraft:bucket", iron, iron],
+        "large_tank": [MOD + "small_tank", MOD + "small_tank", MOD + "small_tank", MOD + "small_tank", plate, plate,
+                       plate, plate, "minecraft:bucket"],
         "fuel_pipe": [iron, iron, iron],
         "fuel_station": [plate, plate, wiring, "minecraft:bucket", "minecraft:red_dye", iron, iron],
         "empty_can": [iron, iron, iron, "minecraft:green_dye"],

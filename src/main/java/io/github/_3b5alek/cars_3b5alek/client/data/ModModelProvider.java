@@ -4,6 +4,7 @@ import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.MachineBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.TankValveBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
@@ -111,6 +112,9 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
         blockModels.createParticleOnlyBlock(ModBlocks.OIL.get(), Blocks.WATER);
         blockModels.createParticleOnlyBlock(ModBlocks.FUEL.get(), Blocks.WATER);
+        for (var tank : java.util.List.of(ModItems.SMALL_TANK, ModItems.LARGE_TANK)) {
+            itemModels.itemModelOutput.accept(tank.get(), ItemModelUtils.plainModel(id("block/storage_tank")));
+        }
         itemModels.generateFlatItem(ModItems.OIL_BUCKET.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_BUCKET.get(), ModelTemplates.FLAT_ITEM);
         machine(blockModels, ModBlocks.FLUID_PUMP.get(), "fluid_pump");
@@ -152,9 +156,10 @@ public class ModModelProvider extends ModelProvider {
     private static void station(BlockModelGenerators blockModels) {
         Block block = ModBlocks.FUEL_STATION.get();
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
-                PropertyDispatch.initial(MachineBlock.FACING, FuelStationBlock.LEVEL)
-                        .generate((facing, level) -> turned(id("block/fuel_station_" + level), facing))));
-        blockModels.registerSimpleItemModel(block, id("block/fuel_station_0"));
+                PropertyDispatch.initial(MachineBlock.FACING, FuelStationBlock.LEVEL, FuelStationBlock.HALF)
+                        .generate((facing, level, half) -> turned(id("block/fuel_station_"
+                                + (half == DoubleBlockHalf.UPPER ? "top" : String.valueOf(level))), facing))));
+        blockModels.registerSimpleItemModel(block, id("block/fuel_station_3"));
     }
 
     /** The pipe: a core, and an arm toward each side it joins. */
@@ -169,8 +174,8 @@ public class ModModelProvider extends ModelProvider {
                 case EAST -> variant.with(BlockModelGenerators.Y_ROT_90);
                 case SOUTH -> variant.with(BlockModelGenerators.Y_ROT_180);
                 case WEST -> variant.with(BlockModelGenerators.Y_ROT_270);
-                case UP -> variant.with(BlockModelGenerators.X_ROT_90);
-                case DOWN -> variant.with(BlockModelGenerators.X_ROT_270);
+                case UP -> variant.with(BlockModelGenerators.X_ROT_270);
+                case DOWN -> variant.with(BlockModelGenerators.X_ROT_90);
                 default -> variant;
             };
             generator.with(new ConditionBuilder().term(side.getValue(), true), variant);
