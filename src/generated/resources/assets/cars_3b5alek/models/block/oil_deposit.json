@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "cars_3b5alek:block/oil_deposit"
-  }
-}

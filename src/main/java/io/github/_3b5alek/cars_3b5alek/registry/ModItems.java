@@ -17,7 +17,10 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
+import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.UseEffects;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -63,14 +66,20 @@ public final class ModItems {
     public static final DeferredItem<FuelCanItem> FUEL_CAN =
             ITEMS.registerItem("fuel_can", FuelCanItem::new, properties -> properties.stacksTo(1));
 
-    public static final DeferredItem<BlockItem> OIL_DEPOSIT =
-            ITEMS.registerSimpleBlockItem("oil_deposit", ModBlocks.OIL_DEPOSIT);
-    public static final DeferredItem<BlockItem> FUEL_MACHINE =
-            ITEMS.registerSimpleBlockItem("fuel_machine", ModBlocks.FUEL_MACHINE);
+    public static final DeferredItem<BucketItem> OIL_BUCKET = ITEMS.registerItem("oil_bucket",
+            properties -> new BucketItem(ModFluids.OIL.get(), properties),
+            properties -> properties.craftRemainder(Items.BUCKET).stacksTo(1));
+    public static final DeferredItem<BucketItem> FUEL_BUCKET = ITEMS.registerItem("fuel_bucket",
+            properties -> new BucketItem(ModFluids.FUEL.get(), properties),
+            properties -> properties.craftRemainder(Items.BUCKET).stacksTo(1));
+    public static final DeferredItem<BlockItem> FLUID_PUMP =
+            ITEMS.registerSimpleBlockItem("fluid_pump", ModBlocks.FLUID_PUMP);
+    public static final DeferredItem<BlockItem> FUEL_REFINERY =
+            ITEMS.registerSimpleBlockItem("fuel_refinery", ModBlocks.FUEL_REFINERY);
+    public static final DeferredItem<BlockItem> FUEL_DRUM =
+            ITEMS.registerSimpleBlockItem("fuel_drum", ModBlocks.FUEL_DRUM);
     public static final DeferredItem<BlockItem> FUEL_PIPE =
             ITEMS.registerSimpleBlockItem("fuel_pipe", ModBlocks.FUEL_PIPE);
-    public static final DeferredItem<BlockItem> FUEL_TANK =
-            ITEMS.registerSimpleBlockItem("fuel_storage", ModBlocks.FUEL_TANK);
     public static final DeferredItem<BlockItem> FUEL_STATION =
             ITEMS.registerSimpleBlockItem("fuel_station", ModBlocks.FUEL_STATION);
 

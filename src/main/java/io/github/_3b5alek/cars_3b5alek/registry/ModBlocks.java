@@ -2,9 +2,11 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelMachineBlock;
+import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
+import io.github._3b5alek.cars_3b5alek.fuel.FluidPumpBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelDrumBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelRefineryBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelPipeBlock;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelTankBlock;
 import io.github._3b5alek.cars_3b5alek.garage.GarageBenchBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
@@ -12,6 +14,7 @@ import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkBlock;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -36,14 +39,21 @@ public final class ModBlocks {
     public static final DeferredBlock<CurbBlock> CURB =
             BLOCKS.registerBlock("curb", CurbBlock::new, ModBlocks::concreteProperties);
 
-    public static final DeferredBlock<Block> OIL_DEPOSIT = BLOCKS.registerSimpleBlock("oil_deposit",
-            properties -> properties.mapColor(MapColor.COLOR_BLACK).strength(3.0F, 3.0F).sound(SoundType.STONE)
-                    .requiresCorrectToolForDrops());
+    public static final DeferredBlock<LiquidBlock> OIL = BLOCKS.registerBlock("oil",
+            properties -> new LiquidBlock(ModFluids.OIL.get(), properties),
+            properties -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).replaceable().noCollision()
+                    .strength(100.0F).noLootTable().liquid());
+    public static final DeferredBlock<LiquidBlock> FUEL = BLOCKS.registerBlock("fuel",
+            properties -> new LiquidBlock(ModFluids.FUEL.get(), properties),
+            properties -> BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).replaceable().noCollision()
+                    .strength(100.0F).noLootTable().liquid());
 
-    public static final DeferredBlock<FuelMachineBlock> FUEL_MACHINE =
-            BLOCKS.registerBlock("fuel_machine", FuelMachineBlock::new, ModBlocks::machineProperties);
-    public static final DeferredBlock<FuelTankBlock> FUEL_TANK =
-            BLOCKS.registerBlock("fuel_storage", FuelTankBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<FluidPumpBlock> FLUID_PUMP =
+            BLOCKS.registerBlock("fluid_pump", FluidPumpBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<FuelRefineryBlock> FUEL_REFINERY =
+            BLOCKS.registerBlock("fuel_refinery", FuelRefineryBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<FuelDrumBlock> FUEL_DRUM =
+            BLOCKS.registerBlock("fuel_drum", FuelDrumBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelPipeBlock> FUEL_PIPE =
             BLOCKS.registerBlock("fuel_pipe", FuelPipeBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelStationBlock> FUEL_STATION =

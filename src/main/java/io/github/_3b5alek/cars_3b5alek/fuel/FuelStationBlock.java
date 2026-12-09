@@ -1,6 +1,13 @@
 package io.github._3b5alek.cars_3b5alek.fuel;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
+import io.github._3b5alek.cars_3b5alek.fluid.PipeConnectable;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -23,11 +30,19 @@ import org.jspecify.annotations.Nullable;
  * A filling pump with a tank under it. Use fuel cans on it to fill it, and an empty hand to fill
  * the nearest car; an empty can takes fuel back out.
  */
-public class FuelStationBlock extends MachineBlock {
+public class FuelStationBlock extends MachineBlock implements PipeConnectable {
+    /** How full the tank is, in quarters: the screen shows it. */
+    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 4);
     private static final double HOSE = 5;
 
     public FuelStationBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(LEVEL);
     }
 
     @Override
@@ -38,6 +53,16 @@ public class FuelStationBlock extends MachineBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(ModItems.FUEL_BUCKET.get())) {
+            // A bucket of fuel can be poured straight in.
+            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FuelStationBlockEntity station
+                    && station.receive(ModFluids.FUEL.get(), 1000, Direction.UP) == 1000) {
+                player.setItemInHand(hand, player.hasInfiniteMaterials() ? stack : new ItemStack(Items.BUCKET));
+                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.7F, 1.1F);
+                tell(player, station);
+            }
+            return InteractionResult.SUCCESS;
+        }
         boolean full = stack.is(ModItems.FUEL_CAN.get());
         if (!full && !stack.is(ModItems.EMPTY_CAN.get())) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;

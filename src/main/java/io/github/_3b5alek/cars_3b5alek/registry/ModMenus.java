@@ -2,7 +2,9 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.GarageMenu;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelRefineryMenu;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -15,6 +17,9 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<GarageMenu>> GARAGE =
             MENUS.register("garage_bench", () -> IMenuTypeExtension.create(
                     (id, inventory, extra) -> new GarageMenu(id, inventory, extra.readBlockPos())));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FuelRefineryMenu>> FUEL_REFINERY =
+            MENUS.register("fuel_refinery", () -> new MenuType<>(FuelRefineryMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {
     }

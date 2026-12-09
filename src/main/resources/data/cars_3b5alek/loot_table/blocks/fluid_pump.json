@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "cars_3b5alek:blocks/fluid_pump",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cars_3b5alek:fluid_pump"
+        }
+      ]
+    }
+  ]
+}

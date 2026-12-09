@@ -1,47 +1,70 @@
 """
-Writes what the fuel system needs apart from Java: the machine shapes (coloured boxes, in
-sixteenths of a block) and their palette texture, the oil deposit texture,
-loot tables, the pickaxe tag, recipes and the oil's world generation.
+Writes what the fuel system needs apart from Java: the machine shapes (coloured boxes in sixteenths
+of a block, taken from the approved drawings in design/drafts/v5/fuel_system.py) and their palette
+texture, the oil and fuel bucket icons, loot tables, the pickaxe tag, recipes and the oil lakes'
+world generation.
 
     python make-fuel-blocks.py
 """
 import json
-import random
+import sys
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "design/drafts/v5"))
+import fuel_system as design  # noqa: E402
+
 ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
 DATA = ROOT / "src/main/resources/data/cars_3b5alek"
 MOD = "cars_3b5alek:"
 
-COLOURS = {"dark": (60, 62, 70), "steel": (140, 144, 154), "chrome": (210, 214, 222), "black": (30, 30, 34),
-           "red": (184, 40, 36), "gold": (226, 180, 54), "green": (70, 126, 84), "white": (236, 240, 246),
-           "screen": (120, 220, 140), "orange": (240, 140, 40)}
-ORDER = list(COLOURS)
+# Sixteen colours, one 4 by 4 pixel square each on the palette texture.
+PALETTE = [(58, 58, 64), (140, 144, 154), (210, 214, 222), (30, 30, 34), (184, 40, 36), (226, 180, 54),
+           (70, 126, 84), (236, 240, 246), (120, 220, 140), (240, 120, 30), (60, 110, 190), (28, 24, 34),
+           (110, 90, 150), (160, 165, 175), (140, 30, 28), (170, 205, 225)]
+BLOCKS = ("fluid_pump", "fuel_refinery", "fuel_pipe", "fuel_drum", "fuel_station")
 
-# (colour, x, y, z, width, height, depth); the front is z = 0. Shapes may reach one block up.
-MODELS = {
-    "fuel_machine": [("dark", 0, 0, 0, 16, 2, 16),
-                     ("red", 4, 2, 7, 1, 11, 2), ("red", 11, 2, 7, 1, 11, 2), ("red", 4, 13, 7, 8, 1, 2),
-                     ("red", 4, 2, 5, 1, 6, 2), ("red", 11, 2, 5, 1, 6, 2), ("red", 4, 2, 9, 1, 6, 2),
-                     ("red", 11, 2, 9, 1, 6, 2),
-                     ("gold", 7, 14, -2, 2, 2, 20), ("gold", 6, 8, -4, 4, 10, 3), ("chrome", 7, 2, -3, 2, 6, 2),
-                     ("steel", 5, 2, 11, 6, 6, 5), ("black", 6, 3, 16, 4, 4, 1), ("chrome", 7, 8, 15, 2, 7, 2),
-                     ("green", 11, 2, 11, 4, 8, 4), ("chrome", 12, 10, 12, 2, 2, 2),
-                     ("chrome", 15, 4, 7, 1, 3, 3), ("chrome", 0, 4, 7, 1, 3, 3)],
-    "fuel_storage": [("steel", 1, 0, 1, 14, 2, 14), ("green", 2, 2, 2, 12, 12, 12), ("dark", 2, 6, 2, 12, 1, 12),
-                  ("dark", 2, 10, 2, 12, 1, 12), ("white", 3, 14, 3, 10, 1, 10), ("chrome", 6, 15, 6, 4, 2, 4),
-                  ("chrome", 15, 5, 6, 1, 4, 4), ("chrome", 0, 5, 6, 1, 4, 4), ("black", 5, 3, 1, 6, 5, 1),
-                  ("screen", 6, 4, 0, 4, 3, 1)],
-    "fuel_pipe_core": [("steel", 5, 5, 5, 6, 6, 6)],
-    "fuel_pipe_arm": [("steel", 5, 5, 0, 6, 6, 5), ("chrome", 4, 4, 1, 8, 8, 1)],
-    "fuel_station": [("steel", 1, 0, 3, 14, 2, 10),
-                     ("red", 3, 2, 5, 10, 20, 6), ("white", 2, 22, 4, 12, 4, 8), ("black", 4, 13, 4, 8, 6, 1),
-                     ("screen", 5, 15, 3, 6, 2, 1), ("dark", 5, 5, 4, 6, 5, 1),
-                     ("black", 13, 10, 6, 2, 8, 2), ("black", 15, 6, 6, 1, 14, 2), ("chrome", 13, 17, 6, 2, 2, 2)],
-}
+
+def nearest(colour):
+    return min(range(16), key=lambda i: sum((a - b) ** 2 for a, b in zip(PALETTE[i], colour)))
+
+
+def boxes_of(model):
+    """The drawing's voxels as few boxes: (palette index, x, y, z, width, height, depth)."""
+    todo = {k: nearest(c[0]) for k, c in model.cells.items()}
+    found = []
+    for key in sorted(todo, key=lambda k: (k[1], k[2], k[0])):
+        if key not in todo:
+            continue
+        x, y, z = key
+        colour = todo[key]
+        w = 1
+        while todo.get((x + w, y, z)) == colour:
+            w += 1
+        d = 1
+        while all(todo.get((x + i, y, z + d)) == colour for i in range(w)):
+            d += 1
+        h = 1
+        while all(todo.get((x + i, y + h, z + j)) == colour for i in range(w) for j in range(d)):
+            h += 1
+        for i in range(w):
+            for j in range(d):
+                for k in range(h):
+                    del todo[(x + i, y + k, z + j)]
+        found.append((colour, x, y, z, w, h, d))
+    return found
+
+
+def shapes():
+    out = {"fluid_pump": boxes_of(design.pump("oil")), "fuel_refinery": boxes_of(design.refinery()),
+           "fuel_drum": boxes_of(design.tank(1, 1, "d"))}
+    for level in range(5):
+        out[f"fuel_station_{level}"] = boxes_of(design.station(level))
+    out["fuel_pipe_core"] = [(1, 5, 5, 5, 6, 6, 6)]
+    out["fuel_pipe_arm"] = [(1, 5, 5, 0, 6, 6, 5), (2, 4, 4, 1, 8, 8, 1)]
+    return out
 
 
 def write(path, data):
@@ -51,11 +74,10 @@ def write(path, data):
 
 def model(boxes):
     elements = []
-    for colour, x, y, z, w, h, d in boxes:
+    for column, x, y, z, w, h, d in boxes:
         # Every face shows the middle of that colour's square on the palette.
-        column = ORDER.index(colour)
         uv = [column % 4 * 4 + 1, column // 4 * 4 + 1, column % 4 * 4 + 3, column // 4 * 4 + 3]
-        assert -16 <= x and x + w <= 32 and -16 <= z and z + d <= 32 and 0 <= y and y + h <= 32, (colour, x, y, z)
+        assert -16 <= x and x + w <= 32 and -16 <= z and z + d <= 32 and -16 <= y and y + h <= 32, (column, x, y, z)
         elements.append({"from": [x, y, z], "to": [x + w, y + h, z + d],
                          "faces": {side: {"texture": "#paint", "uv": uv}
                                    for side in ("north", "south", "east", "west", "up", "down")}})
@@ -66,48 +88,35 @@ def model(boxes):
 
 def textures():
     paint = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
-    for i, name in enumerate(ORDER):
-        paint.paste(COLOURS[name] + (255,), (i % 4 * 4, i // 4 * 4, i % 4 * 4 + 4, i // 4 * 4 + 4))
+    for i, colour in enumerate(PALETTE):
+        paint.paste(colour + (255,), (i % 4 * 4, i // 4 * 4, i % 4 * 4 + 4, i // 4 * 4 + 4))
     paint.save(ASSETS / "textures/block/machine_paint.png")
-
-    # Grey stone with black, faintly purple seeps.
-    random.seed(7)
-    oil = Image.new("RGBA", (16, 16))
-    for x in range(16):
-        for y in range(16):
-            shade = random.randint(-10, 10)
-            oil.putpixel((x, y), (116 + shade, 116 + shade, 118 + shade, 255))
-    for cx, cy, r in ((4, 4, 2), (11, 5, 2), (7, 11, 3), (13, 12, 1), (2, 13, 1)):
-        for x in range(16):
-            for y in range(16):
-                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
-                    oil.putpixel((x, y), (24, 20, 28, 255))
-        oil.putpixel((cx - 1, cy - 1), (112, 86, 140, 255))
-    oil.save(ASSETS / "textures/block/oil_deposit.png")
+    for name, fluid in (("oil", (28, 24, 34)), ("fuel", (232, 190, 40))):
+        design.bucket_sprite(fluid).save(ASSETS / f"textures/item/{name}_bucket.png")
 
 
 def main():
     textures()
-    for name, boxes in MODELS.items():
+    for name, boxes in shapes().items():
         write(ASSETS / f"models/block/{name}.json", model(boxes))
 
-    blocks = ("fuel_machine", "fuel_storage", "fuel_pipe", "fuel_station", "oil_deposit")
-    for name in blocks:
+    for name in BLOCKS:
         write(DATA / f"loot_table/blocks/{name}.json", {
             "type": "minecraft:block", "random_sequence": MOD + "blocks/" + name,
-            # A mined deposit drops nothing: otherwise one block carried home would be endless oil.
-            "pools": [] if name == "oil_deposit" else
-            [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": MOD + name}]}]})
+            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": MOD + name}]}]})
 
     tag = ROOT / "src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json"
     values = json.loads(tag.read_text(encoding="utf-8"))
-    values["values"] += [MOD + name for name in blocks if MOD + name not in values["values"]]
+    keep = [v for v in values["values"] if not v.startswith(tuple(MOD + x for x in ("fuel_", "fluid_", "oil_")))]
+    values["values"] = keep + [MOD + name for name in BLOCKS]
     write(tag, values)
 
     iron, plate, wiring = "minecraft:iron_ingot", MOD + "steel_plate", MOD + "wiring"
     recipes = {
-        "fuel_machine": [plate, plate, plate, plate, "minecraft:furnace", iron, MOD + "gear_set", "minecraft:piston"],
-        "fuel_storage": [plate, plate, plate, plate, "minecraft:bucket", "minecraft:glass", iron, iron],
+        "fluid_pump": [plate, plate, plate, "minecraft:bucket", "minecraft:piston", iron, MOD + "gear_set"],
+        "fuel_refinery": [plate, plate, plate, plate, "minecraft:furnace", "minecraft:bucket", "minecraft:glass", iron,
+                          iron],
+        "fuel_drum": [plate, plate, plate, "minecraft:bucket", iron],
         "fuel_pipe": [iron, iron, iron],
         "fuel_station": [plate, plate, wiring, "minecraft:bucket", "minecraft:red_dye", iron, iron],
         "empty_can": [iron, iron, iron, "minecraft:green_dye"],
@@ -115,7 +124,8 @@ def main():
     for name, ingredients in recipes.items():
         write(DATA / f"recipe/{name}.json", {
             "type": "minecraft:crafting_shapeless", "category": "equipment", "ingredients": ingredients,
-            "result": {"id": MOD + name, **({"count": {"empty_can": 2, "fuel_pipe": 6}[name]} if name in ("empty_can", "fuel_pipe") else {})}})
+            "result": {"id": MOD + name, **({"count": {"empty_can": 2, "fuel_pipe": 6}[name]}
+                                           if name in ("empty_can", "fuel_pipe") else {})}})
     # Same unlock as the car parts, so the recipe book shows them too.
     write(DATA / "advancement/recipes/fuel.json", {
         "criteria": {"has_iron": {"trigger": "minecraft:inventory_changed",
@@ -123,22 +133,33 @@ def main():
         "requirements": [["has_iron"]],
         "rewards": {"recipes": [MOD + name for name in recipes]}})
 
-    # Underground pockets in the overworld. Only land generated from now on gets them.
-    write(DATA / "worldgen/feature/oil_deposit.json", {
-        "type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0, "size": 48,
-        "targets": [{"state": MOD + "oil_deposit",
-                     "target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:" + rock}}
-                    for rock in ("stone_ore_replaceables", "deepslate_ore_replaceables")]})
-    write(DATA / "worldgen/placed_feature/oil_deposit.json", {
-        "feature": MOD + "oil_deposit",
-        "placement": [{"type": "minecraft:rarity_filter", "chance": 6}, {"type": "minecraft:in_square"},
-                      {"type": "minecraft:height_range", "height": {
-                          "type": "minecraft:uniform", "min_inclusive": {"absolute": -10},
-                          "max_inclusive": {"absolute": 45}}},
-                      {"type": "minecraft:biome"}]})
-    write(DATA / "neoforge/biome_modifier/oil_deposit.json", {
+    # Oil lakes in the caves, made like the underground lava lakes. Only new land gets them.
+    write(DATA / "worldgen/feature/oil_lake.json", {
+        "type": "minecraft:lake", "barrier": {"id": "minecraft:stone"},
+        "can_place_feature": {"type": "minecraft:true"},
+        "can_replace_with_air_or_fluid": {"type": "minecraft:not", "predicate": {
+            "type": "minecraft:matching_block_tag", "tag": "minecraft:features_cannot_replace"}},
+        "can_replace_with_barrier": {"type": "minecraft:not", "predicate": {
+            "type": "minecraft:matching_block_tag", "tag": "minecraft:lava_pool_stone_cannot_replace"}},
+        "fluid": {"id": MOD + "oil", "properties": {"level": "0"}}})
+    write(DATA / "worldgen/placed_feature/oil_lake.json", {
+        "feature": MOD + "oil_lake",
+        "placement": [
+            {"type": "minecraft:rarity_filter", "chance": 12}, {"type": "minecraft:in_square"},
+            {"type": "minecraft:height_range", "height": {
+                "type": "minecraft:uniform", "min_inclusive": {"absolute": -48},
+                "max_inclusive": {"absolute": 30}}},
+            {"type": "minecraft:environment_scan", "direction_of_search": "down", "max_steps": 32,
+             "target_condition": {"type": "minecraft:all_of", "predicates": [
+                 {"type": "minecraft:not", "predicate": {"type": "minecraft:matching_block_tag",
+                                                         "tag": "minecraft:air"}},
+                 {"type": "minecraft:inside_world_bounds", "offset": [0, -5, 0]}]}},
+            {"type": "minecraft:surface_relative_threshold_filter", "heightmap": "OCEAN_FLOOR_WG",
+             "max_inclusive": -5},
+            {"type": "minecraft:biome"}]})
+    write(DATA / "neoforge/biome_modifier/oil_lake.json", {
         "type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
-        "features": MOD + "oil_deposit", "step": "underground_ores"})
+        "features": MOD + "oil_lake", "step": "lakes"})
     print("fuel files written")
 
 

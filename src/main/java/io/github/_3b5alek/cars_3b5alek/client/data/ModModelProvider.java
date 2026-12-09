@@ -1,5 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.client.data;
 
+import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.MachineBlock;
 import net.minecraft.world.level.block.Block;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
@@ -107,11 +108,15 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.CAR.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
-        blockModels.createTrivialCube(ModBlocks.OIL_DEPOSIT.get());
-        machine(blockModels, ModBlocks.FUEL_MACHINE.get(), "fuel_machine");
-        machine(blockModels, ModBlocks.FUEL_TANK.get(), "fuel_storage");
+        blockModels.createParticleOnlyBlock(ModBlocks.OIL.get(), Blocks.WATER);
+        blockModels.createParticleOnlyBlock(ModBlocks.FUEL.get(), Blocks.WATER);
+        itemModels.generateFlatItem(ModItems.OIL_BUCKET.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.FUEL_BUCKET.get(), ModelTemplates.FLAT_ITEM);
+        machine(blockModels, ModBlocks.FLUID_PUMP.get(), "fluid_pump");
+        machine(blockModels, ModBlocks.FUEL_REFINERY.get(), "fuel_refinery");
+        machine(blockModels, ModBlocks.FUEL_DRUM.get(), "fuel_drum");
         pipe(blockModels);
-        machine(blockModels, ModBlocks.FUEL_STATION.get(), "fuel_station");
+        station(blockModels);
         // Invisible: the creative tab draws its headings over these.
         itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
         blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
@@ -132,6 +137,15 @@ public class ModModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
                 .with(PropertyDispatch.initial(MachineBlock.FACING).generate(facing -> turned(model, facing))));
         blockModels.registerSimpleItemModel(block, model);
+    }
+
+    /** The station shows how full its tank is by the bars on its screen: one model per level. */
+    private static void station(BlockModelGenerators blockModels) {
+        Block block = ModBlocks.FUEL_STATION.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
+                PropertyDispatch.initial(MachineBlock.FACING, FuelStationBlock.LEVEL)
+                        .generate((facing, level) -> turned(id("block/fuel_station_" + level), facing))));
+        blockModels.registerSimpleItemModel(block, id("block/fuel_station_0"));
     }
 
     /** The pipe: a core, and an arm toward each side it joins. */

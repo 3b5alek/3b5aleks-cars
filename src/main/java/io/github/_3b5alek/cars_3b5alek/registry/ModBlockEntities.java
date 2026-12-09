@@ -2,8 +2,9 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlockEntity;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelMachineBlockEntity;
-import io.github._3b5alek.cars_3b5alek.fuel.FuelTankBlockEntity;
+import io.github._3b5alek.cars_3b5alek.fuel.FluidPumpBlockEntity;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelDrumBlockEntity;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelRefineryBlockEntity;
 import io.github._3b5alek.cars_3b5alek.garage.GarageBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -20,12 +21,15 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(GarageBlockEntity::new, ModBlocks.GARAGE_BENCH.get(),
                             ModBlocks.LARGE_GARAGE_BENCH.get()));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelMachineBlockEntity>> FUEL_MACHINE =
-            BLOCK_ENTITIES.register("fuel_machine",
-                    () -> new BlockEntityType<>(FuelMachineBlockEntity::new, ModBlocks.FUEL_MACHINE.get()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
-            BLOCK_ENTITIES.register("fuel_storage",
-                    () -> new BlockEntityType<>(FuelTankBlockEntity::new, ModBlocks.FUEL_TANK.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPumpBlockEntity>> FLUID_PUMP =
+            BLOCK_ENTITIES.register("fluid_pump",
+                    () -> new BlockEntityType<>(FluidPumpBlockEntity::new, ModBlocks.FLUID_PUMP.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelRefineryBlockEntity>> FUEL_REFINERY =
+            BLOCK_ENTITIES.register("fuel_refinery",
+                    () -> new BlockEntityType<>(FuelRefineryBlockEntity::new, ModBlocks.FUEL_REFINERY.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelDrumBlockEntity>> FUEL_DRUM =
+            BLOCK_ENTITIES.register("fuel_drum",
+                    () -> new BlockEntityType<>(FuelDrumBlockEntity::new, ModBlocks.FUEL_DRUM.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelStationBlockEntity>> FUEL_STATION =
             BLOCK_ENTITIES.register("fuel_station",
                     () -> new BlockEntityType<>(FuelStationBlockEntity::new, ModBlocks.FUEL_STATION.get()));

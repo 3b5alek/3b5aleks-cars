@@ -1,5 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.fuel;
 
+import io.github._3b5alek.cars_3b5alek.fluid.PipeConnectable;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +19,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A pipe: it joins to pipes and fuel blocks beside it, which the shape shows. */
-public class FuelPipeBlock extends Block {
+public class FuelPipeBlock extends Block implements PipeConnectable {
     public static final Map<Direction, BooleanProperty> ARMS = Map.of(
             Direction.NORTH, BooleanProperty.create("north"), Direction.EAST, BooleanProperty.create("east"),
             Direction.SOUTH, BooleanProperty.create("south"), Direction.WEST, BooleanProperty.create("west"),
@@ -58,9 +59,7 @@ public class FuelPipeBlock extends Block {
     }
 
     private static boolean joins(BlockState other) {
-        Block block = other.getBlock();
-        return block instanceof FuelPipeBlock || block instanceof FuelMachineBlock || block instanceof FuelTankBlock
-                || block instanceof FuelStationBlock;
+        return other.getBlock() instanceof PipeConnectable;
     }
 
     @Override
