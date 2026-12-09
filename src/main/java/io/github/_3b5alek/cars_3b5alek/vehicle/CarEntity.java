@@ -1,5 +1,7 @@
 package io.github._3b5alek.cars_3b5alek.vehicle;
 
+import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
+
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStats;
@@ -346,9 +348,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
                             lead.z + ahead.z * distance);
                     net.minecraft.world.level.block.state.BlockState there = level.getBlockState(at);
                     if (beams.containsKey(at) || there.isAir()) {
-                        if (!beams.containsKey(at) || !there.is(Blocks.LIGHT)
+                        if (!beams.containsKey(at) || !there.is(ModBlocks.HEADLIGHT.get())
                                 || there.getValue(LightBlock.LEVEL) < light) {
-                            level.setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, light), 2);
+                            level.setBlock(at, ModBlocks.HEADLIGHT.get().defaultBlockState().setValue(LightBlock.LEVEL, light), 2);
                         }
                         beams.put(at, now + 6);
                         break;
@@ -360,7 +362,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         while (it.hasNext()) {
             var beam = it.next();
             if (beam.getValue() < now || !isLightsOn() || this.isRemoved()) {
-                if (level.getBlockState(beam.getKey()).is(Blocks.LIGHT)) {
+                if (level.getBlockState(beam.getKey()).is(ModBlocks.HEADLIGHT.get())) {
                     level.setBlock(beam.getKey(), Blocks.AIR.defaultBlockState(), 2);
                 }
                 it.remove();
@@ -698,7 +700,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         if (this.level() instanceof ServerLevel level) {
             // Take the headlights' light blocks off the road.
             for (BlockPos old : beams.keySet()) {
-                if (level.getBlockState(old).is(Blocks.LIGHT)) {
+                if (this.level().getBlockState(old).is(ModBlocks.HEADLIGHT.get())) {
                     level.setBlock(old, Blocks.AIR.defaultBlockState(), 3);
                 }
             }

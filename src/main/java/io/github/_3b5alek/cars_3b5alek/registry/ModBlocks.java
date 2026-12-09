@@ -81,6 +81,12 @@ public final class ModBlocks {
                 .noOcclusion();
     }
 
+    /** The headlights' light on the road: no item, cannot be broken, cleans itself up. */
+    public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.vehicle.HeadlightBlock> HEADLIGHT =
+            BLOCKS.registerBlock("headlight", io.github._3b5alek.cars_3b5alek.vehicle.HeadlightBlock::new,
+                    properties -> properties.replaceable().strength(-1.0F, 3600000.8F).noLootTable().noOcclusion()
+                            .lightLevel(net.minecraft.world.level.block.LightBlock.LIGHT_EMISSION));
+
     private static BlockBehaviour.Properties concreteProperties(BlockBehaviour.Properties properties) {
         return properties.mapColor(MapColor.STONE)
                 .strength(1.5F, 6.0F)

@@ -111,6 +111,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
         blockModels.createNonTemplateModelBlock(ModBlocks.OIL.get(), Blocks.WATER);
+        blockModels.createParticleOnlyBlock(ModBlocks.HEADLIGHT.get(), Blocks.GLASS);
         blockModels.createNonTemplateModelBlock(ModBlocks.FUEL.get(), Blocks.WATER);
         for (var tank : java.util.List.of(ModItems.SMALL_TANK, ModItems.LARGE_TANK)) {
             itemModels.itemModelOutput.accept(tank.get(), ItemModelUtils.plainModel(id("block/storage_tank")));

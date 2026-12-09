@@ -69,6 +69,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item." + CarsMod.MODID + ".fuel_bucket", "Fuel Bucket");
         add("block." + CarsMod.MODID + ".fluid_pump", "Fluid Pump");
         add("block." + CarsMod.MODID + ".fuel_refinery", "Fuel Refinery");
+        add("block." + CarsMod.MODID + ".headlight", "Headlight Glow");
         add("block." + CarsMod.MODID + ".fuel_pipe", "Fuel Pipe");
         add("block." + CarsMod.MODID + ".storage_tank", "Storage Tank Block");
         add("item." + CarsMod.MODID + ".small_tank", "Small Storage Tank (2x2x3, 96 buckets)");
