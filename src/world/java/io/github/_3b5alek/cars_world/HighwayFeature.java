@@ -1,7 +1,10 @@
 package io.github._3b5alek.cars_world;
 
 import com.mojang.serialization.MapCodec;
+import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.road.RoadBuilder;
+import io.github._3b5alek.cars_3b5alek.road.StreetLampBlock;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -58,6 +61,12 @@ public final class HighwayFeature implements Feature {
                 case ASPHALT, SIDEWALK -> road(level, pos, x, z, column);
                 case LOT -> lot(level, pos, x, z, column);
                 case VERGE -> verge(level, pos, x, z, column);
+            }
+        }
+        for (int n = 0; n < 256; n++) {
+            RoadNetwork.Column column = columns[n];
+            if (column != null && column.mode() == RoadNetwork.Mode.GROUND) {
+                lamp(level, network, random, (chunkX << 4) + (n & 15), (chunkZ << 4) + (n >> 4), column);
             }
         }
         return true;
@@ -171,6 +180,63 @@ public final class HighwayFeature implements Feature {
         if (phase < pier && standing) {
             fillBelow(level, pos, x, y - depth - 1, z, bricks, 160);
         }
+    }
+
+    /** Highway lamps (A) this far apart along the road, on both sides; lanterns (C) on street sidewalks. */
+    private static final int HIGHWAY_LAMPS = 40;
+    private static final int STREET_LAMPS = 16;
+
+    /**
+     * Street lighting: a highway lamp just off each side of a highway, its arm over the road, and a lantern post
+     * on the outer edge of a street's sidewalk. Lamps are spaced by the distance along the road.
+     */
+    private static void lamp(WorldGenLevel level, RoadNetwork network, RandomSource random, int x, int z,
+            RoadNetwork.Column column) {
+        int along = (int) Math.floor(column.s());
+        boolean highwayLamp = column.kind() == RoadNetwork.Kind.VERGE && column.highway() && column.edge() == 1
+                && Math.floorMod(along, HIGHWAY_LAMPS) == 0;
+        boolean streetLamp = column.kind() == RoadNetwork.Kind.SIDEWALK && !column.highway()
+                && Math.floorMod(along, STREET_LAMPS) == 0;
+        if (!highwayLamp && !streetLamp) {
+            return;
+        }
+        Direction toRoad = null;
+        boolean outer = false;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            RoadNetwork.Column next = column(network, x + side.getStepX(), z + side.getStepZ());
+            boolean road = next != null && next.road();
+            if (road && toRoad == null) {
+                toRoad = side;
+            }
+            outer |= !road;
+        }
+        if (toRoad == null || streetLamp && !outer) {
+            return;
+        }
+        // Stand on whatever is there: the verge's slope or the sidewalk.
+        int y = Math.floorDiv(column.quarters() - 1, 4);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y + 2, z);
+        while (pos.getY() > y - 3 && isOpen(level.getBlockState(pos))) {
+            pos.move(Direction.DOWN);
+        }
+        BlockState ground = level.getBlockState(pos);
+        if (isOpen(ground) || !ground.getFluidState().isEmpty() || !ground.isFaceSturdy(level, pos, Direction.UP)) {
+            return;
+        }
+        BlockPos base = pos.above().immutable();
+        // Two columns can share a distance along the road; one lamp is enough.
+        for (BlockPos near : BlockPos.betweenClosed(base.offset(-2, -1, -2), base.offset(2, 1, 2))) {
+            if (level.getBlockState(near).getBlock() instanceof StreetLampBlock) {
+                return;
+            }
+        }
+        StreetLampBlock block = highwayLamp ? ModBlocks.STREET_LAMP.get() : ModBlocks.LANTERN_POST.get();
+        block.generate(level, base, toRoad, random);
+    }
+
+    private static RoadNetwork.Column column(RoadNetwork network, int x, int z) {
+        RoadNetwork.Column[] columns = network.chunk(x >> 4, z >> 4);
+        return columns == null ? null : columns[(z & 15) << 4 | x & 15];
     }
 
     /** Beside a road or lot: tunnel walls, bridge parapets, or the sloped sides of a cutting or bank. */
@@ -287,7 +353,9 @@ public final class HighwayFeature implements Feature {
 
     private static void clear(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int from, int to, int z) {
         for (int y = from; y <= to && !level.isOutsideBuildHeight(y); y++) {
-            if (!level.getBlockState(pos.set(x, y, z)).isAir()) {
+            BlockState there = level.getBlockState(pos.set(x, y, z));
+            // A lamp's arm reaching over the road from the next chunk stays.
+            if (!there.isAir() && !(there.getBlock() instanceof StreetLampBlock)) {
                 set(level, pos, Blocks.AIR.defaultBlockState());
             }
         }

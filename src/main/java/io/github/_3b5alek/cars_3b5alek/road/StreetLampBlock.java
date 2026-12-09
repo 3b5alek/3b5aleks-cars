@@ -18,6 +18,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -148,6 +149,22 @@ public class StreetLampBlock extends Block {
         }
     }
 
+    /**
+     * For world generation, where nothing calls {@link #setPlacedBy} or {@link #onPlace}: builds the whole lamp if
+     * every piece has room, and starts the head's light check. The arm reaches toward {@code facing}.
+     */
+    public boolean generate(LevelAccessor level, BlockPos base, Direction facing, RandomSource random) {
+        for (int i = 0; i < kind.size(); i++) {
+            BlockState there = level.getBlockState(cellPos(base, facing, i));
+            if (!there.canBeReplaced() || !there.getFluidState().isEmpty()) {
+                return false;
+            }
+        }
+        placeWhole(level, base, facing, Block.UPDATE_CLIENTS);
+        level.scheduleTick(cellPos(base, facing, kind.head()), this, 1 + random.nextInt(40));
+        return true;
+    }
+
     /** Whether {@code neighbour} is the piece {@code cell} of the same lamp. */
     private boolean isPiece(BlockState neighbour, BlockState state, int cell) {
         return neighbour.is(this) && neighbour.getValue(CELL) == cell
@@ -215,6 +232,36 @@ public class StreetLampBlock extends Block {
         if (lit != state.getValue(LIT)) {
             level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
         }
+        glow(level, pos, lit);
+    }
+
+    /**
+     * A tall lamp's head is too high to light the road much on its own (light fades a level a block), so it
+     * keeps an invisible light just above the road under it, while lit. Lanterns are low enough not to need one.
+     */
+    private void glow(ServerLevel level, BlockPos head, boolean on) {
+        int down = kind.cells()[kind.head()][1] - 2;
+        if (down < 3) {
+            return;
+        }
+        BlockPos at = head.below(down);
+        BlockState there = level.getBlockState(at);
+        if (on && there.isAir()) {
+            level.setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, GLOW), Block.UPDATE_ALL);
+        } else if (!on && there.is(Blocks.LIGHT) && there.getValue(LightBlock.LEVEL) == GLOW) {
+            level.removeBlock(at, false);
+        }
+    }
+
+    /** The road light's level; also how a lamp tells its own light from one a player placed. */
+    private static final int GLOW = 13;
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (state.getValue(CELL) == kind.head() && !level.getBlockState(pos).is(this)) {
+            glow(level, pos, false);
+        }
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     /** Checks the sky every few seconds; lamps check at different times so dusk is not one big update. */
