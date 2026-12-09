@@ -30,7 +30,7 @@ public record OpenCarScreenPayload() implements CustomPacketPayload {
     }
 
     private static void handle(OpenCarScreenPayload payload, IPayloadContext context) {
-        if (context.player().getVehicle() instanceof CarEntity car) {
+        if (context.player().getVehicle() instanceof CarEntity car && car.getDriver() == context.player()) {
             car.openScreen(context.player());
         }
     }

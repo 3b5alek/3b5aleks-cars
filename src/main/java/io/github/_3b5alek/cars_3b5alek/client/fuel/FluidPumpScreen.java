@@ -23,8 +23,17 @@ public class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu> {
         Gauges.gauge(graphics, this.font, x + 24, y + 28, 36, this.menu.amount(), 1000,
                 lava ? 0xFFF07818 : 0xFF1C1822, lava ? 0xFFFFC850 : 0xFF6A5C8A,
                 Component.translatable("gui.cars_3b5alek.tank"));
-        String key = this.menu.stoppedByRedstone() ? "stopped" : this.menu.source() ? "pumping" : "dry";
-        graphics.text(this.font, Component.translatable("gui.cars_3b5alek.pump." + key), x + 56, y + 36, 0xFF303030, false);
-        graphics.text(this.font, Component.translatable("gui.cars_3b5alek.pump.hint"), x + 56, y + 54, 0xFF606060, false);
+        String key = this.menu.stoppedByRedstone() ? "stopped" : !this.menu.source() ? "no_pool"
+                : this.menu.amount() >= 1000 ? "full" : "pumping";
+        // Wrapped to the space right of the gauge, so long lines never leave the panel.
+        int line = y + 30;
+        for (var part : this.font.split(Component.translatable("gui.cars_3b5alek.pump." + key), 108)) {
+            graphics.text(this.font, part, x + 56, line, 0xFF303030, false);
+            line += 10;
+        }
+        for (var part : this.font.split(Component.translatable("gui.cars_3b5alek.pump.hint." + key), 108)) {
+            graphics.text(this.font, part, x + 56, line + 4, 0xFF606060, false);
+            line += 10;
+        }
     }
 }

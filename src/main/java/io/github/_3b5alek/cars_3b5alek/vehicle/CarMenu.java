@@ -22,7 +22,7 @@ public class CarMenu extends AbstractContainerMenu {
     public static final int LIGHTS = 0;
     public static final int DOORS = 1;
     /** Height above the boot slots, matched by CarScreen. */
-    public static final int HEADER = 78;
+    public static final int HEADER = 108;
 
     private final @Nullable CarEntity car;
     private final Container boot;
@@ -41,7 +41,7 @@ public class CarMenu extends AbstractContainerMenu {
         this.rows = car == null ? 0 : car.bootRows();
         // The client has no boot contents of its own; the server's are synced into these slots.
         this.boot = car != null && !car.level().isClientSide() ? car.bootContainer() : new SimpleContainer(rows * 9);
-        this.addSlot(new Slot(can, 0, 150, 16) {
+        this.addSlot(new Slot(can, 0, 152, 28) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItems.FUEL_CAN.get());

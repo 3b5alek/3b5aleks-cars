@@ -25,9 +25,9 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
     protected void init() {
         super.init();
         lights = this.addRenderableWidget(Button.builder(Component.empty(), button -> press(CarMenu.LIGHTS))
-                .bounds(this.leftPos + 8, this.topPos + 56, 76, 16).build());
+                .bounds(this.leftPos + 8, this.topPos + 78, 78, 16).build());
         doors = this.addRenderableWidget(Button.builder(Component.empty(), button -> press(CarMenu.DOORS))
-                .bounds(this.leftPos + 92, this.topPos + 56, 76, 16).build());
+                .bounds(this.leftPos + 90, this.topPos + 78, 78, 16).build());
     }
 
     private void press(int id) {
@@ -49,17 +49,27 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
                 + (car.isLightsOn() ? "on" : "off")));
         doors.setMessage(Component.translatable("gui." + CarsMod.MODID + ".car.doors."
                 + (car.areDoorsHeldOpen() ? "open" : "closed")));
-        Gauges.bar(graphics, this.font, x + 8, y + 17, 134, car.getFuelPercent(), 100, 0xFFC89A18);
-        graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car.fuel"), x + 10, y + 7, 0xFF404040,
-                false);
+        int grey = 0xFF404040;
+        graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car.fuel"), x + 8, y + 18, grey, false);
+        Component can = Component.translatable("gui." + CarsMod.MODID + ".car.can");
+        graphics.text(this.font, can, x + 169 - this.font.width(can), y + 18, 0xFF707070, false);
+        Gauges.bar(graphics, this.font, x + 8, y + 29, 138, car.getFuelPercent(), 100, 0xFFC89A18);
+        // Parts in two tidy columns.
         CarBuild build = car.getBuild();
-        graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car.parts1", build.engine(),
-                build.gearbox(), build.turbo()), x + 8, y + 36, 0xFF404040, false);
-        graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car.parts2", build.wheels() + 1,
-                build.tank(), build.panels()), x + 8, y + 46, 0xFF404040, false);
-        if (this.menu.rows() == 0) {
-            graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car.no_boot"), x + 8, y + 76,
-                    0xFF707070, false);
+        String[] names = {"engine", "gearbox", "turbo", "wheels", "tank", "panels"};
+        int[] values = {build.engine(), build.gearbox(), build.turbo(), build.wheels() + 1, build.tank(), build.panels()};
+        graphics.fill(x + 7, y + 46, x + 169, y + 75, 0xFFB8B8B8);
+        for (int i = 0; i < names.length; i++) {
+            int column = x + 11 + (i / 3) * 81;
+            int row = y + 49 + (i % 3) * 9;
+            graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car.part." + names[i]), column, row,
+                    grey, false);
+            String level = String.valueOf(values[i]);
+            graphics.text(this.font, Component.literal(level), column + 72 - this.font.width(level), row, 0xFF1A1A6A,
+                    false);
         }
+        graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID
+                + (this.menu.rows() == 0 ? ".car.no_boot" : ".car.boot")), x + 8, y + CarMenu.HEADER - 11,
+                this.menu.rows() == 0 ? 0xFF707070 : grey, false);
     }
 }

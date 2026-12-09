@@ -37,11 +37,11 @@ public final class CarClient {
         }
     }
 
-    /** E while riding a car opens the car's own screen instead of the inventory. */
+    /** E opens the car's own screen for the driver; passengers get their usual inventory. */
     @SubscribeEvent
     static void carScreen(ScreenEvent.Opening event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && player.getVehicle() instanceof CarEntity
+        if (player != null && player.getVehicle() instanceof CarEntity car && car.getDriver() == player
                 && (event.getNewScreen() instanceof InventoryScreen
                         || event.getNewScreen() instanceof CreativeModeInventoryScreen)) {
             event.setCanceled(true);
