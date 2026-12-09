@@ -494,7 +494,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
     }
 
     /** The part of a movement all the boxes can make together: down or up first, then across. */
-    public static Vec3 limit(List<AABB> boxes, Vec3 movement, List<VoxelShape> obstacles) {
+    private static Vec3 limit(List<AABB> boxes, Vec3 movement, List<VoxelShape> obstacles) {
         double[] done = {movement.x, movement.y, movement.z};
         Direction.Axis[] order = Math.abs(movement.x) < Math.abs(movement.z)
                 ? new Direction.Axis[] {Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X}

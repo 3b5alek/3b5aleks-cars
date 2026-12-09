@@ -1,7 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.client.garage;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.client.craft.BoatyardScreen;
 import io.github._3b5alek.cars_3b5alek.client.fuel.RefineryScreen;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModMenus;
@@ -26,7 +25,6 @@ public final class GarageClient {
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.GARAGE.get(), GarageScreen::new);
         event.register(ModMenus.REFINERY.get(), RefineryScreen::new);
-        event.register(ModMenus.BOATYARD.get(), BoatyardScreen::new);
     }
 
     @SubscribeEvent

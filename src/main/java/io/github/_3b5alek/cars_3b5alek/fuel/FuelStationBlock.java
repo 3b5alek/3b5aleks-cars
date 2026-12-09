@@ -82,11 +82,11 @@ public class FuelStationBlock extends MachineBlock {
         return InteractionResult.SUCCESS;
     }
 
-    /** The closest car or boat the hose reaches. */
+    /** The closest vehicle the hose reaches. */
     private static @Nullable Fueled nearest(Level level, Vec3 from) {
         Fueled best = null;
         double closest = HOSE;
-        // Looks well past the hose, as a long boat's middle can be far from its side.
+        // Looks well past the hose, as a long vehicle's middle can be far from its side.
         for (Entity entity : level.getEntities((Entity) null, new AABB(from, from).inflate(HOSE + 6),
                 found -> found instanceof Fueled vehicle && vehicle.usesFuel())) {
             double distance = ((Fueled) entity).distanceFromHose(from);

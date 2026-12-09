@@ -1,9 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.client.vehicle;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.client.craft.CraftRenderer;
-import io.github._3b5alek.cars_3b5alek.craft.BoatType;
-import io.github._3b5alek.cars_3b5alek.craft.CraftEntity;
 import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import net.minecraft.client.Minecraft;
@@ -30,8 +27,6 @@ public final class CarClient {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.getVehicle() instanceof CarEntity) {
             event.setDistance(Math.max(event.getDistance(), THIRD_PERSON_DISTANCE));
-        } else if (player != null && player.getVehicle() instanceof CraftEntity) {
-            event.setDistance(Math.max(event.getDistance(), THIRD_PERSON_DISTANCE + 3));
         }
     }
 
@@ -46,9 +41,5 @@ public final class CarClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CAR.get(), CarRenderer::new);
-        for (BoatType boat : BoatType.values()) {
-            event.registerEntityRenderer(ModEntities.BOATS.get(boat).get(),
-                    context -> new CraftRenderer(context, boat));
-        }
     }
 }

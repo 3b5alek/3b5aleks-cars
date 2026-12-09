@@ -4,7 +4,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** A vehicle with a tank: what the fuel station and the dial work on. */
 public interface Fueled {
-    /** False for what has no tank, such as a rowing boat. */
+    /** False for what has no tank, such as a trailer. */
     default boolean usesFuel() {
         return true;
     }

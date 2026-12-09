@@ -1,8 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.client.data;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.craft.BoatPartKind;
-import io.github._3b5alek.cars_3b5alek.craft.BoatType;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
@@ -26,40 +24,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("itemGroup." + CarsMod.MODID + ".group.5", "Vans and buses");
         add("itemGroup." + CarsMod.MODID + ".group.6", "Trucks");
         add("itemGroup." + CarsMod.MODID + ".group.7", "Garage");
-        add("itemGroup." + CarsMod.MODID + ".group.8", "Boats");
-        add("itemGroup." + CarsMod.MODID + ".group.9", "Boat parts");
-        add("itemGroup." + CarsMod.MODID + ".group.10", "Car frames");
-        add("itemGroup." + CarsMod.MODID + ".group.11", "Engine and wheels");
-        add("itemGroup." + CarsMod.MODID + ".group.12", "Body and inside");
-        add("itemGroup." + CarsMod.MODID + ".group.13", "Components");
-        add("boatyard." + CarsMod.MODID + ".launch", "Launch");
-        add("boatyard." + CarsMod.MODID + ".bring_in", "Bring in");
-        add("boatyard." + CarsMod.MODID + ".take_apart", "Take apart");
-        add("boatyard." + CarsMod.MODID + ".speed", "Speed");
-        add("boatyard." + CarsMod.MODID + ".pickup", "Pick-up");
-        add("boatyard." + CarsMod.MODID + ".turning", "Turning");
-        add("boatyard." + CarsMod.MODID + ".toughness", "Toughness");
-        add("boatyard." + CarsMod.MODID + ".empty", "Add a hull");
-        add("boatyard." + CarsMod.MODID + ".missing", "Parts missing");
-        add("boatyard." + CarsMod.MODID + ".ready", "Ready, fuel %s%%");
-        add("boatyard." + CarsMod.MODID + ".ready_rowed", "Ready to row");
-        add("boatyard." + CarsMod.MODID + ".notice.1", "No open water in front");
-        add("boatyard." + CarsMod.MODID + ".notice.2", "No boat in front");
-        add("boatyard." + CarsMod.MODID + ".notice.3", "Someone is aboard");
-        add("boatyard." + CarsMod.MODID + ".notice.4", "Empty the hold first");
-        add("boatyard." + CarsMod.MODID + ".notice.5", "Clear the slots first");
-        add("boatyard." + CarsMod.MODID + ".slot.hull", "Hull");
-        add("boatyard." + CarsMod.MODID + ".slot.engine", "Engine or oars");
-        add("boatyard." + CarsMod.MODID + ".slot.propeller", "Propeller");
-        add("boatyard." + CarsMod.MODID + ".slot.rudder", "Rudder");
-        add("boatyard." + CarsMod.MODID + ".slot.plating", "Hull plating (optional)");
-        add("boatyard." + CarsMod.MODID + ".slot.tank", "Fuel tank");
-        add("boatyard." + CarsMod.MODID + ".slot.hold", "Cargo hold (optional)");
-        add("block." + CarsMod.MODID + ".boatyard", "Boatyard");
-        add("car_set." + CarsMod.MODID + ".fitted", "%s (Fully fitted)");
-        for (BoatPartKind kind : BoatPartKind.values()) {
-            add("item." + CarsMod.MODID + "." + kind.id(), kind.title);
-        }
+        add("itemGroup." + CarsMod.MODID + ".group.8", "Car frames");
+        add("itemGroup." + CarsMod.MODID + ".group.9", "Engine and wheels");
+        add("itemGroup." + CarsMod.MODID + ".group.10", "Body and inside");
+        add("itemGroup." + CarsMod.MODID + ".group.11", "Components");
         add("car_set." + CarsMod.MODID + ".speed", "%s (Speed set)");
         add("car_set." + CarsMod.MODID + ".offroad", "%s (Off-road set)");
         addBlock(ModBlocks.ASPHALT, "Asphalt");
@@ -104,10 +72,6 @@ public class ModLanguageProvider extends LanguageProvider {
         add("pump." + CarsMod.MODID + ".stored", "%s cans ready. Oil %s blocks down");
         add("station." + CarsMod.MODID + ".holds", "The station holds %s minutes of fuel");
         add("station." + CarsMod.MODID + ".filled", "Car fuel %s%%. Station holds %s minutes");
-        for (BoatType boat : BoatType.values()) {
-            add("item." + CarsMod.MODID + "." + boat.id, boat.title);
-            add("entity." + CarsMod.MODID + "." + boat.id, boat.title);
-        }
         add("hud." + CarsMod.MODID + ".speed", "%s km/h");
         add("car." + CarsMod.MODID + ".fuel", "Fuel %s%%");
         add("car_part." + CarsMod.MODID + ".tank", "Fuel tank level %s");

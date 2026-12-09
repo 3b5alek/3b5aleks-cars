@@ -1,8 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.craft.BoatBuild;
-import io.github._3b5alek.cars_3b5alek.craft.BoatType;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarCategory;
@@ -21,21 +19,6 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
-import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
-import io.github._3b5alek.cars_3b5alek.vehicle.CarCategory;
-import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
-import io.github._3b5alek.cars_3b5alek.vehicle.CarSet;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * One tab, split into groups: each starts on a fresh row under a heading. The headings are drawn
@@ -57,7 +40,7 @@ public final class ModCreativeTabs {
         for (CarCategory category : CarCategory.values()) {
             names.add(category.id());
         }
-        names.addAll(List.of("garage", "boats", "boat_parts", "frames", "drive", "body", "components"));
+        names.addAll(List.of("garage", "frames", "drive", "body", "components"));
         return List.copyOf(names);
     }
 
@@ -88,30 +71,12 @@ public final class ModCreativeTabs {
                 ModItems.OIL_DEPOSIT.get(), ModItems.PUMP_JACK.get(),
                 ModItems.REFINERY.get(), ModItems.FUEL_STATION.get(), ModItems.EMPTY_CAN.get(),
                 ModItems.CRUDE_CAN.get(), ModItems.FUEL_CAN.get()));
-        // The boatyard, each boat as it comes, then each fully fitted.
-        List<ItemStack> boats = new ArrayList<>(stacks(ModItems.BOATYARD.get()));
-        ModItems.BOATS.values().forEach(item -> boats.add(new ItemStack(item.get())));
-        ModItems.BOATS.forEach((type, item) -> boats.add(fitted(type, item.get())));
-        group(output, "boats", boats);
-        group(output, "boat_parts",
-                ModItems.BOAT_PARTS.values().stream().map(item -> new ItemStack(item.get())).toList());
         group(output, "frames", parts(CarPartKind.Slot.FRAME));
         group(output, "drive", parts(CarPartKind.Slot.ENGINE, CarPartKind.Slot.GEARBOX, CarPartKind.Slot.TURBO,
                 CarPartKind.Slot.WHEEL, CarPartKind.Slot.TANK));
         group(output, "body", parts(CarPartKind.Slot.PANELS, CarPartKind.Slot.SPOILER, CarPartKind.Slot.STORAGE,
                 CarPartKind.Slot.SEATS, CarPartKind.Slot.GLASS, CarPartKind.Slot.LIGHTS));
         group(output, "components", ModItems.COMPONENTS.stream().map(item -> new ItemStack(item.get())).toList());
-    }
-
-    /** A boat with the best of everything it takes. */
-    private static ItemStack fitted(BoatType type, ItemLike item) {
-        BoatBuild best = type.rowed() ? new BoatBuild(1, 0, 0, 3, 0, type.maxHold)
-                : new BoatBuild(3, 3, 3, 3, 3, type.maxHold);
-        ItemStack stack = new ItemStack(item);
-        stack.set(ModDataComponents.BOAT_BUILD.get(), best.pack());
-        stack.set(DataComponents.ITEM_NAME,
-                Component.translatable("car_set." + CarsMod.MODID + ".fitted", Component.literal(type.title)));
-        return stack;
     }
 
     private static List<ItemStack> stacks(ItemLike... items) {

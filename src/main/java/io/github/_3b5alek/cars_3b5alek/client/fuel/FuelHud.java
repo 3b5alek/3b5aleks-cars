@@ -15,7 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** While in a car or motor boat: a fuel dial with the speed beside it, in the bottom right corner. */
+/** While in a car: a fuel dial with the speed beside it, in the bottom right corner. */
 @EventBusSubscriber(modid = CarsMod.MODID, value = Dist.CLIENT)
 public final class FuelHud {
     private static final int RADIUS = 26;

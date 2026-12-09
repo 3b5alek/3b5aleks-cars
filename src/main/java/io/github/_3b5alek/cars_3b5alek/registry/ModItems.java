@@ -1,10 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.craft.BoatPartItem;
-import io.github._3b5alek.cars_3b5alek.craft.BoatPartKind;
-import io.github._3b5alek.cars_3b5alek.craft.BoatType;
-import io.github._3b5alek.cars_3b5alek.craft.CraftItem;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
 import io.github._3b5alek.cars_3b5alek.garage.BrokenPartItem;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartItem;
@@ -78,16 +74,6 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> FUEL_STATION =
             ITEMS.registerSimpleBlockItem("fuel_station", ModBlocks.FUEL_STATION);
 
-    public static final Map<BoatType, DeferredItem<CraftItem>> BOATS = new EnumMap<>(BoatType.class);
-
-    static {
-        for (BoatType boat : BoatType.values()) {
-            BOATS.put(boat, ITEMS.registerItem(boat.id,
-                    properties -> new CraftItem(() -> ModEntities.BOATS.get(boat).get(), properties),
-                    properties -> properties.stacksTo(1)));
-        }
-    }
-
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));
 
@@ -95,18 +81,6 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("garage_bench", ModBlocks.GARAGE_BENCH);
     public static final DeferredItem<BlockItem> LARGE_GARAGE_BENCH =
             ITEMS.registerSimpleBlockItem("large_garage_bench", ModBlocks.LARGE_GARAGE_BENCH);
-
-    public static final DeferredItem<BlockItem> BOATYARD =
-            ITEMS.registerSimpleBlockItem("boatyard", ModBlocks.BOATYARD);
-
-    public static final Map<BoatPartKind, DeferredItem<BoatPartItem>> BOAT_PARTS = new EnumMap<>(BoatPartKind.class);
-
-    static {
-        for (BoatPartKind kind : BoatPartKind.values()) {
-            BOAT_PARTS.put(kind, ITEMS.registerItem(kind.id(), properties -> new BoatPartItem(kind, properties),
-                    properties -> properties.stacksTo(1)));
-        }
-    }
 
     public static final Map<CarPartKind, DeferredItem<CarPartItem>> PARTS = new EnumMap<>(CarPartKind.class);
 

@@ -1,7 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
-import io.github._3b5alek.cars_3b5alek.craft.BoatyardBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.PumpJackBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.RefineryBlock;
@@ -44,8 +43,6 @@ public final class ModBlocks {
             BLOCKS.registerBlock("pump_jack", PumpJackBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<RefineryBlock> REFINERY =
             BLOCKS.registerBlock("refinery", RefineryBlock::new, ModBlocks::machineProperties);
-    public static final DeferredBlock<BoatyardBlock> BOATYARD =
-            BLOCKS.registerBlock("boatyard", BoatyardBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelStationBlock> FUEL_STATION =
             BLOCKS.registerBlock("fuel_station", FuelStationBlock::new, ModBlocks::machineProperties);
 
