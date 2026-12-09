@@ -102,6 +102,11 @@ class Vehicle:
         self.paint = info["paint"] if info else self.main_colour()
         self.axles = sorted({w["cz"] for w in self.wheels})
         self.seats = self.find_seats(drawn, shift)
+        if info and info.get("roof"):
+            # A seated player's eyes are a block above the seat. Under a low roof that put them in the
+            # roof itself, so the driver saw only its edge: sit low enough to look under it.
+            lowest = self.ride + 1
+            self.seats = [(x, max(lowest, min(y, info["roof"] - 21)), z) for x, y, z in self.seats]
         self.add_plate()
         self.add_insides()
         xs = [w["x"] for w in self.wheels] + [w["x"] + w["w"] for w in self.wheels] + [0, width]
