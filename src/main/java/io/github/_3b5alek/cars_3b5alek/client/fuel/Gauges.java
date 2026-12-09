@@ -39,4 +39,14 @@ final class Gauges {
         g.text(font, Component.literal(percent), x + 8 - font.width(percent) / 2, y + height + 5, 0xFF303030, false);
         g.text(font, label, x + 8 - font.width(label) / 2, y - 10, 0xFF404040, false);
     }
+
+    /** A wide bar with the percent inside it, filled from the left. */
+    static void bar(GuiGraphicsExtractor g, Font font, int x, int y, int width, int value, int max, int colour) {
+        g.fill(x, y, x + width, y + 14, 0xFF555555);
+        g.fill(x + 1, y + 1, x + width - 1, y + 13, 0xFF2A2A30);
+        int filled = (width - 2) * Math.min(value, max) / Math.max(max, 1);
+        g.fill(x + 1, y + 1, x + 1 + filled, y + 13, colour);
+        String percent = Math.round(100f * Math.min(value, max) / Math.max(max, 1)) + "%";
+        g.text(font, Component.literal(percent), x + width / 2 - font.width(percent) / 2, y + 3, 0xFFFFFFFF, true);
+    }
 }

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 public class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu> {
     public FluidPumpScreen(FluidPumpMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 90);
+        this.inventoryLabelY = -1000;
     }
 
     @Override
@@ -23,7 +24,7 @@ public class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu> {
                 lava ? 0xFFF07818 : 0xFF1C1822, lava ? 0xFFFFC850 : 0xFF6A5C8A,
                 Component.translatable("gui.cars_3b5alek.tank"));
         String key = this.menu.stoppedByRedstone() ? "stopped" : this.menu.source() ? "pumping" : "dry";
-        graphics.text(this.font, Component.translatable("gui.cars_3b5alek.pump." + key), x + 56, y + 32, 0xFF303030, false);
-        graphics.text(this.font, Component.translatable("gui.cars_3b5alek.pump.hint"), x + 56, y + 48, 0xFF606060, false);
+        graphics.text(this.font, Component.translatable("gui.cars_3b5alek.pump." + key), x + 56, y + 36, 0xFF303030, false);
+        graphics.text(this.font, Component.translatable("gui.cars_3b5alek.pump.hint"), x + 56, y + 54, 0xFF606060, false);
     }
 }

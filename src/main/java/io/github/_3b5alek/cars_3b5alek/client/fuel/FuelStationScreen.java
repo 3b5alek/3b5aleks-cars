@@ -19,7 +19,7 @@ public class FuelStationScreen extends AbstractContainerScreen<FuelStationMenu> 
         this.addRenderableWidget(Button.builder(Component.translatable("gui.cars_3b5alek.station.fuel_car"),
                         button -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
                                 FuelStationMenu.FUEL_CAR))
-                .bounds(this.leftPos + 50, this.topPos + 60, 76, 18).build());
+                .bounds(this.leftPos + 46, this.topPos + 62, 84, 18).build());
     }
 
     @Override
@@ -29,13 +29,12 @@ public class FuelStationScreen extends AbstractContainerScreen<FuelStationMenu> 
         int y = this.topPos;
         Gauges.panel(graphics, x, y, this.imageWidth, this.imageHeight);
         Gauges.slots(graphics, x, y, this.menu.slots);
-        Gauges.gauge(graphics, this.font, x + 72, y + 28, 24, this.menu.amount(), this.menu.capacity(),
-                0xFFE8BE28, 0xFFFFE890, Component.translatable("gui.cars_3b5alek.fuel"));
         Component buckets = Component.translatable("gui.cars_3b5alek.station.buckets", this.menu.amount() / 1000,
                 this.menu.capacity() / 1000);
-        graphics.text(this.font, buckets, x + 88 - this.font.width(buckets) / 2 + 24, y + 30, 0xFF303030, false);
+        graphics.text(this.font, buckets, x + 88 - this.font.width(buckets) / 2, y + 20, 0xFF303030, false);
+        Gauges.bar(graphics, this.font, x + 52, y + 32, 72, this.menu.amount(), this.menu.capacity(), 0xFFC89A18);
         Component car = this.menu.carPercent() < 0 ? Component.translatable("gui.cars_3b5alek.station.no_car")
                 : Component.translatable("gui.cars_3b5alek.station.car", this.menu.carPercent());
-        graphics.text(this.font, car, x + 88 - this.font.width(car) / 2, y + 44, 0xFF606060, false);
+        graphics.text(this.font, car, x + 88 - this.font.width(car) / 2, y + 52, 0xFF606060, false);
     }
 }
