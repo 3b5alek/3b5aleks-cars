@@ -17,10 +17,10 @@
     {
       "apply": {
         "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "x": 90
+        "x": 270
       },
       "when": {
-        "down": "true"
+        "up": "true"
       }
     },
     {
@@ -34,10 +34,19 @@
     {
       "apply": {
         "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "x": 270
+        "y": 270
       },
       "when": {
-        "up": "true"
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_arm",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
       }
     },
     {
@@ -47,15 +56,6 @@
       },
       "when": {
         "east": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "y": 270
-      },
-      "when": {
-        "west": "true"
       }
     }
   ]

@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "cars_3b5alek:block/oil"
+      "model": "minecraft:block/water"
     }
   }
 }
