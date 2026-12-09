@@ -244,22 +244,21 @@ def symbols():
 
 
 def road_sign_icon():
-    """16 by 16: a red-ringed speed sign on a grey post."""
+    """16 by 16: a red-ringed "50" speed sign on a grey post."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rectangle([7, 11, 8, 15], fill=(120, 124, 132, 255))
-    d.rectangle([6, 15, 9, 15], fill=(70, 72, 78, 255))
-    d.ellipse([2, 0, 13, 11], fill=(200, 30, 36, 255))
-    d.ellipse([4, 2, 11, 9], fill=(248, 248, 244, 255))
-    # "50" in two tiny digits.
+    d.rectangle([7, 12, 8, 15], fill=(120, 124, 132, 255))
+    d.rectangle([5, 15, 10, 15], fill=(70, 72, 78, 255))
+    d.ellipse([1, 0, 14, 13], fill=(200, 30, 36, 255))
+    d.ellipse([3, 2, 12, 11], fill=(248, 248, 244, 255))
     ink = (32, 32, 36, 255)
-    for x, y in ((5, 4), (5, 5), (6, 4), (5, 6), (6, 6), (6, 7), (5, 8), (6, 8)):
-        d.point((x, y), fill=ink)
-    for x, y in ((8, 4), (9, 4), (8, 5), (9, 5), (8, 6), (9, 6), (8, 7), (9, 7), (8, 8), (9, 8)):
-        d.point((x, y), fill=ink)
-    d.point((8, 5), fill=(248, 248, 244, 255))
-    d.point((8, 6), fill=(248, 248, 244, 255))
-    d.point((8, 7), fill=(248, 248, 244, 255))
+    five = ["###", "#..", "###", "..#", "###"]
+    zero = ["###", "#.#", "#.#", "#.#", "###"]
+    for left, digit in ((4, five), (8, zero)):
+        for row, line in enumerate(digit):
+            for col, c in enumerate(line):
+                if c == "#":
+                    d.point((left + col, 4 + row), fill=ink)
     img.save(ASSETS / "textures/item/road_sign.png")
 
 
