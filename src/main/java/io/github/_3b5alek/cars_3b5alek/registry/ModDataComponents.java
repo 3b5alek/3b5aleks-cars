@@ -43,6 +43,12 @@ public final class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
     /** What a road sign shows. */
+    /** The station a fuel nozzle was taken from. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.core.BlockPos>> NOZZLE_STATION =
+            COMPONENTS.registerComponentType("nozzle_station", builder -> builder
+                    .persistent(net.minecraft.core.BlockPos.CODEC)
+                    .networkSynchronized(net.minecraft.core.BlockPos.STREAM_CODEC));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SignDesign>> SIGN_DESIGN =
             COMPONENTS.registerComponentType("sign_design", builder -> builder
                     .persistent(SignDesign.CODEC)

@@ -144,6 +144,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
         blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
         itemModels.generateFlatItem(ModItems.GARAGE_BENCH.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.FUEL_NOZZLE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         ModItems.COMPONENTS.forEach(item -> itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM));
         // A broken part is the part's own icon with a crack over it.
         ModItems.BROKEN.forEach((kind, item) -> itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(

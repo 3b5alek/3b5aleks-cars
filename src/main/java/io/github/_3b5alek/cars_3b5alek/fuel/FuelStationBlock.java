@@ -106,6 +106,14 @@ public class FuelStationBlock extends MachineBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(ModItems.FUEL_NOZZLE.get())) {
+            // Hang the nozzle back up.
+            if (!level.isClientSide()) {
+                player.setItemInHand(hand, ItemStack.EMPTY);
+                level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 1.2F);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!stack.is(ModItems.FUEL_BUCKET.get()) && !stack.is(ModItems.FUEL_CAN.get())) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
@@ -133,9 +141,33 @@ public class FuelStationBlock extends MachineBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(lowerPos(state, pos)) instanceof FuelStationBlockEntity station) {
-            player.openMenu(station);
+            if (player.isSecondaryUseActive()) {
+                // Sneak: take the nozzle off its hook, hose and all.
+                if (player.getMainHandItem().isEmpty()) {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, FuelNozzleItem.forStation(lowerPos(state, pos)));
+                    level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F);
+                    player.sendOverlayMessage(Component.translatable("station." + CarsMod.MODID + ".nozzle_taken"));
+                }
+            } else {
+                player.openMenu(station);
+            }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Fills {@code car} from the station a nozzle came from. Returns how much went in. */
+    public static int fuelFromNozzle(Level level, BlockPos station, Fueled car, Player player) {
+        if (!(level.getBlockEntity(station) instanceof FuelStationBlockEntity tank)) {
+            return 0;
+        }
+        int used = car.addFuel(tank.stored());
+        tank.take(used);
+        level.playSound(null, player.blockPosition(), used > 0 ? SoundEvents.BUCKET_EMPTY : SoundEvents.DISPENSER_FAIL,
+                SoundSource.PLAYERS, 0.7F, 1.1F);
+        player.sendOverlayMessage(used > 0 || tank.stored() > 0
+                ? Component.translatable("station." + CarsMod.MODID + ".filled", car.getFuelPercent(), tank.minutes())
+                : Component.translatable("station." + CarsMod.MODID + ".empty"));
+        return used;
     }
 
     /** Fuels the nearest car; used by the screen's button. Returns the car's new percent, or -1 if none. */

@@ -68,6 +68,11 @@ public final class ModItems {
     public static final DeferredItem<FuelCanItem> FUEL_CAN =
             ITEMS.registerItem("fuel_can", FuelCanItem::new, properties -> properties.stacksTo(1));
 
+    /** Only ever taken from a station, never crafted or in the creative tab. */
+    public static final DeferredItem<io.github._3b5alek.cars_3b5alek.fuel.FuelNozzleItem> FUEL_NOZZLE =
+            ITEMS.registerItem("fuel_nozzle", io.github._3b5alek.cars_3b5alek.fuel.FuelNozzleItem::new,
+                    properties -> properties.stacksTo(1));
+
     public static final DeferredItem<BucketItem> OIL_BUCKET = ITEMS.registerItem("oil_bucket",
             properties -> new BucketItem(ModFluids.OIL.get(), properties),
             properties -> properties.craftRemainder(Items.BUCKET).stacksTo(1));

@@ -794,6 +794,14 @@ public class CarEntity extends VehicleEntity implements Fueled {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         ItemStack held = player.getItemInHand(hand);
+        // The station's nozzle fills the car from that station.
+        if (held.is(ModItems.FUEL_NOZZLE.get()) && !player.isSpectator()) {
+            net.minecraft.core.BlockPos station = io.github._3b5alek.cars_3b5alek.fuel.FuelNozzleItem.station(held);
+            if (!this.level().isClientSide() && station != null) {
+                io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock.fuelFromNozzle(this.level(), station, this, player);
+            }
+            return InteractionResult.SUCCESS;
+        }
         // Sneak with a can: draw fuel out of this car into the can, to carry to another car.
         if (player.isSecondaryUseActive() && !player.isSpectator()
                 && (held.is(ModItems.EMPTY_CAN.get()) || held.is(ModItems.FUEL_CAN.get()))) {
