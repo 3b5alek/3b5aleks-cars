@@ -22,7 +22,6 @@ import net.minecraft.world.phys.Vec3;
 public class GarageBlockEntity extends BlockEntity {
     /** From the bench block's middle to the middle of the floor, along the car-facing axes. */
     private static final Vec3 FLOOR_MIDDLE = new Vec3(2, 0, -1);
-    private static final Vec3 LARGE_FLOOR_MIDDLE = new Vec3(3, 0, -1);
 
     private final Assembly assembly = new Assembly();
     private final GarageParts slots = new GarageParts(this);
@@ -66,16 +65,12 @@ public class GarageBlockEntity extends BlockEntity {
     /** Where a finished car appears. */
     public Vec3 carPosition() {
         return Vec3.atBottomCenterOf(this.getBlockPos())
-                .add((large() ? LARGE_FLOOR_MIDDLE : FLOOR_MIDDLE).yRot((float) -Math.toRadians(carYaw())));
-    }
-
-    public boolean large() {
-        return this.getBlockState().getBlock() instanceof GarageBenchBlock bench && bench.large;
+                .add(FLOOR_MIDDLE.yRot((float) -Math.toRadians(carYaw())));
     }
 
     /** Whether a body fits on this floor. Lengths and widths are in sixteenths of a block. */
     public boolean takes(CarBody body) {
-        return large() || body.length <= 90 && body.width <= 40;
+        return body.length <= 90 && body.width <= 48;
     }
 
     /** Call after changing the Assembly: brings the slots up to date, then saves and shows it. */

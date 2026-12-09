@@ -17,10 +17,10 @@
     {
       "apply": {
         "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "y": 270
+        "y": 90
       },
       "when": {
-        "west": "true"
+        "east": "true"
       }
     },
     {
@@ -44,10 +44,10 @@
     {
       "apply": {
         "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "y": 90
+        "y": 270
       },
       "when": {
-        "east": "true"
+        "west": "true"
       }
     },
     {

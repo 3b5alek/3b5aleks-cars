@@ -95,8 +95,6 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> GARAGE_BENCH =
             ITEMS.registerSimpleBlockItem("garage_bench", ModBlocks.GARAGE_BENCH);
-    public static final DeferredItem<BlockItem> LARGE_GARAGE_BENCH =
-            ITEMS.registerSimpleBlockItem("large_garage_bench", ModBlocks.LARGE_GARAGE_BENCH);
 
     public static final Map<CarPartKind, DeferredItem<CarPartItem>> PARTS = new EnumMap<>(CarPartKind.class);
 

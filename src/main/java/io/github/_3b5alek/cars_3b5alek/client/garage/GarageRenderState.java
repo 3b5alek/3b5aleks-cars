@@ -11,5 +11,4 @@ public class GarageRenderState extends BlockEntityRenderState {
     public @Nullable CarBuild build;
     public int groups;
     String plate = "";
-    public boolean large;
 }

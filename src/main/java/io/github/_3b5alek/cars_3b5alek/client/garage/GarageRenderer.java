@@ -20,13 +20,12 @@ import org.jspecify.annotations.Nullable;
 public class GarageRenderer implements BlockEntityRenderer<GarageBlockEntity, GarageRenderState> {
     /**
      * One garage drawing's grid: where the bench block's middle is on it, and where the middle of
-     * the floor is. The large drawing is written by tools/export-vehicles.py with these numbers.
+     * the floor is.
      */
     private record Floor(String model, int originX, int originZ, int middleX, int middleZ) {
     }
 
     private static final Floor SMALL = new Floor("garage", 50, 20, 18, 36);
-    private static final Floor LARGE = new Floor("garage_large", 88, 56, 40, 72);
     /** The car waits this far up, on the stands and the floor. */
     private static final int RAISED = 4;
 
@@ -46,7 +45,6 @@ public class GarageRenderer implements BlockEntityRenderer<GarageBlockEntity, Ga
         state.build = garage.assembly().isEmpty() ? null : garage.assembly().build();
         state.groups = garage.assembly().groups();
         state.plate = garage.extras().plate();
-        state.large = garage.large();
     }
 
     @Override
@@ -55,7 +53,7 @@ public class GarageRenderer implements BlockEntityRenderer<GarageBlockEntity, Ga
         poseStack.pushPose();
         poseStack.translate(0.5, 0, 0.5);
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
-        Floor floor = state.large ? LARGE : SMALL;
+        Floor floor = SMALL;
         CarRenderer.submit(CarModels.garage(floor.model(), "base"), floor.originX(), 0, floor.originZ(),
                 state.lightCoords, poseStack, collector);
         CarRenderer.submit(CarModels.garage(floor.model(), "stands"), floor.originX(), 0, floor.originZ(),

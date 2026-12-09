@@ -119,7 +119,6 @@ HARD, TOUGH = (2, m("hardened_plate")), (2, m("reinforced_plate"))
 
 PARTS = {
     "garage_bench": of((4, IRON), vanilla("red_dye"), vanilla("crafting_table"), CHEST),
-    "large_garage_bench": of(m("garage_bench"), (4, IRON_BLOCK), (2, IRON), (2, vanilla("blue_dye"))),
     # The dye is the colour each body is drawn in.
     **{f"frame_{body}": of((6, IRON), vanilla(dye)) for body, dye in (
         ("roadster", "red_dye"), ("hatchback", "blue_dye"), ("sedan", "light_gray_dye"),
@@ -209,7 +208,7 @@ def check():
         for level in (2, 3):
             lower, higher = total(f"{family}_{level - 1}"), total(f"{family}_{level}")
             assert not lower - higher and sum((higher - lower).values()) > 0, f"{family}_{level} is not dearer"
-    parts = set(PARTS) - {"garage_bench", "large_garage_bench"}
+    parts = set(PARTS) - {"garage_bench"}
     assert set(REPAIR) == parts, f"repair costs missing or extra: {set(REPAIR) ^ parts}"
 
 

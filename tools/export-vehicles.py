@@ -640,45 +640,6 @@ def frame_parts():
     path.write_bytes(text.encode("utf-8"))
 
 
-def large_garage():
-    """A 5 by 9 floor with the bench beside it, on the grid GarageRenderer's LARGE expects."""
-    import make_sheets
-    floor, light, stripe = make_sheets.FLOOR, make_sheets.FLOOR2, make_sheets.STRIPE
-    base, stands = {}, {}
-    for x in range(80):
-        for z in range(144):
-            edge = x in (0, 1, 78, 79) or z in (0, 1, 142, 143)
-            colour = stripe if edge else (floor if (x // 16 + z // 16) % 2 else light)
-            if not edge and (x % 16 == 0 or z % 16 == 0):
-                colour = shade(colour, 0.92)
-            base[(x, 0, z)] = (*map(int, colour), 255, 0)
-    # The red toolbox bench and its top are the ones beside the small floor, moved over.
-    small = make_sheets.garage_cells(Model(), 3, False)
-    for (x, y, z), c in small.cells.items():
-        if c[1] == "bench":
-            base[(x + 36, y + 1, z + 28)] = (*map(int, c[0]), 255, 0)
-    for z in (48, 92):
-        for x in (30, 47):
-            m = Model()
-            m.box("holder", x - 1, 1, z - 1, 5, 1, 6, make_sheets.BASE)
-            m.box("holder", x, 2, z, 3, 5, 4, make_sheets.STAND)
-            m.paint(x, 3, z, 3, 1, 4, shade(make_sheets.STAND, 0.75), ("holder",))
-            stands.update({k: (*map(int, c[0]), 255, 0) for k, c in m.cells.items()})
-    palette = []
-
-    def flat(cells):
-        numbers = []
-        for *shape, colour in boxes(cells):
-            if colour not in palette:
-                palette.append(colour)
-            numbers += [*shape, palette.index(colour)]
-        return numbers
-
-    data = {"base": flat(base), "stands": flat(stands)}
-    data["palette"] = [(a << 24) | (r << 16) | (g << 8) | b for r, g, b, a, _ in palette]
-    (MODELS / "garage_large.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
-
-
 def redo(names):
     """Exports only the named vehicles again, patching their entries into what is there."""
     rng = random.Random(4)
@@ -728,7 +689,6 @@ def main():
     (ROOT / "tools/vehicle-model-reference.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     frame_parts()
     stats(None)
-    large_garage()
     print(len(entries), "bodies,", len(lines), "reference builds")
 
 

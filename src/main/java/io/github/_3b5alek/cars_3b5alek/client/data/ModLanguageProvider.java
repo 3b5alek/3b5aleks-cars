@@ -207,7 +207,6 @@ public class ModLanguageProvider extends LanguageProvider {
         add("garage." + CarsMod.MODID + ".slot.lights", "lights");
         add("garage." + CarsMod.MODID + ".slot.wheel", "wheels");
         addBlock(ModBlocks.GARAGE_BENCH, "Garage Workbench");
-        addBlock(ModBlocks.LARGE_GARAGE_BENCH, "Large Garage Workbench");
         add("garage." + CarsMod.MODID + ".too_big", "Too big: use a large garage");
         add("entity." + CarsMod.MODID + ".car", "Car");
         for (CarBody body : CarBody.values()) {

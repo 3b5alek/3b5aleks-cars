@@ -68,10 +68,7 @@ public final class ModBlocks {
     }
 
     public static final DeferredBlock<GarageBenchBlock> GARAGE_BENCH =
-            BLOCKS.registerBlock("garage_bench", properties -> new GarageBenchBlock(properties, false),
-                    ModBlocks::benchProperties);
-    public static final DeferredBlock<GarageBenchBlock> LARGE_GARAGE_BENCH =
-            BLOCKS.registerBlock("large_garage_bench", properties -> new GarageBenchBlock(properties, true),
+            BLOCKS.registerBlock("garage_bench", GarageBenchBlock::new,
                     ModBlocks::benchProperties);
 
     private static BlockBehaviour.Properties benchProperties(BlockBehaviour.Properties properties) {
