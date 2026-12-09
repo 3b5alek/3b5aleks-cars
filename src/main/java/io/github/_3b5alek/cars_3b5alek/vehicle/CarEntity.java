@@ -149,7 +149,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
     private int doorTimer;
     private int ridersSeen = -1;
     /** Server only: the invisible light blocks this car's headlights have placed on the road. */
-    /** Light blocks the headlights placed, and the game time each may be taken away. */
+    /** The headlight glow this game has put on the road (client only). */
     private final java.util.Map<BlockPos, Long> beams = new java.util.HashMap<>();
 
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
@@ -307,8 +307,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
             }
         }
         this.applyEffectsFromBlocks();
-        if (this.level() instanceof ServerLevel level && this.tickCount % 2 == 0) {
-            shineHeadlights(level);
+        if (this.level().isClientSide()) {
+            shineHeadlights(this.level());
         }
         placeParts();
         if (this.level().isClientSide()) {
@@ -332,41 +332,46 @@ public class CarEntity extends VehicleEntity implements Fueled {
     }
 
     /**
-     * Lights the road ahead with invisible light blocks every two blocks along the beam, brightest
-     * near the car. They are placed a little ahead of where the car is going and each stays a few
-     * ticks after the car has passed, so the light slides along instead of blinking.
+     * Lights the road ahead the way dynamic-light mods do: only on this player's own game, every
+     * tick, with invisible light blocks the server never sees. Nothing is saved in the world, other
+     * players' games light their own view, and the light follows the car without a delay.
      */
-    private void shineHeadlights(ServerLevel level) {
-        long now = level.getGameTime();
+    private void shineHeadlights(Level level) {
+        java.util.Map<BlockPos, Integer> wanted = new java.util.HashMap<>();
         if (isLightsOn() && !this.isRemoved()) {
             Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
-            Vec3 lead = this.position().add(this.getDeltaMovement().multiply(3, 0, 3));
-            for (int distance = 2; distance <= 16; distance += 2) {
-                int light = 15 - distance / 3;
-                for (double up : new double[] {1.2, 2.2}) {
-                    BlockPos at = BlockPos.containing(lead.x + ahead.x * distance, this.getY() + up,
-                            lead.z + ahead.z * distance);
-                    net.minecraft.world.level.block.state.BlockState there = level.getBlockState(at);
-                    if (beams.containsKey(at) || there.isAir()) {
-                        if (!beams.containsKey(at) || !there.is(ModBlocks.HEADLIGHT.get())
-                                || there.getValue(LightBlock.LEVEL) < light) {
-                            level.setBlock(at, ModBlocks.HEADLIGHT.get().defaultBlockState().setValue(LightBlock.LEVEL, light), 2);
-                        }
-                        beams.put(at, now + 6);
+            // A glow round the car, then the beam: brightest close by, fading with distance.
+            wanted.put(BlockPos.containing(this.getX(), this.getY() + 1, this.getZ()), 11);
+            for (int distance = 2; distance <= 18; distance += 2) {
+                int light = Math.max(6, 15 - distance / 3);
+                BlockPos at = BlockPos.containing(this.getX() + ahead.x * distance, this.getY() + 1,
+                        this.getZ() + ahead.z * distance);
+                // Over a dip or a bump, the light goes where there is room nearest the road.
+                for (int up : new int[] {0, 1, -1, 2}) {
+                    BlockPos spot = at.above(up);
+                    net.minecraft.world.level.block.state.BlockState there = level.getBlockState(spot);
+                    if (there.isAir() || there.is(ModBlocks.HEADLIGHT.get())) {
+                        wanted.merge(spot, light, Math::max);
                         break;
                     }
                 }
             }
         }
-        var it = beams.entrySet().iterator();
-        while (it.hasNext()) {
-            var beam = it.next();
-            if (beam.getValue() < now || !isLightsOn() || this.isRemoved()) {
-                if (level.getBlockState(beam.getKey()).is(ModBlocks.HEADLIGHT.get())) {
-                    level.setBlock(beam.getKey(), Blocks.AIR.defaultBlockState(), 2);
+        for (var it = beams.entrySet().iterator(); it.hasNext(); ) {
+            BlockPos old = it.next().getKey();
+            if (!wanted.containsKey(old)) {
+                if (level.getBlockState(old).is(ModBlocks.HEADLIGHT.get())) {
+                    level.setBlock(old, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 }
                 it.remove();
             }
+        }
+        for (var beam : wanted.entrySet()) {
+            net.minecraft.world.level.block.state.BlockState state = ModBlocks.HEADLIGHT.get().defaultBlockState().setValue(LightBlock.LEVEL, beam.getValue());
+            if (level.getBlockState(beam.getKey()) != state) {
+                level.setBlock(beam.getKey(), state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            beams.put(beam.getKey(), 0L);
         }
     }
 
@@ -697,11 +702,11 @@ public class CarEntity extends VehicleEntity implements Fueled {
     /** Whatever removes the car for good (breaking, creative, /kill), the boot is emptied onto the ground. */
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (this.level() instanceof ServerLevel level) {
-            // Take the headlights' light blocks off the road.
+        if (this.level().isClientSide()) {
+            // Take this game's headlight glow off the road.
             for (BlockPos old : beams.keySet()) {
                 if (this.level().getBlockState(old).is(ModBlocks.HEADLIGHT.get())) {
-                    level.setBlock(old, Blocks.AIR.defaultBlockState(), 3);
+                    this.level().setBlock(old, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
             beams.clear();
