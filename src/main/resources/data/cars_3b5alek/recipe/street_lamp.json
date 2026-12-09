@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "I G",
+    "I  "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glowstone"
+  },
+  "result": {
+    "id": "cars_3b5alek:street_lamp",
+    "count": 2
+  }
+}

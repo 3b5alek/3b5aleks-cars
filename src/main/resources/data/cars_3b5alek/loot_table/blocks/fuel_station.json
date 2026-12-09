@@ -10,15 +10,13 @@
           "name": "cars_3b5alek:fuel_station"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "cars_3b5alek:fuel_station",
-          "properties": {
-            "half": "lower"
-          }
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "cars_3b5alek:fuel_station",
+        "state": {
+          "half": "lower"
         }
-      ]
+      }
     }
   ]
 }

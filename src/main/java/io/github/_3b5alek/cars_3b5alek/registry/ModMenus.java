@@ -1,5 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.road.SignMakerMenu;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.GarageMenu;
 import io.github._3b5alek.cars_3b5alek.fuel.FluidPumpMenu;
@@ -31,6 +32,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<CarMenu>> CAR =
             MENUS.register("car", () -> IMenuTypeExtension.create((id, inventory, buf) -> new CarMenu(id, inventory, buf)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<SignMakerMenu>> SIGN_MAKER =
+            MENUS.register("sign_maker", () -> IMenuTypeExtension.create(SignMakerMenu::fromNetwork));
 
     private ModMenus() {
     }

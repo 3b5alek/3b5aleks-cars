@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=lower": {
+      "model": "cars_3b5alek:block/road_sign_lower"
+    },
+    "part=upper": {
+      "model": "cars_3b5alek:block/road_sign_upper"
+    },
+    "part=wall": {
+      "model": "cars_3b5alek:block/road_sign_wall"
+    }
+  }
+}

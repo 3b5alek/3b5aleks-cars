@@ -1,5 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.road.RoadSignItem;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelCanItem;
 import io.github._3b5alek.cars_3b5alek.garage.BrokenPartItem;
@@ -92,6 +93,15 @@ public final class ModItems {
 
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));
+
+    public static final DeferredItem<BlockItem> STREET_LAMP =
+            ITEMS.registerSimpleBlockItem("street_lamp", ModBlocks.STREET_LAMP);
+    public static final DeferredItem<BlockItem> LANTERN_POST =
+            ITEMS.registerSimpleBlockItem("lantern_post", ModBlocks.LANTERN_POST);
+    public static final DeferredItem<RoadSignItem> ROAD_SIGN = ITEMS.registerItem("road_sign",
+            properties -> new RoadSignItem(ModBlocks.ROAD_SIGN.get(), properties.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> SIGN_MAKER =
+            ITEMS.registerSimpleBlockItem("sign_maker", ModBlocks.SIGN_MAKER);
 
     public static final DeferredItem<BlockItem> GARAGE_BENCH =
             ITEMS.registerSimpleBlockItem("garage_bench", ModBlocks.GARAGE_BENCH);

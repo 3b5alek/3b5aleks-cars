@@ -1,5 +1,7 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.road.RoadSignItem;
+import io.github._3b5alek.cars_3b5alek.road.SignDesign;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
@@ -40,7 +42,7 @@ public final class ModCreativeTabs {
         for (CarCategory category : CarCategory.values()) {
             names.add(category.id());
         }
-        names.addAll(List.of("garage", "frames", "drive", "body", "components"));
+        names.addAll(List.of("garage", "frames", "drive", "body", "components", "street"));
         return List.copyOf(names);
     }
 
@@ -55,6 +57,10 @@ public final class ModCreativeTabs {
         group(output, "roads", stacks(ModItems.ASPHALT.get(), ModItems.ASPHALT_LAYER.get(), ModItems.SIDEWALK.get(),
                 ModItems.SIDEWALK_LAYER.get(), ModItems.CURB.get(), ModItems.PAINT_ROLLER.get(),
                 ModItems.ROAD_TOOL.get()));
+        List<ItemStack> street = new ArrayList<>(stacks(ModItems.STREET_LAMP.get(), ModItems.LANTERN_POST.get(),
+                ModItems.SIGN_MAKER.get()));
+        SignDesign.PRESETS.forEach(preset -> street.add(RoadSignItem.of(preset.design())));
+        group(output, "street", street);
         // Each vehicle in each of its sets, side by side: three vehicles fill a row.
         for (CarCategory category : CarCategory.values()) {
             List<ItemStack> cars = new ArrayList<>();

@@ -107,8 +107,7 @@ def main():
         pool = {"rolls": 1, "entries": [{"type": "minecraft:item", "name": MOD + name}]}
         if name == "fuel_station":
             # Two-block station: only the lower half drops it.
-            pool["conditions"] = [{"condition": "minecraft:block_state_property", "block": MOD + name,
-                                   "properties": {"half": "lower"}}]
+            pool["condition"] = {"type": "minecraft:match_block", "blocks": MOD + name, "state": {"half": "lower"}}
         write(DATA / f"loot_table/blocks/{name}.json", {
             "type": "minecraft:block", "random_sequence": MOD + "blocks/" + name, "pools": [pool]})
 

@@ -12,6 +12,9 @@ import io.github._3b5alek.cars_3b5alek.garage.GarageBenchBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
+import io.github._3b5alek.cars_3b5alek.road.RoadSignBlock;
+import io.github._3b5alek.cars_3b5alek.road.SignMakerBlock;
+import io.github._3b5alek.cars_3b5alek.road.StreetLampBlock;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkBlock;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
 import net.minecraft.world.level.block.Block;
@@ -83,6 +86,22 @@ public final class ModBlocks {
             BLOCKS.registerBlock("headlight", io.github._3b5alek.cars_3b5alek.vehicle.HeadlightBlock::new,
                     properties -> properties.replaceable().strength(-1.0F, 3600000.8F).noLootTable().noOcclusion()
                             .lightLevel(net.minecraft.world.level.block.LightBlock.LIGHT_EMISSION));
+
+    /** A: the highway lamp; C: the lantern. Only the shining head gives light. */
+    public static final DeferredBlock<StreetLampBlock> STREET_LAMP = BLOCKS.registerBlock("street_lamp",
+            properties -> new StreetLampBlock(properties, StreetLampBlock.HIGHWAY), ModBlocks::lampProperties);
+    public static final DeferredBlock<StreetLampBlock> LANTERN_POST = BLOCKS.registerBlock("lantern_post",
+            properties -> new StreetLampBlock(properties, StreetLampBlock.LANTERN), ModBlocks::lampProperties);
+    public static final DeferredBlock<RoadSignBlock> ROAD_SIGN =
+            BLOCKS.registerBlock("road_sign", RoadSignBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(1.0F, 3.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<SignMakerBlock> SIGN_MAKER =
+            BLOCKS.registerBlock("sign_maker", SignMakerBlock::new, ModBlocks::benchProperties);
+
+    private static BlockBehaviour.Properties lampProperties(BlockBehaviour.Properties properties) {
+        return properties.mapColor(MapColor.METAL).strength(1.5F, 6.0F).sound(SoundType.METAL).noOcclusion()
+                .lightLevel(state -> state.getValue(StreetLampBlock.LIT) ? 15 : 0);
+    }
 
     private static BlockBehaviour.Properties concreteProperties(BlockBehaviour.Properties properties) {
         return properties.mapColor(MapColor.STONE)

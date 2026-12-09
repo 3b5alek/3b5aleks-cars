@@ -30,6 +30,10 @@ public class CarsJeiPlugin implements IModPlugin {
         info(registration, ModItems.FUEL_CAN.get(), "fuel_can");
         info(registration, ModItems.EMPTY_CAN.get(), "fuel_can");
         info(registration, ModItems.OIL_BUCKET.get(), "oil");
+        info(registration, ModItems.STREET_LAMP.get(), "street_lamp");
+        info(registration, ModItems.LANTERN_POST.get(), "lantern_post");
+        info(registration, ModItems.SIGN_MAKER.get(), "sign_maker");
+        info(registration, ModItems.ROAD_SIGN.get(), "road_sign");
     }
 
     private static void info(IRecipeRegistration registration, ItemLike item, String key) {

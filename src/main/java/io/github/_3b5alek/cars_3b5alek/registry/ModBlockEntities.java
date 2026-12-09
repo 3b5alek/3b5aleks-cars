@@ -1,5 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.road.RoadSignBlockEntity;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlockEntity;
 import io.github._3b5alek.cars_3b5alek.fuel.FluidPumpBlockEntity;
@@ -33,6 +34,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelStationBlockEntity>> FUEL_STATION =
             BLOCK_ENTITIES.register("fuel_station",
                     () -> new BlockEntityType<>(FuelStationBlockEntity::new, ModBlocks.FUEL_STATION.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RoadSignBlockEntity>> ROAD_SIGN =
+            BLOCK_ENTITIES.register("road_sign",
+                    () -> new BlockEntityType<>(RoadSignBlockEntity::new, ModBlocks.ROAD_SIGN.get()));
 
     private ModBlockEntities() {
     }

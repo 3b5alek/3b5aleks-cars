@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cars_3b5alek:road_sign",
+          "condition": {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:match_block",
+              "blocks": "cars_3b5alek:road_sign",
+              "state": {
+                "part": "upper"
+              }
+            }
+          },
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "source": "block_entity",
+            "include": [
+              "cars_3b5alek:sign_design"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cars_3b5alek:blocks/road_sign"
+}

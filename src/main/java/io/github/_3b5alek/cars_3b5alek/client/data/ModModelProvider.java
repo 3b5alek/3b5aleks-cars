@@ -12,6 +12,8 @@ import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
+import io.github._3b5alek.cars_3b5alek.road.RoadSignBlock;
+import io.github._3b5alek.cars_3b5alek.road.StreetLampBlock;
 import io.github._3b5alek.cars_3b5alek.road.RoadShape;
 import io.github._3b5alek.cars_3b5alek.road.RoadSide;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
@@ -131,6 +133,10 @@ public class ModModelProvider extends ModelProvider {
         blockModels.registerSimpleItemModel(valve, id("block/tank_valve_in"));
         pipe(blockModels);
         station(blockModels);
+        lamp(blockModels, ModBlocks.STREET_LAMP.get(), "street_lamp");
+        lamp(blockModels, ModBlocks.LANTERN_POST.get(), "lantern_post");
+        roadSign(blockModels, itemModels);
+        machine(blockModels, ModBlocks.SIGN_MAKER.get(), "sign_maker");
         // Invisible: the creative tab draws its headings over these.
         itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
         blockModels.createParticleOnlyBlock(ModBlocks.GARAGE_BENCH.get(), Blocks.IRON_BLOCK);
@@ -159,6 +165,30 @@ public class ModModelProvider extends ModelProvider {
                         .generate((facing, level, half) -> turned(id("block/fuel_station_"
                                 + (half == DoubleBlockHalf.UPPER ? "top" : String.valueOf(level))), facing))));
         blockModels.registerSimpleItemModel(block, id("block/fuel_station_3"));
+    }
+
+    /**
+     * A street lamp: one model per piece (tools/make-street-blocks.py), turned the way the arm
+     * reaches; the head has a lit model. The item is the whole lamp shrunk down.
+     */
+    private static void lamp(BlockModelGenerators blockModels, StreetLampBlock block, String name) {
+        StreetLampBlock.Kind kind = block.kind();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
+                PropertyDispatch.initial(StreetLampBlock.FACING, StreetLampBlock.CELL, StreetLampBlock.LIT)
+                        .generate((facing, cell, lit) -> {
+                            int piece = Math.min(cell, kind.size() - 1);
+                            String suffix = piece == kind.head() && lit ? "_lit" : "";
+                            return turned(id("block/" + name + "_" + piece + suffix), facing);
+                        })));
+        blockModels.registerSimpleItemModel(block, id("block/" + name + "_item"));
+    }
+
+    /** The sign's pole (the face itself is drawn by RoadSignRenderer); a flat icon for the item. */
+    private static void roadSign(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.ROAD_SIGN.get()).with(
+                PropertyDispatch.initial(RoadSignBlock.PART).generate(part -> BlockModelGenerators.plainVariant(
+                        id("block/road_sign_" + part.getSerializedName())))));
+        itemModels.generateFlatItem(ModItems.ROAD_SIGN.get(), ModelTemplates.FLAT_ITEM);
     }
 
     /** The pipe: a core, and an arm toward each side it joins. */

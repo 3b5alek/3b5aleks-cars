@@ -1,0 +1,331 @@
+"""
+Writes what the street lamps, road signs and Sign Maker need apart from Java: block models cut from
+the lamp drawings (one per block of the lamp), small whole-lamp item models, the sign face masks and
+symbols, item icons, loot tables, the pickaxe tag and recipes. Approved look:
+design/drafts/v7-street-furniture.png (lamps A and C, signs B).
+
+    python tools/make-street-blocks.py
+"""
+import json
+import math
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
+DATA = ROOT / "src/main/resources/data/cars_3b5alek"
+MOD = "cars_3b5alek:"
+
+# The fuel machines' palette (tools/make-fuel-blocks.py writes textures/block/machine_paint.png).
+DARK, STEEL, PALE, BLACK, RED, YELLOW, GREEN, WHITE = 0, 1, 2, 3, 4, 5, 6, 7
+GLASS, BLUE, WOOD = 15, 10, 9
+
+
+# ---- lamps: drawn as boxes (x across, y up, f forward along the arm), all in sixteenths -----------
+def highway(lit):
+    boxes = [
+        (DARK, 4, 0, 4, 8, 3, 8),           # plinth
+        (STEEL, 6, 3, 6, 4, 105, 4),        # pole
+        (DARK, 5, 108, 5, 6, 2, 6),         # cap
+        (STEEL, 7, 103, 10, 2, 3, 22),      # arm
+        (STEEL, 7, 101, 26, 2, 2, 6),       # arm dips to the head
+        (DARK, 4, 101, 32, 8, 5, 15),       # head
+        (WHITE if lit else PALE, 5, 100, 33, 6, 1, 13),  # lens, glowing when lit
+    ]
+    return boxes, {(WHITE, 5, 100, 33, 6, 1, 13)} if lit else set()
+
+
+def lantern(lit):
+    glass = YELLOW if lit else GLASS
+    boxes = [
+        (BLACK, 4, 0, 4, 8, 4, 8),          # foot
+        (BLACK, 6, 4, 6, 4, 34, 4),         # post
+        (BLACK, 5, 38, 5, 6, 2, 6),         # collar
+        (BLACK, 4, 40, 4, 8, 1, 8),         # lantern floor
+        (glass, 5, 41, 5, 6, 7, 6),         # glass
+        (BLACK, 4, 41, 4, 1, 7, 1), (BLACK, 11, 41, 4, 1, 7, 1),
+        (BLACK, 4, 41, 11, 1, 7, 1), (BLACK, 11, 41, 11, 1, 7, 1),
+        (BLACK, 3, 48, 3, 10, 2, 10),       # cap
+        (BLACK, 5, 50, 5, 6, 2, 6),
+        (BLACK, 7, 52, 7, 2, 3, 2),         # finial
+    ]
+    return boxes, {(glass, 5, 41, 5, 6, 7, 6)} if lit else set()
+
+
+LAMPS = {
+    # name: (drawing, cells in chain order as (forward, up), head cell)
+    "street_lamp": (highway, [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6), (1, 6), (2, 6)], 8),
+    "lantern_post": (lantern, [(0, 0), (0, 1), (0, 2), (0, 3)], 2),
+}
+
+
+def element(colour, x0, y0, z0, x1, y1, z1, glow=False):
+    """One box; every face shows the middle of its colour's square on the palette."""
+    uv = [colour % 4 * 4 + 1, colour // 4 * 4 + 1, colour % 4 * 4 + 3, colour // 4 * 4 + 3]
+    out = {"from": [x0, y0, z0], "to": [x1, y1, z1],
+           "faces": {side: {"texture": "#paint", "uv": uv}
+                     for side in ("north", "south", "east", "west", "up", "down")}}
+    if glow:
+        out["light_emission"] = 15
+    return out
+
+
+def cell_model(boxes, glows, cell):
+    """The part of the drawing inside one block, in that block's own sixteenths, arm towards north."""
+    cf, cu = cell
+    elements = []
+    for box in boxes:
+        colour, x, y, f, w, h, d = box
+        y0, y1 = max(y, cu * 16), min(y + h, cu * 16 + 16)
+        f0, f1 = max(f, cf * 16), min(f + d, cf * 16 + 16)
+        if y0 >= y1 or f0 >= f1:
+            continue
+        # Forward is north, which is the game's minus z.
+        z0, z1 = 16 - (f1 - cf * 16), 16 - (f0 - cf * 16)
+        elements.append(element(colour, x, y0 - cu * 16, z0, x + w, y1 - cu * 16, z1, box in glows))
+    return elements
+
+
+def item_model(boxes):
+    """The whole lamp shrunk to fit one block, for the inventory."""
+    top = max(y + h for _, _, y, _, _, h, _ in boxes)
+    far = max(f + d for _, _, _, f, _, _, d in boxes)
+    k = min(15.0 / top, 15.0 / max(far, 16))
+    elements = []
+    for colour, x, y, f, w, h, d in boxes:
+        # Centred across and along, standing on the floor of the block.
+        x0 = 8 + (x - 8) * k
+        z0 = 8 - far * k / 2 + (far - f - d) * k
+        elements.append(element(colour, round(x0, 3), round(y * k, 3), round(z0, 3), round(x0 + w * k, 3),
+                                round((y + h) * k, 3), round(z0 + d * k, 3)))
+    return elements
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def model(elements, display=None):
+    data = {"parent": "minecraft:block/block",
+            "textures": {"paint": MOD + "block/machine_paint", "particle": MOD + "block/machine_paint"},
+            "elements": elements}
+    if display:
+        data["display"] = display
+    return data
+
+
+ITEM_DISPLAY = {"gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]},
+                "fixed": {"rotation": [0, 90, 0], "scale": [0.8, 0.8, 0.8]}}
+
+
+def lamps():
+    for name, (draw, cells, head) in LAMPS.items():
+        dark, _ = draw(False)
+        bright, glows = draw(True)
+        for i, cell in enumerate(cells):
+            write(ASSETS / f"models/block/{name}_{i}.json", model(cell_model(dark, set(), cell)))
+            if i == head:
+                write(ASSETS / f"models/block/{name}_{i}_lit.json", model(cell_model(bright, glows, cell)))
+        write(ASSETS / f"models/block/{name}_item.json", model(item_model(bright), ITEM_DISPLAY))
+
+
+# ---- signs: pole and Sign Maker models -----------------------------------------------------------
+def sign_models():
+    write(ASSETS / "models/block/road_sign_lower.json", model([
+        element(DARK, 6, 0, 6, 10, 1, 10), element(STEEL, 7, 1, 7, 9, 16, 9)]))
+    write(ASSETS / "models/block/road_sign_upper.json", model([
+        element(STEEL, 7, 0, 7, 9, 15, 9), element(DARK, 6.5, 15, 6.5, 9.5, 16, 9.5)]))
+    write(ASSETS / "models/block/road_sign_wall.json", {
+        "textures": {"particle": "minecraft:block/iron_block"}, "elements": []})
+    # A small press on a red bench: the plate on top, a crank, a stack of blanks.
+    write(ASSETS / "models/block/sign_maker.json", model([
+        element(RED, 0, 0, 0, 16, 2, 16), element(DARK, 1, 2, 1, 15, 10, 15),
+        element(RED, 0, 10, 0, 16, 12, 16), element(STEEL, 2, 12, 3, 9, 13, 13),
+        element(RED, 3, 13, 4, 8, 13.5, 12), element(WHITE, 3.8, 13, 4.8, 7.2, 13.6, 11.2),
+        element(STEEL, 10, 12, 6, 14, 20, 10), element(DARK, 9, 18, 3, 15, 20, 13),
+        element(BLACK, 11, 20, 7, 13, 22, 9), element(PALE, 10.5, 12, 11.5, 13.5, 14, 14.5),
+        element(BLUE, 10.5, 14, 11.5, 13.5, 14.5, 14.5)]))
+
+
+# ---- sign faces: white masks tinted by the renderer ---------------------------------------------
+TEX = ASSETS / "textures/entity/road_sign"
+SS = 4  # drawn large, then shrunk, for smooth edges
+
+
+def outline(shape, w, h, inset):
+    """The shape's corner points (or a circle box) for a w by h face, inset by `inset` pixels."""
+    cx, cy, r = w / 2, h / 2, min(w, h) / 2 - inset
+    if shape == "circle":
+        return ("ellipse", [cx - r, cy - r, cx + r, cy + r])
+    if shape in ("triangle", "give_way"):
+        top, bottom = 1.5, h - 4
+        pts = [(cx, top), (w - 1.5, bottom), (1.5, bottom)]
+        # Shrink about the middle so that each side moves in by `inset`.
+        gx, gy = sum(p[0] for p in pts) / 3, sum(p[1] for p in pts) / 3
+        scale = max(0.0, 1 - inset / (bottom - gy))
+        pts = [(gx + (px - gx) * scale, gy + (py - gy) * scale) for px, py in pts]
+        if shape == "give_way":
+            pts = [(px, h - py) for px, py in pts]
+        return ("poly", pts)
+    if shape == "octagon":
+        return ("poly", [(cx + r * math.cos(math.radians(22.5 + 45 * i)), cy + r * math.sin(math.radians(22.5 + 45 * i)))
+                         for i in range(8)])
+    if shape == "diamond":
+        return ("poly", [(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)])
+    # Square and boards: rounded rectangles.
+    return ("round", [inset + 1, inset + 1, w - inset - 1, h - inset - 1], max(2, 6 - inset / 2))
+
+
+def mask(shape, w, h, inset):
+    img = Image.new("L", (w * SS, h * SS), 0)
+    d = ImageDraw.Draw(img)
+    kind, *rest = outline(shape, w, h, inset)
+    if kind == "ellipse":
+        d.ellipse([v * SS for v in rest[0]], fill=255)
+    elif kind == "poly":
+        d.polygon([(x * SS, y * SS) for x, y in rest[0]], fill=255)
+    else:
+        d.rounded_rectangle([v * SS for v in rest[0]], rest[1] * SS, fill=255)
+    small = img.resize((w, h), Image.LANCZOS)
+    out = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    out.putalpha(small.point(lambda a: 255 if a > 110 else 0))
+    return out
+
+
+def sign_textures():
+    TEX.mkdir(parents=True, exist_ok=True)
+    sizes = {"circle": (64, 64), "triangle": (64, 64), "give_way": (64, 64), "octagon": (64, 64),
+             "square": (64, 64), "diamond": (64, 64), "board": (128, 64), "big_board": (192, 128)}
+    for shape, (w, h) in sizes.items():
+        mask(shape, w, h, 0).save(TEX / f"{shape}_outer.png")
+        ring = {"triangle": 6, "give_way": 6, "circle": 7, "board": 5, "big_board": 7}.get(shape, 6)
+        mask(shape, w, h, ring).save(TEX / f"{shape}_ring.png")
+        mask(shape, w, h, 2.5).save(TEX / f"{shape}_rim.png")
+    symbols()
+
+
+def glyph(draw_fn, name):
+    img = Image.new("L", (64 * SS, 64 * SS), 0)
+    draw_fn(ImageDraw.Draw(img), SS)
+    small = img.resize((64, 64), Image.LANCZOS)
+    out = Image.new("RGBA", (64, 64), (255, 255, 255, 0))
+    out.putalpha(small.point(lambda a: 255 if a > 110 else 0))
+    out.save(TEX / f"symbol_{name}.png")
+
+
+def symbols():
+    def arrow(d, s):
+        d.polygon([(32 * s, 4 * s), (56 * s, 30 * s), (41 * s, 30 * s), (41 * s, 60 * s), (23 * s, 60 * s),
+                   (23 * s, 30 * s), (8 * s, 30 * s)], fill=255)
+
+    def bar(d, s):
+        d.rectangle([4 * s, 24 * s, 60 * s, 40 * s], fill=255)
+
+    def car(d, s):
+        d.rounded_rectangle([4 * s, 28 * s, 60 * s, 46 * s], 5 * s, fill=255)
+        d.polygon([(14 * s, 28 * s), (21 * s, 14 * s), (43 * s, 14 * s), (50 * s, 28 * s)], fill=255)
+        d.ellipse([10 * s, 40 * s, 24 * s, 54 * s], fill=255)
+        d.ellipse([40 * s, 40 * s, 54 * s, 54 * s], fill=255)
+        d.polygon([(20 * s, 26 * s), (24 * s, 18 * s), (31 * s, 18 * s), (31 * s, 26 * s)], fill=0)
+        d.polygon([(34 * s, 26 * s), (34 * s, 18 * s), (41 * s, 18 * s), (45 * s, 26 * s)], fill=0)
+
+    def person(d, s):
+        d.ellipse([26 * s, 3 * s, 38 * s, 15 * s], fill=255)
+        d.polygon([(25 * s, 18 * s), (39 * s, 18 * s), (42 * s, 38 * s), (22 * s, 38 * s)], fill=255)
+        d.line([(28 * s, 36 * s), (20 * s, 60 * s)], fill=255, width=7 * s)
+        d.line([(36 * s, 36 * s), (44 * s, 60 * s)], fill=255, width=7 * s)
+        d.line([(25 * s, 21 * s), (16 * s, 36 * s)], fill=255, width=5 * s)
+        d.line([(39 * s, 21 * s), (48 * s, 36 * s)], fill=255, width=5 * s)
+
+    for fn, name in ((arrow, "arrow"), (bar, "bar"), (car, "car"), (person, "person")):
+        glyph(fn, name)
+
+
+def road_sign_icon():
+    """16 by 16: a red-ringed speed sign on a grey post."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([7, 11, 8, 15], fill=(120, 124, 132, 255))
+    d.rectangle([6, 15, 9, 15], fill=(70, 72, 78, 255))
+    d.ellipse([2, 0, 13, 11], fill=(200, 30, 36, 255))
+    d.ellipse([4, 2, 11, 9], fill=(248, 248, 244, 255))
+    # "50" in two tiny digits.
+    ink = (32, 32, 36, 255)
+    for x, y in ((5, 4), (5, 5), (6, 4), (5, 6), (6, 6), (6, 7), (5, 8), (6, 8)):
+        d.point((x, y), fill=ink)
+    for x, y in ((8, 4), (9, 4), (8, 5), (9, 5), (8, 6), (9, 6), (8, 7), (9, 7), (8, 8), (9, 8)):
+        d.point((x, y), fill=ink)
+    d.point((8, 5), fill=(248, 248, 244, 255))
+    d.point((8, 6), fill=(248, 248, 244, 255))
+    d.point((8, 7), fill=(248, 248, 244, 255))
+    img.save(ASSETS / "textures/item/road_sign.png")
+
+
+# ---- data ---------------------------------------------------------------------------------------
+def data():
+    def loot(name, entry_extra=None, state=None):
+        entry = {"type": "minecraft:item", "name": MOD + name}
+        if state:
+            entry["condition"] = {"type": "minecraft:match_block", "blocks": MOD + name, "state": state}
+        if entry_extra:
+            entry.update(entry_extra)
+        write(DATA / f"loot_table/blocks/{name}.json", {
+            "type": "minecraft:block",
+            "pools": [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [entry], "rolls": 1}],
+            "random_sequence": MOD + "blocks/" + name})
+
+    loot("street_lamp", state={"cell": "0"})
+    loot("lantern_post", state={"cell": "0"})
+    loot("sign_maker")
+    # Both the standing sign's lower block and a wall sign keep the design; the top of the pole drops nothing.
+    write(DATA / "loot_table/blocks/road_sign.json", {
+        "type": "minecraft:block",
+        "pools": [{"condition": {"type": "minecraft:survives_explosion"}, "rolls": 1, "entries": [{
+            "type": "minecraft:item", "name": MOD + "road_sign",
+            "condition": {"type": "minecraft:inverted", "term": {
+                "type": "minecraft:match_block", "blocks": MOD + "road_sign", "state": {"part": "upper"}}},
+            "modifier": {"type": "minecraft:copy_components", "source": "block_entity",
+                         "include": [MOD + "sign_design"]}}]}],
+        "random_sequence": MOD + "blocks/road_sign"})
+
+    tag = ROOT / "src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json"
+    values = json.loads(tag.read_text(encoding="utf-8"))
+    names = [MOD + n for n in ("street_lamp", "lantern_post", "road_sign", "sign_maker")]
+    values["values"] = [v for v in values["values"] if v not in names] + names
+    write(tag, values)
+
+    iron, nugget = "minecraft:iron_ingot", "minecraft:iron_nugget"
+    recipes = {
+        # Shaped so the recipe book shows a lamp's form.
+        "street_lamp": {"type": "minecraft:crafting_shaped", "category": "building",
+                        "pattern": ["III", "I G", "I  "],
+                        "key": {"I": iron, "G": "minecraft:glowstone"}, "result": {"id": MOD + "street_lamp", "count": 2}},
+        "lantern_post": {"type": "minecraft:crafting_shaped", "category": "building",
+                         "pattern": [" L ", " N ", " N "],
+                         "key": {"L": "minecraft:lantern", "N": iron}, "result": {"id": MOD + "lantern_post", "count": 2}},
+        "sign_maker": {"type": "minecraft:crafting_shaped", "category": "building",
+                       "pattern": ["NPN", "ICI"],
+                       "key": {"N": nugget, "P": "minecraft:piston", "I": iron, "C": "minecraft:crafting_table"},
+                       "result": {"id": MOD + "sign_maker"}},
+    }
+    for name, recipe in recipes.items():
+        write(DATA / f"recipe/{name}.json", recipe)
+    write(DATA / "advancement/recipes/street.json", {
+        "criteria": {"has_iron": {"trigger": "minecraft:inventory_changed",
+                                  "conditions": {"items": [{"items": iron}]}}},
+        "requirements": [["has_iron"]],
+        "rewards": {"recipes": [MOD + name for name in recipes]}})
+
+
+def main():
+    lamps()
+    sign_models()
+    sign_textures()
+    road_sign_icon()
+    data()
+    print("street files written")
+
+
+main()

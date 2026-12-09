@@ -1,5 +1,6 @@
 package io.github._3b5alek.cars_3b5alek.registry;
 
+import io.github._3b5alek.cars_3b5alek.road.SignDesign;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarExtras;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
@@ -40,6 +41,12 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("car_build", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** What a road sign shows. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SignDesign>> SIGN_DESIGN =
+            COMPONENTS.registerComponentType("sign_design", builder -> builder
+                    .persistent(SignDesign.CODEC)
+                    .networkSynchronized(SignDesign.STREAM_CODEC));
 
     /** How much is left in a jerry can. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CAN_FUEL =

@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "has_iron": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_iron"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "cars_3b5alek:street_lamp",
+      "cars_3b5alek:lantern_post",
+      "cars_3b5alek:sign_maker"
+    ]
+  }
+}
