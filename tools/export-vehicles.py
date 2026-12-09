@@ -33,7 +33,7 @@ ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
 DATA = ROOT / "src/main/resources/data/cars_3b5alek"
 JAVA = ROOT / "src/main/java/io/github/_3b5alek/cars_3b5alek"
 MODELS = ASSETS / "car_models"
-GLASS_ALPHA = 70
+GLASS_ALPHA = 48
 ALONG_MAX = 8
 
 # The five first cars: their drawings are exported by export-car-models.py, so their numbers are
@@ -502,9 +502,9 @@ def icons(v, plain, found):
                                              '"textures": {"layer0": "cars_3b5alek:item/%s"}}')):
             (ASSETS / folder).mkdir(parents=True, exist_ok=True)
             (ASSETS / folder / f"{name}.json").write_bytes((text % name + "\n").encode())
-    # The frame: the same outline without wheels and glass, in bare metal tinted with the paint.
+    # The frame: the same outline without wheels and glass, mostly in the paint colour, like the first five.
     bare = {k: value for k, value in plain.items() if value[3] == 255}
-    metal = {k: (*(int(0.65 * 150 + 0.35 * c) for c in value[:3]), 255, value[4]) for k, value in bare.items()}
+    metal = {k: (*(int(0.12 * 150 + 0.88 * c) for c in value[:3]), 255, value[4]) for k, value in bare.items()}
     side_view(metal).save(textures / f"frame_{v.id}.png")
 
 

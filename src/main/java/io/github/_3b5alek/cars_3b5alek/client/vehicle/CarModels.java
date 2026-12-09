@@ -57,7 +57,7 @@ public final class CarModels {
     }
 
     /** A car on the road: everything that stays still, and its wheels. */
-    record Driving(CarMesh body, List<Wheel> wheels, List<Door> doors) {
+    record Driving(CarMesh body, CarMesh lamps, List<Wheel> wheels, List<Door> doors) {
     }
 
     /** A door and its hinge: the front edge on the outside, in grid units. */
@@ -80,7 +80,8 @@ public final class CarModels {
                     doors.add(door);
                 }
             }
-            return new Driving(make(key, ~(CarShape.ALL_WHEELS | CarShape.DOORS)), wheels, doors);
+            int apart = CarShape.ALL_WHEELS | CarShape.DOORS | 1 << CarShape.LIGHTS;
+            return new Driving(make(key, ~apart), make(key, 1 << CarShape.LIGHTS), wheels, doors);
         });
     }
 

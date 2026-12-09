@@ -29,6 +29,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
             Identifier.fromNamespaceAndPath(CarsMod.MODID, "textures/entity/white.png");
 
     private static final float DOOR_ANGLE = 60.0F;
+    private static final int FULL_BRIGHT = 0xF000F0;
 
     public CarRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -46,6 +47,8 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         float middle = state.build.body().length / 2.0F;
         int centre = state.build.body().centreX;
         submit(car.body(), centre, 0, middle, state.lightCoords, poseStack, collector);
+        // The lamps glow when switched on, whatever the daylight.
+        submit(car.lamps(), centre, 0, middle, state.lights ? FULL_BRIGHT : state.lightCoords, poseStack, collector);
         submitPlate(state.build, state.plate, middle, 0, state.lightCoords, poseStack, collector);
         for (CarModels.Door door : car.doors()) {
             // About the door's front edge, the back of the door swinging outward.
@@ -163,5 +166,6 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         state.rolled = entity.getRolled(partialTicks);
         state.steer = entity.getSteer(partialTicks);
         state.door = entity.getDoorOpen(partialTicks);
+        state.lights = entity.isLightsOn();
     }
 }

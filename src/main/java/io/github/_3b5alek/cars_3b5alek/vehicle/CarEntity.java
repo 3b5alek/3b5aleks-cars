@@ -92,6 +92,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_FUEL_PERCENT =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_LIGHTS =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> DATA_PLATE =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
 
@@ -206,6 +208,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         super.defineSynchedData(entityData);
         entityData.define(DATA_BUILD, 0);
         entityData.define(DATA_PLATE, "");
+        entityData.define(DATA_LIGHTS, false);
         entityData.define(DATA_FUEL_PERCENT, 100);
     }
 
@@ -309,6 +312,14 @@ public class CarEntity extends VehicleEntity implements Fueled {
         float target = doorTimer > 0 ? 1.0F : 0.0F;
         doorTimer = Math.max(0, doorTimer - 1);
         doorOpen += Math.max(-0.15F, Math.min(0.15F, target - doorOpen));
+    }
+
+    public boolean isLightsOn() {
+        return this.entityData.get(DATA_LIGHTS);
+    }
+
+    public void toggleLights() {
+        this.entityData.set(DATA_LIGHTS, !isLightsOn());
     }
 
     public float getDoorOpen(float partialTicks) {

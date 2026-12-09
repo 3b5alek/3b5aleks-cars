@@ -15,6 +15,7 @@ public class CarRenderState extends EntityRenderState {
     public float steer;
     /** How far the front doors are open, 0 to 1. */
     public float door;
+    public boolean lights;
     public CarBuild build = CarBuild.basic(CarBody.ROADSTER);
     String plate = "";
 }
