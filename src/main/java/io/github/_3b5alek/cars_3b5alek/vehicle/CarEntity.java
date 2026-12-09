@@ -765,6 +765,14 @@ public class CarEntity extends VehicleEntity implements Fueled {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         ItemStack held = player.getItemInHand(hand);
+        // Sneak with a can: draw fuel out of this car into the can, to carry to another car.
+        if (player.isSecondaryUseActive() && !player.isSpectator()
+                && (held.is(ModItems.EMPTY_CAN.get()) || held.is(ModItems.FUEL_CAN.get()))) {
+            if (!this.level().isClientSide()) {
+                siphonInto(player, hand, held);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (held.is(ModItems.FUEL_CAN.get()) && !player.isSpectator()) {
             if (!this.level().isClientSide()) {
                 pourFrom(player, hand, held);
@@ -786,6 +794,42 @@ public class CarEntity extends VehicleEntity implements Fueled {
             player.startRiding(this);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Fills a can from this car's tank. A tenth of the tank always stays in, so a car someone drained
+     * can still reach a station; nobody can drain a car another player is driving.
+     */
+    private void siphonInto(Player player, InteractionHand hand, ItemStack can) {
+        if (this.getDriver() instanceof Player driver && driver != player) {
+            player.sendOverlayMessage(Component.translatable("car." + CarsMod.MODID + ".siphon_driven"));
+            return;
+        }
+        FuelStats stats = FuelStatsLoader.current();
+        CarBuild build = this.getBuild();
+        int in = stats.level(build, this.fuel);
+        int keep = stats.capacity(build) / 10;
+        int had = can.is(ModItems.FUEL_CAN.get()) ? FuelCanItem.amount(can) : 0;
+        int moved = Math.clamp(Math.min(stats.canSize() - had, in - keep), 0, Integer.MAX_VALUE);
+        if (moved <= 0) {
+            player.sendOverlayMessage(Component.translatable(had >= stats.canSize()
+                    ? "car." + CarsMod.MODID + ".can_full" : "car." + CarsMod.MODID + ".siphon_low", getFuelPercent()));
+            return;
+        }
+        this.fuel = in - moved;
+        showFuel();
+        ItemStack filled = FuelCanItem.filled(had + moved);
+        if (can.getCount() > 1) {
+            can.shrink(1);
+            if (!player.getInventory().add(filled)) {
+                Containers.dropItemStack(this.level(), player.getX(), player.getY(), player.getZ(), filled);
+            }
+        } else {
+            player.setItemInHand(hand, filled);
+        }
+        this.playSound(SoundEvents.BUCKET_FILL, 0.7F, 1.2F);
+        player.sendOverlayMessage(Component.translatable("car." + CarsMod.MODID + ".siphoned",
+                Math.round(100F * (had + moved) / stats.canSize()), getFuelPercent()));
     }
 
     private void pourFrom(Player player, InteractionHand hand, ItemStack can) {

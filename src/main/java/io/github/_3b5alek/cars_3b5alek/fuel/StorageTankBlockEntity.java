@@ -54,6 +54,11 @@ public class StorageTankBlockEntity extends BlockEntity {
         return head == null ? 0 : head.tank.amount();
     }
 
+    /** The block that holds the whole tank's fuel, the same for every block of one tank. */
+    public BlockPos controllerPos() {
+        return controller;
+    }
+
     public int groupCapacity() {
         return blocks * PER_BLOCK;
     }

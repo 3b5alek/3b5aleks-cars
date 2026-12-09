@@ -10,7 +10,8 @@ import net.minecraft.world.entity.player.Inventory;
 /** Buckets and cans at the sides, the tank gauge, and a button that fuels the nearest car. */
 public class FuelStationScreen extends AbstractContainerScreen<FuelStationMenu> {
     public FuelStationScreen(FuelStationMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 176, 166);
+        super(menu, inventory, title, 176, 180);
+        this.inventoryLabelY = 180 - 94;
     }
 
     @Override
@@ -19,7 +20,7 @@ public class FuelStationScreen extends AbstractContainerScreen<FuelStationMenu> 
         this.addRenderableWidget(Button.builder(Component.translatable("gui.cars_3b5alek.station.fuel_car"),
                         button -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
                                 FuelStationMenu.FUEL_CAR))
-                .bounds(this.leftPos + 46, this.topPos + 62, 84, 18).build());
+                .bounds(this.leftPos + 46, this.topPos + 66, 84, 18).build());
     }
 
     @Override
@@ -31,10 +32,14 @@ public class FuelStationScreen extends AbstractContainerScreen<FuelStationMenu> 
         Gauges.slots(graphics, x, y, this.menu.slots);
         Component buckets = Component.translatable("gui.cars_3b5alek.station.buckets", this.menu.amount() / 1000,
                 this.menu.capacity() / 1000);
-        graphics.text(this.font, buckets, x + 88 - this.font.width(buckets) / 2, y + 20, 0xFF303030, false);
-        Gauges.bar(graphics, this.font, x + 52, y + 32, 72, this.menu.amount(), this.menu.capacity(), 0xFFC89A18);
+        graphics.text(this.font, buckets, x + 88 - this.font.width(buckets) / 2, y + 18, 0xFF303030, false);
+        Gauges.bar(graphics, this.font, x + 52, y + 28, 72, this.menu.amount(), this.menu.capacity(), 0xFFC89A18);
+        Component storage = this.menu.storedBuckets() < 0 ? Component.translatable("gui.cars_3b5alek.station.no_storage")
+                : Component.translatable("gui.cars_3b5alek.station.storage", this.menu.storedBuckets(),
+                        this.menu.storageBuckets());
+        graphics.text(this.font, storage, x + 88 - this.font.width(storage) / 2, y + 45, 0xFF2A5A8A, false);
         Component car = this.menu.carPercent() < 0 ? Component.translatable("gui.cars_3b5alek.station.no_car")
                 : Component.translatable("gui.cars_3b5alek.station.car", this.menu.carPercent());
-        graphics.text(this.font, car, x + 88 - this.font.width(car) / 2, y + 52, 0xFF606060, false);
+        graphics.text(this.font, car, x + 88 - this.font.width(car) / 2, y + 56, 0xFF606060, false);
     }
 }

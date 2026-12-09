@@ -41,13 +41,18 @@ public class FuelStationBlockEntity extends BaseContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     /** Percent of the nearest car's tank, or -1 with no car in reach. */
     private int carPercent = -1;
+    /** Buckets in the storage tanks piped to the back, and what they hold in all; -1 with none. */
+    private int storedBuckets = -1;
+    private int storageBuckets = 0;
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
             return switch (index) {
                 case 0 -> tank.amount();
                 case 1 -> CAPACITY;
-                default -> carPercent;
+                case 2 -> carPercent;
+                case 3 -> storedBuckets;
+                default -> storageBuckets;
             };
         }
 
@@ -57,7 +62,7 @@ public class FuelStationBlockEntity extends BaseContainerBlockEntity {
 
         @Override
         public int getCount() {
-            return 3;
+            return 5;
         }
     };
     private final Tank tank = new Tank(CAPACITY, f -> f.isSame(ModFluids.FUEL.get()), this::changed);
@@ -65,6 +70,39 @@ public class FuelStationBlockEntity extends BaseContainerBlockEntity {
 
     public FuelStationBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FUEL_STATION.get(), pos, state);
+    }
+
+    /**
+     * Follows the pipes from the station's back to every storage tank they reach (or a tank right
+     * behind it) and adds up what those tanks hold, for the screen.
+     */
+    private void readStorage(Level level, BlockPos pos) {
+        Direction back = getBlockState().getValue(MachineBlock.FACING).getOpposite();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.Set<BlockPos> tanks = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        queue.add(pos.relative(back));
+        seen.add(pos);
+        long stored = 0;
+        long room = 0;
+        while (!queue.isEmpty() && seen.size() < 130) {
+            BlockPos at = queue.poll();
+            if (!seen.add(at) || !level.isLoaded(at)) {
+                continue;
+            }
+            if (level.getBlockEntity(at) instanceof StorageTankBlockEntity tank) {
+                if (tanks.add(tank.controllerPos())) {
+                    stored += tank.groupAmount();
+                    room += tank.groupCapacity();
+                }
+            } else if (level.getBlockState(at).getBlock() instanceof FuelPipeBlock) {
+                for (Direction side : Direction.values()) {
+                    queue.add(at.relative(side));
+                }
+            }
+        }
+        storedBuckets = tanks.isEmpty() ? -1 : (int) Math.min(30000, stored / 1000);
+        storageBuckets = (int) Math.min(30000, room / 1000);
     }
 
     /** Only the back takes a pipe. */
@@ -144,6 +182,9 @@ public class FuelStationBlockEntity extends BaseContainerBlockEntity {
         if (level.getGameTime() % 10 == 0) {
             Fueled car = FuelStationBlock.nearest(level, Vec3.atCenterOf(pos));
             carPercent = car == null ? -1 : car.getFuelPercent();
+        }
+        if (level.getGameTime() % 20 == 0) {
+            readStorage(level, pos);
         }
     }
 

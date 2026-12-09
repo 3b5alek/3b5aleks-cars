@@ -63,6 +63,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item." + CarsMod.MODID + ".empty_can", "Empty Jerry Can");
         add("item." + CarsMod.MODID + ".fuel_can", "Fuel Can");
         add("item." + CarsMod.MODID + ".fuel_can.holds", "About %s minutes of driving");
+        add("item." + CarsMod.MODID + ".fuel_can.use", "Use on a car to pour; sneak to fill it from a car");
         add("block." + CarsMod.MODID + ".oil", "Oil");
         add("block." + CarsMod.MODID + ".fuel", "Fuel");
         add("item." + CarsMod.MODID + ".oil_bucket", "Oil Bucket");
@@ -108,6 +109,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui." + CarsMod.MODID + ".station.fuel_car", "Fuel nearest car");
         add("gui." + CarsMod.MODID + ".station.buckets", "%s / %s buckets");
         add("gui." + CarsMod.MODID + ".station.no_car", "No car in reach");
+        add("gui." + CarsMod.MODID + ".station.storage", "Tanks %s/%s");
+        add("gui." + CarsMod.MODID + ".station.no_storage", "No tank linked");
         add("gui." + CarsMod.MODID + ".station.car", "Car fuel %s%%");
         add("station." + CarsMod.MODID + ".no_car", "No car within reach of the hose");
         add("gui." + CarsMod.MODID + ".oil", "Oil");
@@ -134,6 +137,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("car." + CarsMod.MODID + ".seat_driver", "You are driving");
         add("car." + CarsMod.MODID + ".seat_passenger", "Seat %s");
         add("car." + CarsMod.MODID + ".fuel", "Fuel %s%%");
+        add("car." + CarsMod.MODID + ".siphoned", "Can %s%% full, car left with %s%%");
+        add("car." + CarsMod.MODID + ".siphon_low", "Too little fuel to share: the car keeps 10%% (now %s%%)");
+        add("car." + CarsMod.MODID + ".can_full", "The can is already full");
+        add("car." + CarsMod.MODID + ".siphon_driven", "Someone is driving this car");
         add("car_part." + CarsMod.MODID + ".tank", "Fuel tank level %s");
         add("item." + CarsMod.MODID + ".car_seats", "Car Seats");
         add("item." + CarsMod.MODID + ".steel_panels", "Steel Body Panels");

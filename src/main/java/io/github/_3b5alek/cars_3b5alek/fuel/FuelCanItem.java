@@ -46,5 +46,6 @@ public class FuelCanItem extends Item {
         int amount = stack.getOrDefault(ModDataComponents.CAN_FUEL.get(), SHOWN_FULL);
         lines.accept(Component.translatable("item." + CarsMod.MODID + ".fuel_can.holds",
                 Math.max(1, Math.round(amount / 1200.0F))).withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.translatable("item." + CarsMod.MODID + ".fuel_can.use").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

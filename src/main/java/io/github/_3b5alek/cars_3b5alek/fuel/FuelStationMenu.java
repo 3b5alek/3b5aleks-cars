@@ -26,7 +26,7 @@ public class FuelStationMenu extends AbstractContainerMenu {
 
     /** On the client. */
     public FuelStationMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(FuelStationBlockEntity.SLOTS), new SimpleContainerData(3),
+        this(id, inventory, new SimpleContainer(FuelStationBlockEntity.SLOTS), new SimpleContainerData(5),
                 ContainerLevelAccess.NULL);
     }
 
@@ -44,7 +44,7 @@ public class FuelStationMenu extends AbstractContainerMenu {
                 }
             });
         }
-        this.addStandardInventorySlots(inventory, 8, 84);
+        this.addStandardInventorySlots(inventory, 8, 98);
         this.addDataSlots(data);
     }
 
@@ -60,6 +60,15 @@ public class FuelStationMenu extends AbstractContainerMenu {
     /** Percent of the nearest car's tank, or -1. */
     public int carPercent() {
         return data.get(2);
+    }
+
+    /** Buckets in the storage tanks piped to the back, or -1 with none connected. */
+    public int storedBuckets() {
+        return data.get(3);
+    }
+
+    public int storageBuckets() {
+        return data.get(4);
     }
 
     @Override
