@@ -11,8 +11,8 @@ package io.github._3b5alek.cars_3b5alek.vehicle;
 public record CarTilt(float pitch, float drop) {
     public static final CarTilt LEVEL = new CarTilt(0, 0);
 
-    private static final double STEEPEST = Math.toRadians(20);
-    private static final double LOWEST = -1.0;
+    private static final double STEEPEST = Math.toRadians(32);
+    private static final double LOWEST = -1.8;
 
     /**
      * @param frontAxle  distance of the front axle ahead of the car's middle, in blocks

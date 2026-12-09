@@ -890,7 +890,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
         CarBody body = this.getBuild().body();
         double front = groundBelow(body.frontAxleAhead());
         double rear = groundBelow(body.rearAxleAhead());
-        if (Double.isNaN(front) || Double.isNaN(rear) || Math.max(front, rear) < -0.6) {
+        // A long car on a steep ramp has one axle well below its base; only lean when both wheels have
+        // ground under them, and not when it rests on its belly with both ends hanging (a crest).
+        if (Double.isNaN(front) || Double.isNaN(rear) || Math.max(front, rear) < -1.2) {
             return CarTilt.LEVEL;
         }
         return CarTilt.over(body.frontAxleAhead(), body.rearAxleAhead(), front, rear);
@@ -902,7 +904,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         double track = this.getBuild().body().width / 45.0;
         for (double side : new double[] {-track, track}) {
             Vec3 at = this.position().add(new Vec3(side, 0, ahead).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
-            AABB column = new AABB(at.x - 0.01, at.y - 1.6, at.z - 0.01, at.x + 0.01, at.y + 0.05, at.z + 0.01);
+            AABB column = new AABB(at.x - 0.01, at.y - 3.2, at.z - 0.01, at.x + 0.01, at.y + 0.05, at.z + 0.01);
             double highest = Double.NaN;
             for (VoxelShape shape : this.level().getBlockCollisions(this, column)) {
                 double top = shape.max(Direction.Axis.Y) - at.y;

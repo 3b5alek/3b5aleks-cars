@@ -8,7 +8,7 @@ public class TiltCheck {
         for (CarBody body : CarBody.values()) {
             double front = body.frontAxleAhead();
             double rear = body.rearAxleAhead();
-            for (double slope : new double[] {0, 1 / 12.0, -1 / 12.0, 1 / 6.0, -1 / 6.0, 0.25, -0.25}) {
+            for (double slope : new double[] {0, 1 / 12.0, -1 / 12.0, 1 / 6.0, -1 / 6.0, 0.25, -0.25, 0.5, -0.5}) {
                 // The car rests on the highest ground under it, which is at one end.
                 double base = Math.abs(slope) * body.length / 32.0;
                 CarTilt tilt = CarTilt.over(front, rear, front * slope - base, rear * slope - base);
