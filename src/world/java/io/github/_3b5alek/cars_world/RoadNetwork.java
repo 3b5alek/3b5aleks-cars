@@ -261,6 +261,8 @@ public final class RoadNetwork {
         private final double length;
         private double spacing;
         private double[] heights;
+        /** The most the height may change between two samples, as set by {@link #shape}. */
+        private double step = Double.MAX_VALUE;
         private Mode[] modes;
         private double[] ground;
 
@@ -376,6 +378,7 @@ public final class RoadNetwork {
             double room = Math.max(1, this.length - fromLevel - toLevel - 2 * this.spacing);
             double steepness = climb * run > room ? room / climb : run;
             double step = this.spacing / steepness;
+            this.step = step;
             double[] heights = new double[last + 1];
             for (int n = 0; n <= last; n++) {
                 double sum = 0;
@@ -423,6 +426,24 @@ public final class RoadNetwork {
             }
             for (int n = low; n <= high; n++) {
                 this.heights[n] = height;
+            }
+            // The fade can be too short for a big change: walk out from the level stretch and keep every
+            // stretch within the road's slope. The two ends stay where they are, as other roads meet them there.
+            for (int n = high + 1; n <= this.heights.length - 2; n++) {
+                double kept = Math.max(this.heights[n - 1] - this.step, Math.min(this.heights[n - 1] + this.step,
+                        this.heights[n]));
+                if (kept == this.heights[n]) {
+                    break;
+                }
+                this.heights[n] = kept;
+            }
+            for (int n = low - 1; n >= 1; n--) {
+                double kept = Math.max(this.heights[n + 1] - this.step, Math.min(this.heights[n + 1] + this.step,
+                        this.heights[n]));
+                if (kept == this.heights[n]) {
+                    break;
+                }
+                this.heights[n] = kept;
             }
         }
 
@@ -747,7 +768,7 @@ public final class RoadNetwork {
                 double toHeight = Math.max(RoadNetwork.this.seaLevel,
                         RoadNetwork.this.terrain.height((int) Math.floor(end[0]), (int) Math.floor(end[1])));
                 // Too big a climb for so short a street: try another way in.
-                if (Math.abs(toHeight - fromHeight) * 3 > street.length - HALF - 20) {
+                if (Math.abs(toHeight - fromHeight) * 4 > street.length - HALF - 20) {
                     continue;
                 }
                 double[] ground = street.ground();

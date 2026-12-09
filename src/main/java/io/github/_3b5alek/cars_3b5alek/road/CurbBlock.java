@@ -79,8 +79,18 @@ public class CurbBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES[state.getValue(CORNER) ? 1 : 0][state.getValue(BASE)][quarterTurns(state.getValue(FACING))];
+    }
+
+    /**
+     * The outline and the box you aim at. A slanted corner made of upright boxes would show a staircase of lines,
+     * so a corner shows one plain box around it instead; what you bump into stays the stepped shape above.
+     */
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        VoxelShape exact = getCollisionShape(state, level, pos, context);
+        return state.getValue(CORNER) && !exact.isEmpty() ? Shapes.create(exact.bounds()) : exact;
     }
 
     private static final VoxelShape[][][] SHAPES = buildShapes();
