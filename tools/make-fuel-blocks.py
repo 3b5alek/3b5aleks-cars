@@ -91,8 +91,7 @@ def textures():
     for i, colour in enumerate(PALETTE):
         paint.paste(colour + (255,), (i % 4 * 4, i // 4 * 4, i % 4 * 4 + 4, i // 4 * 4 + 4))
     paint.save(ASSETS / "textures/block/machine_paint.png")
-    for name, fluid in (("oil", (28, 24, 34)), ("fuel", (232, 190, 40))):
-        design.bucket_sprite(fluid).save(ASSETS / f"textures/item/{name}_bucket.png")
+    # The bucket icons are vanilla's water bucket with the water recoloured (done once, by hand).
 
 
 def main():
