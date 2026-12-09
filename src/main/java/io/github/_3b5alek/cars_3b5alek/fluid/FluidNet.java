@@ -43,6 +43,8 @@ public final class FluidNet {
         }
         int left = amount;
         Set<BlockPos> seen = new HashSet<>();
+        // Which pipe each pipe was reached from, to light up the way the fluid went.
+        java.util.Map<BlockPos, BlockPos> cameFrom = new java.util.HashMap<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         seen.add(from);
         seen.add(start);
@@ -57,10 +59,17 @@ public final class FluidNet {
                 }
                 if (level.getBlockState(next).getBlock() instanceof FuelPipeBlock) {
                     if (pipes++ < MOST_PIPES) {
+                        cameFrom.put(next, at);
                         queue.add(next);
                     }
                 } else {
-                    left -= give(level, next, side.getOpposite(), resource, left, simulate);
+                    int given = give(level, next, side.getOpposite(), resource, left, simulate);
+                    left -= given;
+                    if (given > 0 && !simulate) {
+                        for (BlockPos pipe = at; pipe != null; pipe = cameFrom.get(pipe)) {
+                            FuelPipeBlock.showFlow(level, pipe, fluid);
+                        }
+                    }
                     if (left <= 0) {
                         break;
                     }

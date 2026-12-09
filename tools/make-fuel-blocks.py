@@ -98,8 +98,40 @@ def textures():
     # The bucket icons are vanilla's water bucket with the water recoloured (done once, by hand).
 
 
+FLOWS = {1: ("fuel", (236, 186, 36), (255, 226, 120)), 2: ("oil", (34, 26, 42), (96, 80, 120)),
+         3: ("lava", (220, 90, 20), (255, 190, 60))}
+
+
+def pipe_flow():
+    """A window along the pipe showing the fluid going through: an animated strip, one per fluid (FLOW 1-3)."""
+    for n, (name, dark, light) in FLOWS.items():
+        frames = 8
+        img = Image.new("RGBA", (16, 16 * frames))
+        for f in range(frames):
+            for y in range(16):
+                for x in range(16):
+                    # Diagonal bands that move one step a frame: reads as flow along the strip.
+                    band = (y + x // 4 + f * 2) % 8 < 3
+                    img.putpixel((x, f * 16 + y), (light if band else dark) + (255,))
+        img.save(ASSETS / f"textures/block/pipe_flow_{name}.png")
+        write(ASSETS / f"textures/block/pipe_flow_{name}.png.mcmeta", {"animation": {"frametime": 2}})
+        tex = {"flow": MOD + f"block/pipe_flow_{name}", "particle": MOD + f"block/pipe_flow_{name}"}
+
+        def face(uv):
+            return {"texture": "#flow", "uv": uv}
+        # Around the core: a band on its four sides.
+        core = {"from": [4.98, 7, 4.98], "to": [11.02, 9, 11.02],
+                "faces": {d: face([0, 7, 16, 9]) for d in ("north", "south", "east", "west")}}
+        # Along an arm (it points north, z 0 to 5): a strip on its top, bottom and both sides.
+        arm_tb = {"from": [7, 4.98, 0], "to": [9, 11.02, 5], "faces": {d: face([7, 0, 9, 5]) for d in ("up", "down")}}
+        arm_ew = {"from": [4.98, 7, 0], "to": [11.02, 9, 5], "faces": {d: face([0, 7, 5, 9]) for d in ("east", "west")}}
+        write(ASSETS / f"models/block/fuel_pipe_flow_core_{n}.json", {"textures": tex, "elements": [core]})
+        write(ASSETS / f"models/block/fuel_pipe_flow_arm_{n}.json", {"textures": tex, "elements": [arm_tb, arm_ew]})
+
+
 def main():
     textures()
+    pipe_flow()
     for name, boxes in shapes().items():
         write(ASSETS / f"models/block/{name}.json", model(boxes))
 

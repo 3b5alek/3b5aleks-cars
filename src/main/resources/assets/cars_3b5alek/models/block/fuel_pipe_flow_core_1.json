@@ -1,0 +1,58 @@
+{
+  "textures": {
+    "flow": "cars_3b5alek:block/pipe_flow_fuel",
+    "particle": "cars_3b5alek:block/pipe_flow_fuel"
+  },
+  "elements": [
+    {
+      "from": [
+        4.98,
+        7,
+        4.98
+      ],
+      "to": [
+        11.02,
+        9,
+        11.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flow",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#flow",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#flow",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#flow",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

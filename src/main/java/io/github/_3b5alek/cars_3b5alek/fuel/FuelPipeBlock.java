@@ -16,12 +16,55 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A pipe: it joins to pipes and fuel blocks beside it, which the shape shows. */
+/**
+ * A pipe: it joins to pipes and fuel blocks beside it, which the shape shows. While fluid goes through it, a
+ * window along it shows the fluid moving (FLOW: 0 nothing, 1 fuel, 2 oil, 3 lava or anything else).
+ */
 public class FuelPipeBlock extends Block {
+    public static final IntegerProperty FLOW = IntegerProperty.create("flow", 0, 3);
+    /** How long after the last fluid went through the window stays lit. */
+    private static final int SHOWN = 30;
+    /** When fluid last went through each pipe: on this server only, not saved (it would be stale anyway). */
+    private static final java.util.Map<Level, it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap> LAST =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    public static void showFlow(Level level, BlockPos pos, net.minecraft.world.level.material.Fluid fluid) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof FuelPipeBlock pipe)) {
+            return;
+        }
+        LAST.computeIfAbsent(level, l -> new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap())
+                .put(pos.asLong(), level.getGameTime());
+        int shown = fluid.isSame(io.github._3b5alek.cars_3b5alek.fluid.ModFluids.FUEL.get()) ? 1
+                : fluid.isSame(io.github._3b5alek.cars_3b5alek.fluid.ModFluids.OIL.get()) ? 2 : 3;
+        if (state.getValue(FLOW) != shown) {
+            level.setBlock(pos, state.setValue(FLOW, shown), Block.UPDATE_CLIENTS);
+            level.scheduleTick(pos, pipe, SHOWN);
+        }
+    }
+
+    @Override
+    protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,
+            RandomSource random) {
+        if (state.getValue(FLOW) == 0) {
+            return;
+        }
+        var times = LAST.get(level);
+        long since = level.getGameTime() - (times == null ? 0 : times.getOrDefault(pos.asLong(), 0L));
+        if (since < SHOWN) {
+            level.scheduleTick(pos, this, (int) (SHOWN - since) + 1);
+        } else {
+            level.setBlock(pos, state.setValue(FLOW, 0), Block.UPDATE_CLIENTS);
+            if (times != null) {
+                times.remove(pos.asLong());
+            }
+        }
+    }
     public static final Map<Direction, BooleanProperty> ARMS = Map.of(
             Direction.NORTH, BooleanProperty.create("north"), Direction.EAST, BooleanProperty.create("east"),
             Direction.SOUTH, BooleanProperty.create("south"), Direction.WEST, BooleanProperty.create("west"),
@@ -30,7 +73,7 @@ public class FuelPipeBlock extends Block {
 
     public FuelPipeBlock(Properties properties) {
         super(properties);
-        BlockState state = this.stateDefinition.any();
+        BlockState state = this.stateDefinition.any().setValue(FLOW, 0);
         for (BooleanProperty arm : ARMS.values()) {
             state = state.setValue(arm, false);
         }
@@ -40,6 +83,7 @@ public class FuelPipeBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         ARMS.values().forEach(builder::add);
+        builder.add(FLOW);
     }
 
     @Override

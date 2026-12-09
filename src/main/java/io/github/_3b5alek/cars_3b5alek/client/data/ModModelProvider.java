@@ -215,20 +215,33 @@ public class ModModelProvider extends ModelProvider {
         Identifier arm = id("block/fuel_pipe_arm");
         MultiPartGenerator generator = MultiPartGenerator.multiPart(ModBlocks.FUEL_PIPE.get())
                 .with(BlockModelGenerators.plainVariant(core));
+        // The fluid window while something flows (tools/make-fuel-blocks.py draws one per fluid).
+        for (int flow = 1; flow <= 3; flow++) {
+            generator.with(new ConditionBuilder().term(FuelPipeBlock.FLOW, flow),
+                    BlockModelGenerators.plainVariant(id("block/fuel_pipe_flow_core_" + flow)));
+        }
         for (Map.Entry<Direction, BooleanProperty> side : FuelPipeBlock.ARMS.entrySet()) {
-            MultiVariant variant = BlockModelGenerators.plainVariant(arm);
-            variant = switch (side.getKey()) {
-                case EAST -> variant.with(BlockModelGenerators.Y_ROT_90);
-                case SOUTH -> variant.with(BlockModelGenerators.Y_ROT_180);
-                case WEST -> variant.with(BlockModelGenerators.Y_ROT_270);
-                case UP -> variant.with(BlockModelGenerators.X_ROT_270);
-                case DOWN -> variant.with(BlockModelGenerators.X_ROT_90);
-                default -> variant;
-            };
-            generator.with(new ConditionBuilder().term(side.getValue(), true), variant);
+            generator.with(new ConditionBuilder().term(side.getValue(), true), turnedArm(arm, side.getKey()));
+            for (int flow = 1; flow <= 3; flow++) {
+                generator.with(new ConditionBuilder().term(side.getValue(), true).term(FuelPipeBlock.FLOW, flow),
+                        turnedArm(id("block/fuel_pipe_flow_arm_" + flow), side.getKey()));
+            }
         }
         blockModels.blockStateOutput.accept(generator);
         blockModels.registerSimpleItemModel(ModBlocks.FUEL_PIPE.get(), core);
+    }
+
+    /** An arm drawn pointing north, turned to point {@code side}. */
+    private static MultiVariant turnedArm(Identifier model, Direction side) {
+        MultiVariant variant = BlockModelGenerators.plainVariant(model);
+        return switch (side) {
+            case EAST -> variant.with(BlockModelGenerators.Y_ROT_90);
+            case SOUTH -> variant.with(BlockModelGenerators.Y_ROT_180);
+            case WEST -> variant.with(BlockModelGenerators.Y_ROT_270);
+            case UP -> variant.with(BlockModelGenerators.X_ROT_270);
+            case DOWN -> variant.with(BlockModelGenerators.X_ROT_90);
+            default -> variant;
+        };
     }
 
     private static void registerSidewalks(BlockModelGenerators blockModels) {

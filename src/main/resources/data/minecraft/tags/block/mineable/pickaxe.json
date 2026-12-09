@@ -6,15 +6,15 @@
     "cars_3b5alek:sidewalk_layer",
     "cars_3b5alek:curb",
     "cars_3b5alek:garage_bench",
+    "cars_3b5alek:street_lamp",
+    "cars_3b5alek:lantern_post",
+    "cars_3b5alek:road_sign",
+    "cars_3b5alek:sign_maker",
     "cars_3b5alek:fluid_pump",
     "cars_3b5alek:fuel_refinery",
     "cars_3b5alek:fuel_pipe",
     "cars_3b5alek:storage_tank",
     "cars_3b5alek:tank_valve",
-    "cars_3b5alek:fuel_station",
-    "cars_3b5alek:street_lamp",
-    "cars_3b5alek:lantern_post",
-    "cars_3b5alek:road_sign",
-    "cars_3b5alek:sign_maker"
+    "cars_3b5alek:fuel_station"
   ]
 }
