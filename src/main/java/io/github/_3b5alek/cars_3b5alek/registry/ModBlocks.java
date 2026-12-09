@@ -2,8 +2,9 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
-import io.github._3b5alek.cars_3b5alek.fuel.PumpJackBlock;
-import io.github._3b5alek.cars_3b5alek.fuel.RefineryBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelMachineBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelPipeBlock;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelTankBlock;
 import io.github._3b5alek.cars_3b5alek.garage.GarageBenchBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
@@ -39,10 +40,12 @@ public final class ModBlocks {
             properties -> properties.mapColor(MapColor.COLOR_BLACK).strength(3.0F, 3.0F).sound(SoundType.STONE)
                     .requiresCorrectToolForDrops());
 
-    public static final DeferredBlock<PumpJackBlock> PUMP_JACK =
-            BLOCKS.registerBlock("pump_jack", PumpJackBlock::new, ModBlocks::machineProperties);
-    public static final DeferredBlock<RefineryBlock> REFINERY =
-            BLOCKS.registerBlock("refinery", RefineryBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<FuelMachineBlock> FUEL_MACHINE =
+            BLOCKS.registerBlock("fuel_machine", FuelMachineBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<FuelTankBlock> FUEL_TANK =
+            BLOCKS.registerBlock("fuel_storage", FuelTankBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<FuelPipeBlock> FUEL_PIPE =
+            BLOCKS.registerBlock("fuel_pipe", FuelPipeBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelStationBlock> FUEL_STATION =
             BLOCKS.registerBlock("fuel_station", FuelStationBlock::new, ModBlocks::machineProperties);
 

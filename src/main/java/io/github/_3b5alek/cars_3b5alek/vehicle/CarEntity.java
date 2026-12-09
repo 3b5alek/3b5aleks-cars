@@ -54,6 +54,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -139,6 +141,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
     private float doorOpenBefore;
     private int doorTimer;
     private int ridersSeen = -1;
+    /** Server only: the invisible light blocks this car's headlights have placed on the road. */
+    private final java.util.Set<BlockPos> beams = new java.util.HashSet<>();
 
     public CarEntity(EntityType<? extends CarEntity> type, Level level) {
         super(type, level);
@@ -293,6 +297,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
             }
         }
         this.applyEffectsFromBlocks();
+        if (this.level() instanceof ServerLevel level && this.tickCount % 4 == 0) {
+            shineHeadlights(level);
+        }
         placeParts();
         if (this.level().isClientSide()) {
             this.tiltBefore = this.tilt;
@@ -312,6 +319,34 @@ public class CarEntity extends VehicleEntity implements Fueled {
         float target = doorTimer > 0 ? 1.0F : 0.0F;
         doorTimer = Math.max(0, doorTimer - 1);
         doorOpen += Math.max(-0.15F, Math.min(0.15F, target - doorOpen));
+    }
+
+    /** Lights the road ahead with a few invisible light blocks, moved as the car moves. */
+    private void shineHeadlights(ServerLevel level) {
+        java.util.Set<BlockPos> wanted = new java.util.HashSet<>();
+        if (isLightsOn() && !this.isRemoved()) {
+            Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
+            for (int distance : new int[] {2, 6, 10, 14}) {
+                BlockPos at = BlockPos.containing(this.getX() + ahead.x * distance, this.getY() + 1.2,
+                        this.getZ() + ahead.z * distance);
+                if (level.getBlockState(at).isAir() || beams.contains(at)) {
+                    wanted.add(at);
+                }
+            }
+        }
+        for (BlockPos old : java.util.List.copyOf(beams)) {
+            if (!wanted.contains(old)) {
+                if (level.getBlockState(old).is(Blocks.LIGHT)) {
+                    level.setBlock(old, Blocks.AIR.defaultBlockState(), 3);
+                }
+                beams.remove(old);
+            }
+        }
+        for (BlockPos at : wanted) {
+            if (beams.add(at)) {
+                level.setBlock(at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 13), 2);
+            }
+        }
     }
 
     public boolean isLightsOn() {
@@ -369,7 +404,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
 
         // In the air the wheels can neither push nor steer.
         if (this.onGround()) {
-            speed = Driving.speed(car, speed, input.forward(), input.backward(), fastRoad);
+            speed = Driving.speed(car, speed, input.forward(), input.backward(), input.jump(), fastRoad);
             float turned = this.getYRot() + Driving.turn(speed, input.left(), input.right());
             if (turned != this.getYRot() && canTurnTo(turned)) {
                 this.setYRot(turned);
@@ -615,6 +650,15 @@ public class CarEntity extends VehicleEntity implements Fueled {
     /** Whatever removes the car for good (breaking, creative, /kill), the boot is emptied onto the ground. */
     @Override
     public void remove(Entity.RemovalReason reason) {
+        if (this.level() instanceof ServerLevel level) {
+            // Take the headlights' light blocks off the road.
+            for (BlockPos old : beams) {
+                if (level.getBlockState(old).is(Blocks.LIGHT)) {
+                    level.setBlock(old, Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+            beams.clear();
+        }
         if (!this.level().isClientSide() && reason.shouldDestroy()) {
             Containers.dropContents(this.level(), this, this.storage);
         }

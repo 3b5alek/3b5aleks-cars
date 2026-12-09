@@ -15,7 +15,12 @@ final class Driving {
     }
 
     /** The new forward speed (negative is backwards) after one tick of pedals. */
-    static double speed(CarStats.Tuning car, double speed, boolean forward, boolean backward, boolean fastRoad) {
+    static double speed(CarStats.Tuning car, double speed, boolean forward, boolean backward, boolean brake,
+            boolean fastRoad) {
+        if (brake) {
+            // The brake only slows down: it never starts the car in reverse.
+            return speed > 0 ? Math.max(0, speed - BRAKE * 2) : Math.min(0, speed + BRAKE * 2);
+        }
         double top = fastRoad ? car.roadSpeed() : car.otherSpeed();
         if (forward && !backward) {
             if (speed < 0) {

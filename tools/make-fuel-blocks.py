@@ -1,8 +1,7 @@
 """
 Writes what the fuel system needs apart from Java: the machine shapes (coloured boxes, in
-sixteenths of a block) and their palette texture, the oil deposit texture, the crude can icon,
+sixteenths of a block) and their palette texture, the oil deposit texture,
 loot tables, the pickaxe tag, recipes and the oil's world generation.
-Run make-part-icons.py first, as the crude can is recoloured from the empty can.
 
     python make-fuel-blocks.py
 """
@@ -24,18 +23,20 @@ ORDER = list(COLOURS)
 
 # (colour, x, y, z, width, height, depth); the front is z = 0. Shapes may reach one block up.
 MODELS = {
-    "pump_jack": [("dark", 0, 0, 0, 16, 2, 16),
-                  ("red", 4, 2, 7, 1, 11, 2), ("red", 11, 2, 7, 1, 11, 2), ("red", 4, 13, 7, 8, 1, 2),
-                  ("red", 4, 2, 5, 1, 6, 2), ("red", 11, 2, 5, 1, 6, 2), ("red", 4, 2, 9, 1, 6, 2),
-                  ("red", 11, 2, 9, 1, 6, 2),
-                  ("gold", 7, 14, -2, 2, 2, 20), ("gold", 6, 8, -4, 4, 10, 3), ("chrome", 7, 2, -3, 2, 6, 2),
-                  ("steel", 5, 2, 11, 6, 6, 5), ("black", 6, 3, 16, 4, 4, 1), ("chrome", 7, 8, 15, 2, 7, 2)],
-    "refinery": [("dark", 0, 0, 0, 16, 2, 16),
-                 ("steel", 2, 2, 5, 6, 22, 8), ("steel", 1, 2, 6, 8, 22, 6), ("dark", 0, 8, 7, 10, 1, 4),
-                 ("dark", 0, 16, 7, 10, 1, 4), ("chrome", 3, 24, 7, 4, 4, 4),
-                 ("green", 10, 2, 4, 5, 12, 9), ("dark", 9, 7, 6, 7, 1, 5), ("chrome", 7, 18, 8, 7, 2, 2),
-                 ("chrome", 12, 14, 8, 2, 4, 2),
-                 ("black", 3, 4, 4, 4, 4, 1), ("orange", 4, 5, 3, 2, 2, 1)],
+    "fuel_machine": [("dark", 0, 0, 0, 16, 2, 16),
+                     ("red", 4, 2, 7, 1, 11, 2), ("red", 11, 2, 7, 1, 11, 2), ("red", 4, 13, 7, 8, 1, 2),
+                     ("red", 4, 2, 5, 1, 6, 2), ("red", 11, 2, 5, 1, 6, 2), ("red", 4, 2, 9, 1, 6, 2),
+                     ("red", 11, 2, 9, 1, 6, 2),
+                     ("gold", 7, 14, -2, 2, 2, 20), ("gold", 6, 8, -4, 4, 10, 3), ("chrome", 7, 2, -3, 2, 6, 2),
+                     ("steel", 5, 2, 11, 6, 6, 5), ("black", 6, 3, 16, 4, 4, 1), ("chrome", 7, 8, 15, 2, 7, 2),
+                     ("green", 11, 2, 11, 4, 8, 4), ("chrome", 12, 10, 12, 2, 2, 2),
+                     ("chrome", 15, 4, 7, 1, 3, 3), ("chrome", 0, 4, 7, 1, 3, 3)],
+    "fuel_storage": [("steel", 1, 0, 1, 14, 2, 14), ("green", 2, 2, 2, 12, 12, 12), ("dark", 2, 6, 2, 12, 1, 12),
+                  ("dark", 2, 10, 2, 12, 1, 12), ("white", 3, 14, 3, 10, 1, 10), ("chrome", 6, 15, 6, 4, 2, 4),
+                  ("chrome", 15, 5, 6, 1, 4, 4), ("chrome", 0, 5, 6, 1, 4, 4), ("black", 5, 3, 1, 6, 5, 1),
+                  ("screen", 6, 4, 0, 4, 3, 1)],
+    "fuel_pipe_core": [("steel", 5, 5, 5, 6, 6, 6)],
+    "fuel_pipe_arm": [("steel", 5, 5, 0, 6, 6, 5), ("chrome", 4, 4, 1, 8, 8, 1)],
     "fuel_station": [("steel", 1, 0, 3, 14, 2, 10),
                      ("red", 3, 2, 5, 10, 20, 6), ("white", 2, 22, 4, 12, 4, 8), ("black", 4, 13, 4, 8, 6, 1),
                      ("screen", 5, 15, 3, 6, 2, 1), ("dark", 5, 5, 4, 6, 5, 1),
@@ -84,19 +85,13 @@ def textures():
         oil.putpixel((cx - 1, cy - 1), (112, 86, 140, 255))
     oil.save(ASSETS / "textures/block/oil_deposit.png")
 
-    # The crude can is the empty can's shape in black with a purple glint.
-    can = Image.open(ASSETS / "textures/item/empty_can.png").convert("RGBA")
-    recolour = {(110, 116, 124): (40, 34, 46), (160, 166, 176): (122, 96, 150), (74, 78, 86): (22, 18, 28)}
-    can.putdata([recolour[p[:3]] + (p[3],) if p[:3] in recolour else p for p in can.get_flattened_data()])
-    can.save(ASSETS / "textures/item/crude_can.png")
-
 
 def main():
     textures()
     for name, boxes in MODELS.items():
         write(ASSETS / f"models/block/{name}.json", model(boxes))
 
-    blocks = (*MODELS, "oil_deposit")
+    blocks = ("fuel_machine", "fuel_storage", "fuel_pipe", "fuel_station", "oil_deposit")
     for name in blocks:
         write(DATA / f"loot_table/blocks/{name}.json", {
             "type": "minecraft:block", "random_sequence": MOD + "blocks/" + name,
@@ -111,15 +106,16 @@ def main():
 
     iron, plate, wiring = "minecraft:iron_ingot", MOD + "steel_plate", MOD + "wiring"
     recipes = {
-        "pump_jack": [plate, plate, plate, plate, iron, iron, MOD + "gear_set", "minecraft:piston"],
-        "refinery": [plate, plate, plate, "minecraft:furnace", "minecraft:bucket", "minecraft:glass", iron, iron],
+        "fuel_machine": [plate, plate, plate, plate, "minecraft:furnace", iron, MOD + "gear_set", "minecraft:piston"],
+        "fuel_storage": [plate, plate, plate, plate, "minecraft:bucket", "minecraft:glass", iron, iron],
+        "fuel_pipe": [iron, iron, iron],
         "fuel_station": [plate, plate, wiring, "minecraft:bucket", "minecraft:red_dye", iron, iron],
         "empty_can": [iron, iron, iron, "minecraft:green_dye"],
     }
     for name, ingredients in recipes.items():
         write(DATA / f"recipe/{name}.json", {
             "type": "minecraft:crafting_shapeless", "category": "equipment", "ingredients": ingredients,
-            "result": {"id": MOD + name, **({"count": 2} if name == "empty_can" else {})}})
+            "result": {"id": MOD + name, **({"count": {"empty_can": 2, "fuel_pipe": 6}[name]} if name in ("empty_can", "fuel_pipe") else {})}})
     # Same unlock as the car parts, so the recipe book shows them too.
     write(DATA / "advancement/recipes/fuel.json", {
         "criteria": {"has_iron": {"trigger": "minecraft:inventory_changed",

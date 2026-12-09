@@ -2,8 +2,8 @@ package io.github._3b5alek.cars_3b5alek.registry;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlockEntity;
-import io.github._3b5alek.cars_3b5alek.fuel.PumpJackBlockEntity;
-import io.github._3b5alek.cars_3b5alek.fuel.RefineryBlockEntity;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelMachineBlockEntity;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelTankBlockEntity;
 import io.github._3b5alek.cars_3b5alek.garage.GarageBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -20,12 +20,12 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(GarageBlockEntity::new, ModBlocks.GARAGE_BENCH.get(),
                             ModBlocks.LARGE_GARAGE_BENCH.get()));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpJackBlockEntity>> PUMP_JACK =
-            BLOCK_ENTITIES.register("pump_jack",
-                    () -> new BlockEntityType<>(PumpJackBlockEntity::new, ModBlocks.PUMP_JACK.get()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RefineryBlockEntity>> REFINERY =
-            BLOCK_ENTITIES.register("refinery",
-                    () -> new BlockEntityType<>(RefineryBlockEntity::new, ModBlocks.REFINERY.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelMachineBlockEntity>> FUEL_MACHINE =
+            BLOCK_ENTITIES.register("fuel_machine",
+                    () -> new BlockEntityType<>(FuelMachineBlockEntity::new, ModBlocks.FUEL_MACHINE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
+            BLOCK_ENTITIES.register("fuel_storage",
+                    () -> new BlockEntityType<>(FuelTankBlockEntity::new, ModBlocks.FUEL_TANK.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuelStationBlockEntity>> FUEL_STATION =
             BLOCK_ENTITIES.register("fuel_station",
                     () -> new BlockEntityType<>(FuelStationBlockEntity::new, ModBlocks.FUEL_STATION.get()));

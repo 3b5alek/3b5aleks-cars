@@ -13,6 +13,10 @@ import io.github._3b5alek.cars_3b5alek.road.RoadShape;
 import io.github._3b5alek.cars_3b5alek.road.RoadSide;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
 import java.util.HashMap;
+import io.github._3b5alek.cars_3b5alek.fuel.FuelPipeBlock;
+import net.minecraft.client.data.models.blockstates.ConditionBuilder;
+import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -103,10 +107,10 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.CAR.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(ModItems.CRUDE_CAN.get(), ModelTemplates.FLAT_ITEM);
         blockModels.createTrivialCube(ModBlocks.OIL_DEPOSIT.get());
-        machine(blockModels, ModBlocks.PUMP_JACK.get(), "pump_jack");
-        machine(blockModels, ModBlocks.REFINERY.get(), "refinery");
+        machine(blockModels, ModBlocks.FUEL_MACHINE.get(), "fuel_machine");
+        machine(blockModels, ModBlocks.FUEL_TANK.get(), "fuel_storage");
+        pipe(blockModels);
         machine(blockModels, ModBlocks.FUEL_STATION.get(), "fuel_station");
         // Invisible: the creative tab draws its headings over these.
         itemModels.itemModelOutput.accept(ModItems.TAB_LABEL.get(), new EmptyModel.Unbaked());
@@ -128,6 +132,28 @@ public class ModModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
                 .with(PropertyDispatch.initial(MachineBlock.FACING).generate(facing -> turned(model, facing))));
         blockModels.registerSimpleItemModel(block, model);
+    }
+
+    /** The pipe: a core, and an arm toward each side it joins. */
+    private static void pipe(BlockModelGenerators blockModels) {
+        Identifier core = id("block/fuel_pipe_core");
+        Identifier arm = id("block/fuel_pipe_arm");
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(ModBlocks.FUEL_PIPE.get())
+                .with(BlockModelGenerators.plainVariant(core));
+        for (Map.Entry<Direction, BooleanProperty> side : FuelPipeBlock.ARMS.entrySet()) {
+            MultiVariant variant = BlockModelGenerators.plainVariant(arm);
+            variant = switch (side.getKey()) {
+                case EAST -> variant.with(BlockModelGenerators.Y_ROT_90);
+                case SOUTH -> variant.with(BlockModelGenerators.Y_ROT_180);
+                case WEST -> variant.with(BlockModelGenerators.Y_ROT_270);
+                case UP -> variant.with(BlockModelGenerators.X_ROT_90);
+                case DOWN -> variant.with(BlockModelGenerators.X_ROT_270);
+                default -> variant;
+            };
+            generator.with(new ConditionBuilder().term(side.getValue(), true), variant);
+        }
+        blockModels.blockStateOutput.accept(generator);
+        blockModels.registerSimpleItemModel(ModBlocks.FUEL_PIPE.get(), core);
     }
 
     private static void registerSidewalks(BlockModelGenerators blockModels) {

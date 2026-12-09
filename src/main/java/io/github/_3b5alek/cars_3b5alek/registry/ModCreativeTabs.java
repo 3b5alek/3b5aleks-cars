@@ -68,9 +68,9 @@ public final class ModCreativeTabs {
             group(output, category.id(), cars);
         }
         group(output, "garage", stacks(ModItems.GARAGE_BENCH.get(), ModItems.LARGE_GARAGE_BENCH.get(),
-                ModItems.OIL_DEPOSIT.get(), ModItems.PUMP_JACK.get(),
-                ModItems.REFINERY.get(), ModItems.FUEL_STATION.get(), ModItems.EMPTY_CAN.get(),
-                ModItems.CRUDE_CAN.get(), ModItems.FUEL_CAN.get()));
+                ModItems.OIL_DEPOSIT.get(), ModItems.FUEL_MACHINE.get(), ModItems.FUEL_PIPE.get(),
+                ModItems.FUEL_TANK.get(), ModItems.FUEL_STATION.get(), ModItems.EMPTY_CAN.get(),
+                ModItems.FUEL_CAN.get()));
         group(output, "frames", parts(CarPartKind.Slot.FRAME));
         group(output, "drive", parts(CarPartKind.Slot.ENGINE, CarPartKind.Slot.GEARBOX, CarPartKind.Slot.TURBO,
                 CarPartKind.Slot.WHEEL, CarPartKind.Slot.TANK));

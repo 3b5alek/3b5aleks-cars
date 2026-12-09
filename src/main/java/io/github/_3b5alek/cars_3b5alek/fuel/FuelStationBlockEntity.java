@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-public class FuelStationBlockEntity extends BlockEntity {
+public class FuelStationBlockEntity extends BlockEntity implements FuelStore {
     /** Eight cans, or one level 3 tank. */
     public static final int CAPACITY = 240000;
 
@@ -17,8 +17,14 @@ public class FuelStationBlockEntity extends BlockEntity {
         super(ModBlockEntities.FUEL_STATION.get(), pos, state);
     }
 
+    @Override
     public int stored() {
         return stored;
+    }
+
+    @Override
+    public boolean isStation() {
+        return true;
     }
 
     /** Minutes of plain driving held, for messages. */
@@ -27,6 +33,7 @@ public class FuelStationBlockEntity extends BlockEntity {
     }
 
     /** Returns how much fitted. */
+    @Override
     public int add(int offered) {
         int used = Math.clamp(CAPACITY - stored, 0, offered);
         stored += used;

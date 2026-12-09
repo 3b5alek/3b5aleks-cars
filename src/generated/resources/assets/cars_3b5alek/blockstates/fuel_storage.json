@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "cars_3b5alek:block/fuel_storage",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "cars_3b5alek:block/fuel_storage"
+    },
+    "facing=south": {
+      "model": "cars_3b5alek:block/fuel_storage",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cars_3b5alek:block/fuel_storage",
+      "y": 270
+    }
+  }
+}

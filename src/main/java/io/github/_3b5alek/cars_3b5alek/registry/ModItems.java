@@ -63,14 +63,14 @@ public final class ModItems {
     public static final DeferredItem<FuelCanItem> FUEL_CAN =
             ITEMS.registerItem("fuel_can", FuelCanItem::new, properties -> properties.stacksTo(1));
 
-    public static final DeferredItem<Item> CRUDE_CAN =
-            ITEMS.registerSimpleItem("crude_can", properties -> properties.stacksTo(1));
     public static final DeferredItem<BlockItem> OIL_DEPOSIT =
             ITEMS.registerSimpleBlockItem("oil_deposit", ModBlocks.OIL_DEPOSIT);
-    public static final DeferredItem<BlockItem> PUMP_JACK =
-            ITEMS.registerSimpleBlockItem("pump_jack", ModBlocks.PUMP_JACK);
-    public static final DeferredItem<BlockItem> REFINERY =
-            ITEMS.registerSimpleBlockItem("refinery", ModBlocks.REFINERY);
+    public static final DeferredItem<BlockItem> FUEL_MACHINE =
+            ITEMS.registerSimpleBlockItem("fuel_machine", ModBlocks.FUEL_MACHINE);
+    public static final DeferredItem<BlockItem> FUEL_PIPE =
+            ITEMS.registerSimpleBlockItem("fuel_pipe", ModBlocks.FUEL_PIPE);
+    public static final DeferredItem<BlockItem> FUEL_TANK =
+            ITEMS.registerSimpleBlockItem("fuel_storage", ModBlocks.FUEL_TANK);
     public static final DeferredItem<BlockItem> FUEL_STATION =
             ITEMS.registerSimpleBlockItem("fuel_station", ModBlocks.FUEL_STATION);
 
