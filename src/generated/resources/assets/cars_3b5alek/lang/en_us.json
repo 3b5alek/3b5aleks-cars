@@ -110,8 +110,8 @@
   "gui.cars_3b5alek.arm.moving_fill": "Filling the trailer...",
   "gui.cars_3b5alek.arm.no_trailer": "No trailer under the arm. Park the tank under the hose.",
   "gui.cars_3b5alek.arm.trailer": "Trailer",
-  "gui.cars_3b5alek.arm.waiting_empty": "Waiting: the pipes at the back have no room.",
-  "gui.cars_3b5alek.arm.waiting_fill": "Waiting for fuel from the pipe at the back.",
+  "gui.cars_3b5alek.arm.waiting_empty": "Waiting: the pipes have no room.",
+  "gui.cars_3b5alek.arm.waiting_fill": "Waiting for fuel from the pipes.",
   "gui.cars_3b5alek.car.boot": "Boot",
   "gui.cars_3b5alek.car.can": "Fuel can",
   "gui.cars_3b5alek.car.doors.closed": "Doors: closed",
@@ -288,7 +288,7 @@
   "jei.cars_3b5alek.refinery": "Turns oil into car fuel. Put an oil bucket and a lava bucket in the left slots, or pipe oil and lava into it. Every second it uses 50 mB of oil and 5 mB of lava to make 50 mB of fuel: one bucket of fuel takes 20 seconds and a tenth of a bucket of lava. Empty buckets in the third slot are filled with fuel, and fuel is pushed out of its back into pipes.",
   "jei.cars_3b5alek.road_sign": "Placed on the ground it stands on a pole, turned to face you; placed against a wall it hangs flat. Sneak-use it with an empty hand to change its design.",
   "jei.cars_3b5alek.sign_maker": "Makes road signs. Pick a preset, or choose shape, colour, ring or filled style, a symbol and up to 3 lines of text; the preview shows the result. Put iron in (1 for a small sign, 2 for a 2x1 board, 6 for a 3x2 board) and press Make. Put a sign in the copy slot to load its design. Sneak-use a placed sign with an empty hand to change it.",
-  "jei.cars_3b5alek.station": "Fills cars. Pipe fuel into its back, pour buckets or jerry cans into it, then press the button to fuel the nearest car, or sneak and use the station with an empty hand to take its nozzle: use the nozzle on a car to fill it, and on the station to hang it back. The hose reaches 7 blocks. Its screen also shows how much is in the storage tanks piped to it. Empty cans put in its right side come out full.",
+  "jei.cars_3b5alek.station": "Fills cars. Pipe fuel into its back or sides, pour buckets or jerry cans into it, then press the button to fuel the nearest car, or sneak and use the station with an empty hand to take its nozzle: use the nozzle on a car to fill it (again to stop), and on the station to hang it back. The hose reaches 7 blocks. Its screen also shows how much is in the storage tanks piped to it. Empty cans put in its right side come out full.",
   "jei.cars_3b5alek.storage_tank": "Place blocks in a box with a square floor (up to 5 wide and 16 tall) and they merge into one tank; each block holds 8 buckets of fuel or oil (one at a time). Use it to open its screen; use a fuel or oil bucket on it to pour in, an empty bucket to take a bucket out. Pipes connect only to Tank Valves: blue takes fuel in, gold lets it out (right-click a valve to switch).",
   "jei.cars_3b5alek.street_lamp": "A 7 block highway lamp. Stand at the roadside facing the road and place it: the arm reaches 2 blocks over the road. It lights up at night and in rain, or when its base gets a redstone signal. Breaking any piece takes down the whole lamp.",
   "key.cars_3b5alek.hitch": "Hitch / unhitch trailer",
@@ -428,6 +428,5 @@
   "trailer.cars_3b5alek.holds": "Holds %s of %s buckets of fuel",
   "trailer.cars_3b5alek.none_near": "No trailer in reach: back the truck up near the trailer's front",
   "trailer.cars_3b5alek.unhitched": "Trailer let go",
-  "valve.cars_3b5alek.in": "Valve: fuel goes IN",
-  "valve.cars_3b5alek.out": "Valve: fuel goes OUT"
+  "valve.cars_3b5alek.auto": "Valve works by itself: in from pumps, refineries and emptying arms; out to stations, refineries and filling arms"
 }

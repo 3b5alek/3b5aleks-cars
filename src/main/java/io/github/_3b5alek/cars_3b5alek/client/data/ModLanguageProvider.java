@@ -146,8 +146,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tank." + CarsMod.MODID + ".no_room", "No room: needs a free %s x %s x %s space");
         add("block." + CarsMod.MODID + ".tank_valve", "Tank Valve");
         add("tank." + CarsMod.MODID + ".incomplete", "Not a full tank yet: fill a box up to 5 wide and 16 tall with tank blocks");
-        add("valve." + CarsMod.MODID + ".in", "Valve: fuel goes IN");
-        add("valve." + CarsMod.MODID + ".out", "Valve: fuel goes OUT");
+        add("valve." + CarsMod.MODID + ".auto", "Valve works by itself: in from pumps, refineries and emptying arms; out to stations, refineries and filling arms");
         add("pump." + CarsMod.MODID + ".working", "Pump holds %s buckets");
         add("pump." + CarsMod.MODID + ".dry", "Nothing to pump below (or nowhere to send it). Pump holds %s buckets");
         add("tank." + CarsMod.MODID + ".holds", "Tank holds %s of %s buckets");
@@ -245,8 +244,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui." + CarsMod.MODID + ".arm.moving_empty", "Emptying the trailer into the pipes...");
         add("gui." + CarsMod.MODID + ".arm.done_fill", "Done: the trailer is as full as asked.");
         add("gui." + CarsMod.MODID + ".arm.done_empty", "Done: the trailer is as empty as asked.");
-        add("gui." + CarsMod.MODID + ".arm.waiting_fill", "Waiting for fuel from the pipe at the back.");
-        add("gui." + CarsMod.MODID + ".arm.waiting_empty", "Waiting: the pipes at the back have no room.");
+        add("gui." + CarsMod.MODID + ".arm.waiting_fill", "Waiting for fuel from the pipes.");
+        add("gui." + CarsMod.MODID + ".arm.waiting_empty", "Waiting: the pipes have no room.");
         add("car." + CarsMod.MODID + ".no_free_seat", "No free seat");
         add("car." + CarsMod.MODID + ".seat_driver", "You are driving");
         add("car." + CarsMod.MODID + ".seat_passenger", "Seat %s");
@@ -257,7 +256,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jei." + CarsMod.MODID + ".car_building.wheels", "Wheels");
         add("jei." + CarsMod.MODID + ".car_building.optional", "Optional");
         add("jei." + CarsMod.MODID + ".pump", "Stand it over a pool of oil or lava. It lowers a tube and draws the highest source block of the pool every 5 seconds, but only when a pipe on its left, right or back can take the whole bucket. A redstone signal stops it. The pool does not refill.");
-        add("jei." + CarsMod.MODID + ".station", "Fills cars. Pipe fuel into its back, pour buckets or jerry cans into it, then press the button to fuel the nearest car, or sneak and use the station with an empty hand to take its nozzle: use the nozzle on a car to fill it, and on the station to hang it back. The hose reaches 7 blocks. Its screen also shows how much is in the storage tanks piped to it. Empty cans put in its right side come out full.");
+        add("jei." + CarsMod.MODID + ".station", "Fills cars. Pipe fuel into its back or sides, pour buckets or jerry cans into it, then press the button to fuel the nearest car, or sneak and use the station with an empty hand to take its nozzle: use the nozzle on a car to fill it (again to stop), and on the station to hang it back. The hose reaches 7 blocks. Its screen also shows how much is in the storage tanks piped to it. Empty cans put in its right side come out full.");
         add("jei." + CarsMod.MODID + ".storage_tank", "Place blocks in a box with a square floor (up to 5 wide and 16 tall) and they merge into one tank; each block holds 8 buckets of fuel or oil (one at a time). Use it to open its screen; use a fuel or oil bucket on it to pour in, an empty bucket to take a bucket out. Pipes connect only to Tank Valves: blue takes fuel in, gold lets it out (right-click a valve to switch).");
         add("jei." + CarsMod.MODID + ".fuel_can", "Carries about 25 minutes of driving. Use a full can on a car to pour it in. Sneak and use a can on a parked car to draw fuel out of it into the can, for a car that ran dry far from a station; the car always keeps a tenth of its tank. Fill empty cans at a fuel station.");
         add("jei." + CarsMod.MODID + ".oil", "Oil lakes form underground in the Overworld, below height 30. Collect oil with a bucket or a Fluid Pump, then make fuel from it in a Fuel Refinery.");

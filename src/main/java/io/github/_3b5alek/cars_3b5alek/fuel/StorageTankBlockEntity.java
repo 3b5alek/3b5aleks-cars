@@ -19,6 +19,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -126,23 +127,50 @@ public class StorageTankBlockEntity extends BlockEntity {
         if (head == null) {
             return null;
         }
-        boolean output = state.getValue(TankValveBlock.OUTPUT);
-        return head.tank.view(!output, output);
+        // Always both ways: whatever pushes fuel or oil in (pumps, refineries, an arm emptying a trailer) fills
+        // the tank, and the tank gives to whatever takes it (stations, refineries, an arm filling a trailer).
+        return new Tank.View(head.tank, true, true) {
+            @Override
+            public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+                int taken = super.insert(index, resource, amount, transaction);
+                if (taken > 0) {
+                    showWay(false);
+                }
+                return taken;
+            }
+        };
     }
+
+    /** A valve gives out by itself; after finding nothing to give to it waits a little before looking again. */
+    private long idleUntil;
 
     void tick(Level level, BlockPos pos) {
         BlockState state = getBlockState();
-        if (state.getBlock() instanceof TankValveBlock && state.getValue(TankValveBlock.OUTPUT) && complete
-                && level.getGameTime() % 5 == 0) {
+        long time = level.getGameTime();
+        if (state.getBlock() instanceof TankValveBlock && complete && time % 5 == 0 && time >= idleUntil) {
             StorageTankBlockEntity head = head();
             if (head != null && head.tank.amount() > 0) {
                 int moved = FluidNet.push(level, pos, state.getValue(TankValveBlock.FACING), head.tank.fluid(),
-                        Math.min(head.tank.amount(), 500), false);
+                        Math.min(head.tank.amount(), 500), false,
+                        to -> !(level.getBlockEntity(to) instanceof StorageTankBlockEntity));
                 if (moved > 0) {
                     head.tank.remove(moved);
+                    showWay(true);
+                } else {
+                    idleUntil = time + 40;
                 }
             }
         }
+    }
+
+    /** The valve's colour shows the way fluid last went: gold out, blue in. */
+    private void showWay(boolean out) {
+        BlockState state = getBlockState();
+        if (level != null && !level.isClientSide() && state.getBlock() instanceof TankValveBlock
+                && state.getValue(TankValveBlock.OUTPUT) != out) {
+            level.setBlock(worldPosition, state.setValue(TankValveBlock.OUTPUT, out), 2);
+        }
+        idleUntil = 0;
     }
 
     @Override

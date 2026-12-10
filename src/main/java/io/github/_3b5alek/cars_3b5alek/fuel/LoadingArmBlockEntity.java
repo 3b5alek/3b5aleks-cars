@@ -88,9 +88,9 @@ public class LoadingArmBlockEntity extends BlockEntity implements MenuProvider {
         return getBlockState().getValue(MachineBlock.FACING);
     }
 
-    /** Only the back takes a pipe: in when filling, out when emptying. */
+    /** A pipe joins at the back or either side: in when filling, out when emptying. */
     public @Nullable ResourceHandler<FluidResource> handler(@Nullable Direction side) {
-        if (side == null || side != front().getOpposite()) {
+        if (side == null || side.getAxis().isVertical() || side == front()) {
             return null;
         }
         return mode == FILL ? inlet : outlet;
@@ -173,9 +173,12 @@ public class LoadingArmBlockEntity extends BlockEntity implements MenuProvider {
             }
         }
         if (mode == EMPTY && buffer.amount() > 0) {
-            int pushed = FluidNet.push(level, pos, front().getOpposite(), ModFluids.FUEL.get(),
-                    Math.min(buffer.amount(), RATE * 2), false);
-            buffer.remove(pushed);
+            int pushed = 0;
+            for (Direction side : new Direction[] {front().getOpposite(), front().getClockWise(), front().getCounterClockWise()}) {
+                int moved = FluidNet.push(level, pos, side, ModFluids.FUEL.get(), Math.min(buffer.amount(), RATE * 2), false);
+                buffer.remove(moved);
+                pushed += moved;
+            }
             if (pushed == 0 && buffer.amount() >= buffer.capacity()) {
                 state = WAITING;
             }

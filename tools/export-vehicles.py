@@ -33,6 +33,15 @@ ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
 DATA = ROOT / "src/main/resources/data/cars_3b5alek"
 JAVA = ROOT / "src/main/java/io/github/_3b5alek/cars_3b5alek"
 MODELS = ASSETS / "car_models"
+
+
+def close_gaps(path):
+    """Slides parts drawn a pixel or few off the body onto it (tools/close-model-gaps.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("close_model_gaps", Path(__file__).with_name("close-model-gaps.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.close_file(path)
 GLASS_ALPHA = 48
 ALONG_MAX = 8
 
@@ -431,6 +440,7 @@ def export(v):
     data["palette"] = [(a << 24) | (r << 16) | (g << 8) | b for r, g, b, a, _ in palette]
     data["groups"] = [group for *_, group in palette]
     (MODELS / f"{v.id}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    close_gaps(MODELS / f"{v.id}.json")
     return plain, found
 
 

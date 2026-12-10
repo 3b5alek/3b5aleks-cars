@@ -25,7 +25,7 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.Nullable;
 
-/** The station's own tank: 20 buckets, filled through its back, by bucket, or from cans. */
+/** The station's own tank: 20 buckets, filled through its back or sides, by bucket, or from cans. */
 public class FuelStationBlockEntity extends BaseContainerBlockEntity {
     /** Millibuckets: twenty buckets. */
     public static final int CAPACITY = 20000;
@@ -41,7 +41,7 @@ public class FuelStationBlockEntity extends BaseContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     /** Percent of the nearest car's tank, or -1 with no car in reach. */
     private int carPercent = -1;
-    /** Buckets in the storage tanks piped to the back, and what they hold in all; -1 with none. */
+    /** Buckets in the storage tanks piped to it, and what they hold in all; -1 with none. */
     private int storedBuckets = -1;
     private int storageBuckets = 0;
     private final ContainerData data = new ContainerData() {
@@ -73,19 +73,21 @@ public class FuelStationBlockEntity extends BaseContainerBlockEntity {
     }
 
     /**
-     * Follows the pipes from the station's back to every storage tank they reach (or a tank right
+     * Follows the pipes from the station's back and sides to every storage tank they reach (or a tank right
      * behind it) and adds up what those tanks hold, for the screen.
      */
     private void readStorage(Level level, BlockPos pos) {
-        Direction back = getBlockState().getValue(MachineBlock.FACING).getOpposite();
+        Direction front = getBlockState().getValue(MachineBlock.FACING);
         java.util.Set<BlockPos> seen = new java.util.HashSet<>();
         java.util.Set<BlockPos> tanks = new java.util.HashSet<>();
         java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
-        queue.add(pos.relative(back));
+        queue.add(pos.relative(front.getOpposite()));
+        queue.add(pos.relative(front.getClockWise()));
+        queue.add(pos.relative(front.getCounterClockWise()));
         seen.add(pos);
         long stored = 0;
         long room = 0;
-        while (!queue.isEmpty() && seen.size() < 130) {
+        while (!queue.isEmpty() && seen.size() < 520) {
             BlockPos at = queue.poll();
             if (!seen.add(at) || !level.isLoaded(at)) {
                 continue;
@@ -105,9 +107,10 @@ public class FuelStationBlockEntity extends BaseContainerBlockEntity {
         storageBuckets = (int) Math.min(30000, room / 1000);
     }
 
-    /** Only the back takes a pipe. */
+    /** A pipe joins at the back or either side; the front is where people stand. */
     public @Nullable ResourceHandler<FluidResource> handler(@Nullable Direction side) {
-        return side != null && side == getBlockState().getValue(MachineBlock.FACING).getOpposite() ? inlet : null;
+        return side != null && side.getAxis().isHorizontal() && side != getBlockState().getValue(MachineBlock.FACING)
+                ? inlet : null;
     }
 
     /** Fuel held, in the cars' units. */

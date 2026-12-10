@@ -59,6 +59,7 @@ def write(name, model):
         "palette": [(a << 24) | (r << 16) | (g << 8) | b for r, g, b, a in palette],
     }
     (ev.MODELS / f"{name}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    ev.close_gaps(ev.MODELS / f"{name}.json")
     if not pin:
         print(name + ":", data["length"], "long,", data["width"], "wide,", data["height"], "high")
         return
@@ -67,15 +68,25 @@ def write(name, model):
           "to", max(y for _, y, _ in pin), "; x from", min(xs))
 
 
+def with_bumper(model):
+    """A rear bumper bar under the frame's ends, so the number plate hangs from something (no gap behind)."""
+    rail = model.cells[(10, 14, 50)]
+    for x in range(10, 30):
+        for y in range(11, 14):
+            for z in range(102, 105):
+                model.cells.setdefault((x, y, z), rail)
+    return model
+
+
 def icon():
     """The trailer item's picture: its side, drawn the way the vehicles' icons are."""
-    model = big.tank_trailer()[0]
+    model = with_bumper(big.tank_trailer()[0])
     cells = {k: (*map(int, c[0]), ev.GLASS_ALPHA if c[2] else 255, 0) for k, c in model.cells.items()}
     ev.side_view(cells, ev.OUTLINE).save(ev.ASSETS / "textures/item/tank_trailer.png")
 
 
 def main():
-    write("tank_trailer", big.tank_trailer()[0])
+    write("tank_trailer", with_bumper(big.tank_trailer()[0]))
     icon()
     write("loading_arm", loading_arm())
 

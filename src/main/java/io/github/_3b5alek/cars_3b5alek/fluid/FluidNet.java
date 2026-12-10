@@ -21,7 +21,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  */
 public final class FluidNet {
     /** Most pipes followed, so a loop or a huge network cannot slow the server. */
-    private static final int MOST_PIPES = 128;
+    private static final int MOST_PIPES = 512;
 
     private FluidNet() {
     }
@@ -36,10 +36,16 @@ public final class FluidNet {
      * says how much would. Returns how much was (or would be) taken.
      */
     public static int push(Level level, BlockPos from, Direction face, Fluid fluid, int amount, boolean simulate) {
+        return push(level, from, face, fluid, amount, simulate, pos -> true);
+    }
+
+    /** As above, but only into blocks {@code into} accepts (a tank skips other tanks, so tanks never pass fluid around). */
+    public static int push(Level level, BlockPos from, Direction face, Fluid fluid, int amount, boolean simulate,
+            java.util.function.Predicate<BlockPos> into) {
         BlockPos start = from.relative(face);
         FluidResource resource = FluidResource.of(fluid);
         if (!(level.getBlockState(start).getBlock() instanceof FuelPipeBlock)) {
-            return give(level, start, face.getOpposite(), resource, amount, simulate);
+            return into.test(start) ? give(level, start, face.getOpposite(), resource, amount, simulate) : 0;
         }
         int left = amount;
         Set<BlockPos> seen = new HashSet<>();
@@ -62,7 +68,7 @@ public final class FluidNet {
                         cameFrom.put(next, at);
                         queue.add(next);
                     }
-                } else {
+                } else if (into.test(next)) {
                     int given = give(level, next, side.getOpposite(), resource, left, simulate);
                     left -= given;
                     if (given > 0 && !simulate) {

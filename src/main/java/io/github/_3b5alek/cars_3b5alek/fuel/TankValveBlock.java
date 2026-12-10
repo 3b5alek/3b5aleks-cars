@@ -18,8 +18,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A tank block that is also a pipe port, on the face it points to. Blue is an inlet, gold an
- * outlet; right-click to switch. A tank needs at least one valve to be used with pipes.
+ * A tank block that is also a pipe port, on the face it points to. It works both ways by itself: pumps,
+ * refineries and an arm emptying a trailer fill the tank; stations, refineries and an arm filling a trailer
+ * are given from it. Tanks never pass fluid to other tanks. Blue: fluid last came in; gold: it last went out.
  */
 public class TankValveBlock extends StorageTankBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -44,12 +45,8 @@ public class TankValveBlock extends StorageTankBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof StorageTankBlockEntity tank) {
-            BlockState flipped = state.cycle(OUTPUT);
-            level.setBlock(pos, flipped, 3);
-            level.invalidateCapabilities(pos);
-            level.updateNeighborsAt(pos, this);
-            player.sendOverlayMessage(Component.translatable("valve." + CarsMod.MODID
-                    + (flipped.getValue(OUTPUT) ? ".out" : ".in")));
+            // Nothing to set: the valve takes in what is pushed to it and gives to what takes it.
+            player.sendOverlayMessage(Component.translatable("valve." + CarsMod.MODID + ".auto"));
         }
         return InteractionResult.SUCCESS;
     }
