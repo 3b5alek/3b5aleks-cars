@@ -44,10 +44,6 @@ public enum CarBody {
             41, 7, 14, 2, 2, 0, 1, 8, 33, 10, 40,
             new int[][] {{7, 18, 27}},
             new int[] {20, 26, 26, 22, 18, 19, 21}),
-    CHOPPER("chopper", "Chopper", CarCategory.MOTORBIKE,
-            54, 7, 14, 2, 2, 0, 1, 8, 46, 5, 53,
-            new int[][] {{7, 13, 34}},
-            new int[] {19, 19, 28, 33, 16, 17, 29, 19}),
     DIRT_BIKE("dirt_bike", "Dirt Bike", CarCategory.MOTORBIKE,
             44, 7, 14, 2, 2, 0, 1, 9, 35, 15, 42,
             new int[][] {{7, 23, 23}, {7, 23, 31}},
@@ -147,7 +143,11 @@ public enum CarBody {
     SAFARI("safari", "Safari Truck", CarCategory.OFFROAD,
             87, 18, 36, 2, 4, 3, 2, 18, 67, 14, 84,
             new int[][] {{10, 15, 40}, {26, 15, 40}, {10, 15, 54}, {26, 15, 54}, {10, 15, 67}, {26, 15, 67}},
-            new int[] {24, 43, 49, 49, 47, 33});
+            new int[] {24, 43, 49, 49, 47, 33}),
+    SEMI_TRACTOR("semi_tractor", "Semi Tractor", CarCategory.TRUCK,
+            92, 20, 40, 0, 4, 0, 1, 13, 82, 6, 90,
+            new int[][] {{10, 14, 34}, {30, 14, 34}},
+            new int[] {24, 54, 58, 23, 23});
 
     public final String id;
     /** The English name. */

@@ -13,7 +13,6 @@ VEHICLES = [
     ("scooter", "Scooter", "others", MOTORBIKE, 0.70, 1.10, 0.35, 0, 1),
     ("street_bike", "Street Bike", "others", MOTORBIKE, 1.03, 1.35, 0.50, 0, 1),
     ("sport_bike", "Sport Bike", "others", MOTORBIKE, 1.18, 1.60, 0.65, 0, 1),
-    ("chopper", "Chopper", "others", MOTORBIKE, 1.00, 1.05, 0.60, 0, 1),
     ("dirt_bike", "Dirt Bike", "others", MOTORBIKE, 0.95, 1.45, 0.50, 0, 1),
     ("touring_bike", "Touring Bike", "others", MOTORBIKE, 1.06, 1.10, 0.60, 1, 1),
     ("quad", "Quad Bike", "others", MOTORBIKE, 0.85, 1.20, 0.55, 1, 1),
@@ -43,5 +42,8 @@ VEHICLES = [
     ("buggy", "Buggy", "road", OFFROAD, 1.03, 1.40, 0.80, 1, 1),
     ("monster", "Monster Truck", "road", OFFROAD, 0.90, 1.10, 2.00, 1, 1),
     ("safari", "Safari Truck", "road", OFFROAD, 0.88, 0.80, 1.35, 3, 2),
+
+    # Pulls the tank trailer (2026-12-10); no boot of its own.
+    ("semi_tractor", "Semi Tractor", "big", TRUCK, 0.85, 0.55, 1.70, 0, 1),
 ]
-# The two trailers are drawn but wait for towing, which does not exist yet.
+# The tank trailer is its own entity (TankTrailerEntity), not a vehicle here; the box trailer still waits.

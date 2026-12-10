@@ -12,7 +12,6 @@
     "scooter": 1.1,
     "street_bike": 1.35,
     "sport_bike": 1.6,
-    "chopper": 1.05,
     "dirt_bike": 1.45,
     "touring_bike": 1.1,
     "quad": 1.2,
@@ -37,7 +36,8 @@
     "double_cab": 0.85,
     "buggy": 1.4,
     "monster": 1.1,
-    "safari": 0.8
+    "safari": 0.8,
+    "semi_tractor": 0.55
   },
   "engine_speed": [
     0.6,
@@ -98,7 +98,6 @@
     "scooter": 0.55,
     "street_bike": 1.045,
     "sport_bike": 1.27,
-    "chopper": 1.0,
     "dirt_bike": 0.925,
     "touring_bike": 1.09,
     "quad": 0.775,
@@ -123,7 +122,8 @@
     "double_cab": 0.925,
     "buggy": 1.045,
     "monster": 0.85,
-    "safari": 0.82
+    "safari": 0.82,
+    "semi_tractor": 0.775
   },
   "body_grip": {
     "hypercar": 3.0

@@ -75,7 +75,7 @@ FRAME_METAL = {"MOTORBIKE": [(3, IRON)], "SMALL": [(6, IRON)], "FAST": [(6, IRON
                "OFFROAD": [(7, IRON)], "VAN_AND_BUS": [(5, IRON), IRON_BLOCK], "TRUCK": [(4, IRON), (2, IRON_BLOCK)]}
 SIGNATURE = {
     "scooter": ("cyan", "stick"), "street_bike": ("red", "stick"), "sport_bike": ("blue", "feather"),
-    "chopper": ("black", "leather"), "dirt_bike": ("lime", "dried_kelp"), "touring_bike": ("purple", "chest"),
+    "dirt_bike": ("lime", "dried_kelp"), "touring_bike": ("purple", "chest"),
     "quad": ("orange", "slime_ball"), "electric_bike": ("white", "redstone_block"),
     "city_mini": ("cyan", "button"), "hot_hatch": ("red", "blaze_powder"), "estate": ("green", "chest"),
     "taxi": ("yellow", "clock"), "police": ("blue", "redstone_lamp"),

@@ -5,9 +5,9 @@ import io.github._3b5alek.cars_3b5alek.road.SignDesign;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarCategory;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
-import io.github._3b5alek.cars_3b5alek.vehicle.CarSet;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -61,14 +61,12 @@ public final class ModCreativeTabs {
                 ModItems.SIGN_MAKER.get()));
         SignDesign.PRESETS.forEach(preset -> street.add(RoadSignItem.of(preset.design())));
         group(output, "street", street);
-        // Each vehicle in each of its sets, side by side: three vehicles fill a row.
+        // Each vehicle once, in its plain form: faster or off-road versions are built in the garage.
         for (CarCategory category : CarCategory.values()) {
             List<ItemStack> cars = new ArrayList<>();
             for (CarBody body : CarBody.values()) {
                 if (body.category == category) {
-                    for (CarSet set : CarSet.values()) {
-                        cars.add(CarItem.stack(set.build(body)));
-                    }
+                    cars.add(CarItem.stack(CarBuild.basic(body)));
                 }
             }
             group(output, category.id(), cars);

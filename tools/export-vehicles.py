@@ -634,7 +634,9 @@ def stats(built):
         text = path.read_text(encoding="utf-8")
         data = json.loads(text)
         data.setdefault(key, {})
-        data[key].update(values)
+        # Only new vehicles get the table's first guess: numbers tuned by hand in the file stay.
+        for name, value in values.items():
+            data[key].setdefault(name, value)
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     update(DATA / "car_stats/default.json", "body_speed", {v[0]: v[4] for v in VEHICLES})

@@ -32,10 +32,6 @@
       "item": "minecraft:iron_ingot",
       "count": 2
     },
-    "frame_chopper": {
-      "item": "minecraft:iron_ingot",
-      "count": 2
-    },
     "frame_dirt_bike": {
       "item": "minecraft:iron_ingot",
       "count": 2
@@ -135,6 +131,10 @@
     "frame_safari": {
       "item": "minecraft:iron_ingot",
       "count": 3
+    },
+    "frame_semi_tractor": {
+      "item": "minecraft:iron_ingot",
+      "count": 5
     },
     "engine_1": {
       "item": "minecraft:iron_ingot",
