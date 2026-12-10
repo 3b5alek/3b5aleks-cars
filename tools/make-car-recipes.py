@@ -266,7 +266,10 @@ def picture():
 
 
 check()
+# Recipes are now edited by hand (tools/recipe-editor.py): only missing ones are written, unless --force.
 for name, ingredients in RECIPES.items():
+    if (DATA / "recipe" / f"{name}.json").exists() and "--force" not in sys.argv:
+        continue
     write(DATA / "recipe" / f"{name}.json", {
         "type": "minecraft:crafting_shapeless",
         "category": "equipment",

@@ -27,6 +27,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<FluidPumpMenu>> FLUID_PUMP =
             MENUS.register("fluid_pump", () -> new MenuType<>(FluidPumpMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<io.github._3b5alek.cars_3b5alek.fuel.StorageTankMenu>> STORAGE_TANK =
+            MENUS.register("storage_tank", () -> new MenuType<>(io.github._3b5alek.cars_3b5alek.fuel.StorageTankMenu::new,
+                    FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<FuelStationMenu>> FUEL_STATION =
             MENUS.register("fuel_station", () -> new MenuType<>(FuelStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
 

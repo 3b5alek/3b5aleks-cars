@@ -25,9 +25,9 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
     protected void init() {
         super.init();
         lights = this.addRenderableWidget(Button.builder(Component.empty(), button -> press(CarMenu.LIGHTS))
-                .bounds(this.leftPos + 8, this.topPos + 78, 78, 16).build());
+                .bounds(this.leftPos + 8, this.topPos + 87, 78, 16).build());
         doors = this.addRenderableWidget(Button.builder(Component.empty(), button -> press(CarMenu.DOORS))
-                .bounds(this.leftPos + 90, this.topPos + 78, 78, 16).build());
+                .bounds(this.leftPos + 90, this.topPos + 87, 78, 16).build());
     }
 
     private void press(int id) {
@@ -58,7 +58,7 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
         CarBuild build = car.getBuild();
         String[] names = {"engine", "gearbox", "turbo", "wheels", "tank", "panels"};
         int[] values = {build.engine(), build.gearbox(), build.turbo(), build.wheels() + 1, build.tank(), build.panels()};
-        graphics.fill(x + 7, y + 46, x + 169, y + 75, 0xFFB8B8B8);
+        graphics.fill(x + 7, y + 46, x + 169, y + 84, 0xFFB8B8B8);
         for (int i = 0; i < names.length; i++) {
             int column = x + 11 + (i / 3) * 81;
             int row = y + 49 + (i % 3) * 9;
@@ -67,6 +67,17 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
             String level = String.valueOf(values[i]);
             graphics.text(this.font, Component.literal(level), column + 72 - this.font.width(level), row, 0xFF1A1A6A,
                     false);
+        }
+        // What the parts add up to: top speed and how long it takes to get there.
+        String speed = String.format(java.util.Locale.ROOT, "%.0f b/s", this.menu.topSpeed());
+        String time = String.format(java.util.Locale.ROOT, "%.1f s", this.menu.toTopSpeed());
+        String[][] results = {{"top_speed", speed}, {"to_top", time}};
+        for (int i = 0; i < results.length; i++) {
+            int column = x + 11 + i * 81;
+            graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car." + results[i][0]), column,
+                    y + 76, grey, false);
+            graphics.text(this.font, Component.literal(results[i][1]), column + 72 - this.font.width(results[i][1]),
+                    y + 76, 0xFF1A6A1A, false);
         }
         graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID
                 + (this.menu.rows() == 0 ? ".car.no_boot" : ".car.boot")), x + 8, y + CarMenu.HEADER - 11,

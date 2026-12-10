@@ -174,7 +174,7 @@ $sides
 "@
 }
 
-# ---- Curb shapes. Straight runs along north. The corner is one strip turned 45 degrees, from the west face to
+# ---- Curb shapes. Straight runs along north. The corner is a strip turned 45 degrees (plus two joint pieces), from the west face to
 # the south face (road north and east). It sits a hair lower so it does not flicker where it meets a straight curb.
 # CurbBlock has a stepped hit box for the corner. ----
 $faces = 'down', 'up', 'north', 'south', 'west', 'east'
@@ -195,7 +195,11 @@ foreach ($shape in 'curb', 'curb_corner') {
             $elements += "    { `"from`": [0, $y, 0], `"to`": [16, $($y + 4), 4], `"faces`": { $sides } }"
         } else {
             $turn = "`"rotation`": { `"origin`": [7, 0, 9], `"axis`": `"y`", `"angle`": -45 }"
-            $elements += "    { `"from`": [-4.314, $y, 7], `"to`": [18.314, $($y + 3.98), 11], $turn, `"faces`": { $sides } }"
+            # Short enough that its square ends stay inside the block (they used to poke out where no straight
+            # curb carried on); two small pieces fill the joints with the straight curbs beside it.
+            $elements += "    { `"from`": [-0.9, $y, 7], `"to`": [14.9, $($y + 3.98), 11], $turn, `"faces`": { $sides } }"
+            $elements += "    { `"from`": [0, $y, 0], `"to`": [2, $($y + 4), 4], `"faces`": { $sides } }"
+            $elements += "    { `"from`": [12, $y, 14], `"to`": [16, $($y + 4), 16], `"faces`": { $sides } }"
         }
         $name = "template_$shape" + $(if ($base -gt 0) { "_$base" } else { '' })
         $textures = if ($base -gt 0) { "`"base`": `"$($mod):block/sidewalk`", `"particle`": `"#base`"" } else { "`"particle`": `"#all`"" }

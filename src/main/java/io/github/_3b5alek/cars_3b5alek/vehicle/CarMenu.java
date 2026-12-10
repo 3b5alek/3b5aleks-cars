@@ -22,13 +22,18 @@ public class CarMenu extends AbstractContainerMenu {
     public static final int LIGHTS = 0;
     public static final int DOORS = 1;
     /** Height above the boot slots, matched by CarScreen. */
-    public static final int HEADER = 108;
+    public static final int HEADER = 117;
 
     private final @Nullable CarEntity car;
     private final Container boot;
     private final SimpleContainer can = new SimpleContainer(1);
     private final int rows;
     private boolean pouring;
+    /**
+     * Top speed in tenths of a block a second, and seconds from standing to top speed in tenths. Worked out on the
+     * server, which has the part numbers (a data pack may change them), and sent to the screen.
+     */
+    private final net.minecraft.world.inventory.ContainerData performance = new net.minecraft.world.inventory.SimpleContainerData(2);
 
     /** On the client: the car comes from the entity id the server sent. */
     public CarMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -53,6 +58,22 @@ public class CarMenu extends AbstractContainerMenu {
             }
         }
         this.addStandardInventorySlots(inventory, 8, imageHeight() - 82);
+        if (car != null && !car.level().isClientSide()) {
+            CarStats.Tuning tuning = CarStatsLoader.current().tune(car.getBuild());
+            performance.set(0, (int) Math.round(tuning.roadSpeed() * 20 * 10));
+            performance.set(1, (int) Math.round(tuning.roadSpeed() / Math.max(1.0E-4, tuning.acceleration()) / 20 * 10));
+        }
+        this.addDataSlots(performance);
+    }
+
+    /** Top speed in blocks a second. */
+    public double topSpeed() {
+        return performance.get(0) / 10.0;
+    }
+
+    /** Seconds from standing to top speed. */
+    public double toTopSpeed() {
+        return performance.get(1) / 10.0;
     }
 
     public @Nullable CarEntity car() {

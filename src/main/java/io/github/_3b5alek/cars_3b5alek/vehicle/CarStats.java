@@ -15,7 +15,8 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
         Map<String, Double> bodyAcceleration, List<Double> engineSpeed, List<Double> gearboxSpeed,
         List<Double> turboAcceleration, List<Double> panelAcceleration, List<Double> panelDamage,
         List<Double> spoilerSlide, double spoilerFromSpeed, List<Wheel> wheels, double hitMinSpeed, double hitDamage,
-        double fallLimit, Map<String, Double> bodySpeed) {
+        double fallLimit, Map<String, Double> bodySpeed, Map<String, Double> bodyGrip,
+        Map<String, Double> bodyToughness) {
 
     public record Wheel(double roadSlide, double otherSlide, double otherSpeed) {
         static final Codec<Wheel> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -44,7 +45,8 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
             Codec.DOUBLE.fieldOf("other_speed").forGetter(CarStats::otherSpeed),
             Codec.DOUBLE.fieldOf("reverse_speed").forGetter(CarStats::reverseSpeed),
             Codec.DOUBLE.fieldOf("acceleration").forGetter(CarStats::acceleration),
-            BodyNumbers.CODEC.forGetter(stats -> new BodyNumbers(stats.bodySpeed(), stats.bodyAcceleration())),
+            BodyNumbers.CODEC.forGetter(stats -> new BodyNumbers(stats.bodySpeed(), stats.bodyAcceleration(),
+                    stats.bodyGrip(), stats.bodyToughness())),
             levels(3).fieldOf("engine_speed").forGetter(CarStats::engineSpeed),
             levels(3).fieldOf("gearbox_speed").forGetter(CarStats::gearboxSpeed),
             levels(4).fieldOf("turbo_acceleration").forGetter(CarStats::turboAcceleration),
@@ -61,15 +63,23 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
     ).apply(i, (road, other, reverse, pull, bodies, engine, gearbox, turbo, panelPull, panelDamage, slide, slideFrom,
             wheels, hitSpeed, hitDamage, fall) -> new CarStats(road, other, reverse, pull, bodies.acceleration(), engine,
             gearbox, turbo, panelPull, panelDamage, slide, slideFrom, wheels, hitSpeed, hitDamage, fall,
-            bodies.speed())));
+            bodies.speed(), bodies.grip(), bodies.toughness())));
 
-    /** The two per-body tables, read side by side from the same file. */
-    private record BodyNumbers(Map<String, Double> speed, Map<String, Double> acceleration) {
+    /**
+     * The per-body tables, read side by side from the same file. Grip divides how much a body slides and
+     * toughness divides the damage it takes; a body missing from a table gets 1.
+     */
+    private record BodyNumbers(Map<String, Double> speed, Map<String, Double> acceleration, Map<String, Double> grip,
+            Map<String, Double> toughness) {
         static final MapCodec<BodyNumbers> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("body_speed", Map.of())
                         .forGetter(BodyNumbers::speed),
                 Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("body_acceleration")
-                        .forGetter(BodyNumbers::acceleration)
+                        .forGetter(BodyNumbers::acceleration),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("body_grip", Map.of())
+                        .forGetter(BodyNumbers::grip),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("body_toughness", Map.of())
+                        .forGetter(BodyNumbers::toughness)
         ).apply(i, BodyNumbers::new));
     }
 
@@ -77,7 +87,7 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
     static final CarStats PLAIN = new CarStats(0.70, 0.35, 0.15, 0.012, Map.of(),
             flat(3), flat(3), flat(4), flat(4), flat(4), flat(4), 0.4,
             List.of(new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1), new Wheel(0.45, 0.70, 1)), 0.15, 14, 6,
-            Map.of());
+            Map.of(), Map.of(), Map.of());
 
     private static List<Double> flat(int count) {
         return java.util.Collections.nCopies(count, 1.0);
@@ -113,8 +123,10 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
                 * bodySpeed.getOrDefault(build.body().id, 1.0);
         double pull = acceleration * bodyAcceleration.getOrDefault(build.body().id, 1.0)
                 * turboAcceleration.get(build.turbo()) * panelAcceleration.get(build.panels());
+        double grip = bodyGrip.getOrDefault(build.body().id, 1.0);
+        double toughness = bodyToughness.getOrDefault(build.body().id, 1.0);
         return new Tuning(roadSpeed * speed, otherSpeed * speed * wheel.otherSpeed(), reverseSpeed, pull,
-                wheel.roadSlide(), wheel.otherSlide(), spoilerSlide.get(build.spoiler()), spoilerFromSpeed,
-                panelDamage.get(build.panels()));
+                wheel.roadSlide() / grip, wheel.otherSlide() / grip, spoilerSlide.get(build.spoiler()),
+                spoilerFromSpeed, panelDamage.get(build.panels()) / toughness);
     }
 }

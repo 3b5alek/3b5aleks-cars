@@ -21,7 +21,26 @@ public class CarsJeiPlugin implements IModPlugin {
     }
 
     @Override
+    public void registerItemSubtypes(mezz.jei.api.registration.ISubtypeRegistration registration) {
+        // Each vehicle is its own entry, so looking one up shows how to build that one.
+        registration.registerSubtypeInterpreter(ModItems.CAR.get(),
+                (stack, context) -> io.github._3b5alek.cars_3b5alek.vehicle.CarItem.build(stack).body());
+    }
+
+    @Override
+    public void registerCategories(mezz.jei.api.registration.IRecipeCategoryRegistration registration) {
+        registration.addRecipeCategories(new CarBuildingCategory(registration.getJeiHelpers().getGuiHelper()));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(mezz.jei.api.registration.IRecipeCatalystRegistration registration) {
+        registration.addCraftingStation(CarBuildingCategory.TYPE, ModItems.GARAGE_BENCH.get());
+    }
+
+    @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        registration.addRecipes(CarBuildingCategory.TYPE,
+                java.util.List.of(io.github._3b5alek.cars_3b5alek.vehicle.CarBody.values()));
         info(registration, ModItems.FUEL_REFINERY.get(), "refinery");
         info(registration, ModItems.GARAGE_BENCH.get(), "garage_bench");
         info(registration, ModItems.FLUID_PUMP.get(), "pump");

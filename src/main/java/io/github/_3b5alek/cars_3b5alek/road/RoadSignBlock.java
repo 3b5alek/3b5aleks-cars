@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -56,9 +57,15 @@ public class RoadSignBlock extends Block implements EntityBlock {
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
 
     private static final VoxelShape POLE = Block.column(2, 0, 16);
-    private static final VoxelShape UPPER_OUTLINE = Block.column(12, 0, 16);
-    /** Facing north: the face is on the north side and the wall to the south. */
-    private static final Map<Direction, VoxelShape> WALL = Shapes.rotateHorizontal(Block.box(1, 1, 14, 15, 15, 16));
+    /** In-block boxes against the wall, by the way the face looks (the wall is behind it). */
+    private static final Map<Direction, VoxelShape> WALL = Map.of(
+            Direction.NORTH, Block.box(1, 1, 14, 15, 15, 16),
+            Direction.SOUTH, Block.box(1, 1, 0, 15, 15, 2),
+            Direction.WEST, Block.box(14, 1, 1, 16, 15, 15),
+            Direction.EAST, Block.box(0, 1, 1, 2, 15, 15));
+    /** How far in front of the pole RoadSignRenderer draws a standing face, in blocks. */
+    private static final double FACE_OFFSET = 2.4 / 16;
+    private static final Map<String, VoxelShape> OUTLINES = new java.util.concurrent.ConcurrentHashMap<>();
 
     public RoadSignBlock(Properties properties) {
         super(properties);
@@ -77,11 +84,57 @@ public class RoadSignBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return switch (state.getValue(PART)) {
-            case LOWER -> POLE;
-            case UPPER -> UPPER_OUTLINE;
-            case WALL -> WALL.get(wallFacing(state));
-        };
+        Part part = state.getValue(PART);
+        if (part == Part.LOWER) {
+            return POLE;
+        }
+        BlockPos holder = part == Part.UPPER ? pos.below() : pos;
+        SignDesign.Shape shape = level.getBlockEntity(holder) instanceof RoadSignBlockEntity sign
+                ? sign.design().shape() : SignDesign.Shape.CIRCLE;
+        int rotation = state.getValue(ROTATION);
+        return OUTLINES.computeIfAbsent(part + "/" + shape + "/" + rotation, key -> outline(part, shape, rotation));
+    }
+
+    /**
+     * The box you aim at: around the face where RoadSignRenderer draws it, which may be wider than the block,
+     * and for a standing sign also the top of the pole.
+     */
+    private static VoxelShape outline(Part part, SignDesign.Shape shape, int rotation) {
+        double width = shape.width;
+        double height = shape.height;
+        if (part == Part.WALL) {
+            Direction facing = RotationSegment.convertToDirection(rotation).orElse(Direction.SOUTH);
+            Direction along = facing.getClockWise();
+            double y0 = 0.5 - height / 2;
+            double a0 = 0.5 - width / 2;
+            double a1 = 0.5 + width / 2;
+            double back = facing.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 0 : 14 / 16.0;
+            double depth = back + 2 / 16.0;
+            AABB box = along.getAxis() == Direction.Axis.X
+                    ? new AABB(a0, y0, back, a1, y0 + height, depth)
+                    : new AABB(back, y0, a0, depth, y0 + height, a1);
+            return Shapes.create(box);
+        }
+        // Standing: the renderer turns by -angle round the block's middle, then draws the face from -w/2 to +w/2
+        // at FACE_OFFSET in front, from the bottom of this upper block up.
+        double angle = Math.toRadians(-RotationSegment.convertToDegrees(rotation));
+        double cos = Math.cos(angle);
+        double sin = Math.sin(angle);
+        double minX = 1;
+        double minZ = 1;
+        double maxX = 0;
+        double maxZ = 0;
+        for (double x : new double[] {-width / 2, width / 2}) {
+            for (double z : new double[] {FACE_OFFSET - 0.03, FACE_OFFSET + 0.05}) {
+                double turnedX = 0.5 + x * cos + z * sin;
+                double turnedZ = 0.5 - x * sin + z * cos;
+                minX = Math.min(minX, turnedX);
+                maxX = Math.max(maxX, turnedX);
+                minZ = Math.min(minZ, turnedZ);
+                maxZ = Math.max(maxZ, turnedZ);
+            }
+        }
+        return Shapes.or(POLE, Shapes.create(new AABB(minX, 0, minZ, maxX, height, maxZ)));
     }
 
     @Override

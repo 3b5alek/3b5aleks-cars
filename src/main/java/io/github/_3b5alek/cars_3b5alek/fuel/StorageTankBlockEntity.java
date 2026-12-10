@@ -31,7 +31,9 @@ public class StorageTankBlockEntity extends BlockEntity {
     private static final int MOST_BLOCKS = 5 * 5 * 16;
     private static final int MOST_WIDE = 5;
 
-    private final Tank tank = new Tank(PER_BLOCK, f -> f.isSame(ModFluids.FUEL.get()), this::setChanged);
+    /** Fuel or oil, one at a time. */
+    private final Tank tank = new Tank(PER_BLOCK, f -> f.isSame(ModFluids.FUEL.get()) || f.isSame(ModFluids.OIL.get()),
+            this::setChanged);
     private BlockPos controller;
     private int blocks = 1;
     private boolean complete;
@@ -63,6 +65,57 @@ public class StorageTankBlockEntity extends BlockEntity {
         return blocks * PER_BLOCK;
     }
 
+    /** What the whole tank holds; fuel when empty. */
+    public net.minecraft.world.level.material.Fluid groupFluid() {
+        StorageTankBlockEntity head = head();
+        return head == null || head.tank.amount() == 0 ? ModFluids.FUEL.get() : head.tank.fluid();
+    }
+
+    /** Pours a whole bucket in; false when it does not fit or is the other fluid. */
+    public boolean pourBucket(net.minecraft.world.level.material.Fluid fluid) {
+        StorageTankBlockEntity head = complete ? head() : null;
+        if (head == null || head.tank.capacity() - head.tank.amount() < 1000
+                || head.tank.amount() > 0 && !head.tank.fluid().isSame(fluid)) {
+            return false;
+        }
+        return head.tank.add(fluid, 1000) == 1000;
+    }
+
+    /** Takes a whole bucket out; returns its fluid, or null when less than a bucket is left. */
+    public net.minecraft.world.level.material.@org.jspecify.annotations.Nullable Fluid takeBucket() {
+        StorageTankBlockEntity head = complete ? head() : null;
+        if (head == null || head.tank.amount() < 1000) {
+            return null;
+        }
+        net.minecraft.world.level.material.Fluid fluid = head.tank.fluid();
+        head.tank.remove(1000);
+        return fluid;
+    }
+
+    /** The numbers the screen shows, read live from the tank. */
+    public net.minecraft.world.inventory.ContainerData screenData() {
+        return new net.minecraft.world.inventory.ContainerData() {
+            @Override
+            public int get(int index) {
+                return switch (index) {
+                    case 0 -> groupAmount() / 100;
+                    case 1 -> (complete ? groupCapacity() : PER_BLOCK) / 100;
+                    case 2 -> groupAmount() == 0 ? 0 : groupFluid().isSame(ModFluids.OIL.get()) ? 2 : 1;
+                    default -> complete ? 1 : 0;
+                };
+            }
+
+            @Override
+            public void set(int index, int value) {
+            }
+
+            @Override
+            public int getCount() {
+                return 4;
+            }
+        };
+    }
+
     /** The door a pipe uses: only on the valve's own face, and only when the tank is complete. */
     public @Nullable ResourceHandler<FluidResource> handler(@Nullable Direction side) {
         BlockState state = getBlockState();
@@ -83,7 +136,7 @@ public class StorageTankBlockEntity extends BlockEntity {
                 && level.getGameTime() % 5 == 0) {
             StorageTankBlockEntity head = head();
             if (head != null && head.tank.amount() > 0) {
-                int moved = FluidNet.push(level, pos, state.getValue(TankValveBlock.FACING), ModFluids.FUEL.get(),
+                int moved = FluidNet.push(level, pos, state.getValue(TankValveBlock.FACING), head.tank.fluid(),
                         Math.min(head.tank.amount(), 500), false);
                 if (moved > 0) {
                     head.tank.remove(moved);
@@ -99,17 +152,18 @@ public class StorageTankBlockEntity extends BlockEntity {
         if (complete && blocks > 1 && level != null && !level.isClientSide()) {
             StorageTankBlockEntity head = head();
             if (head != null) {
+                net.minecraft.world.level.material.Fluid fluid = head.tank.fluid();
                 int keep = (int) ((long) head.tank.amount() * (blocks - 1) / blocks);
                 if (head == this) {
                     for (Direction side : Direction.values()) {
                         if (level.getBlockEntity(pos.relative(side)) instanceof StorageTankBlockEntity other) {
-                            other.tank.fill(ModFluids.FUEL.get(), keep);
+                            other.tank.fill(fluid, keep);
                             break;
                         }
                     }
                     tank.fill(ModFluids.FUEL.get(), 0);
                 } else {
-                    head.tank.fill(ModFluids.FUEL.get(), keep);
+                    head.tank.fill(fluid, keep);
                 }
             }
         }
@@ -122,11 +176,18 @@ public class StorageTankBlockEntity extends BlockEntity {
             return;
         }
         int total = 0;
+        // One fluid per tank: when pieces holding different fluids join, the first one found wins.
+        net.minecraft.world.level.material.Fluid fluid = null;
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         for (BlockPos at : group) {
-            if (level.getBlockEntity(at) instanceof StorageTankBlockEntity be) {
-                total += be.tank.amount();
+            if (level.getBlockEntity(at) instanceof StorageTankBlockEntity be && be.tank.amount() > 0) {
+                if (fluid == null) {
+                    fluid = be.tank.fluid();
+                }
+                if (be.tank.fluid().isSame(fluid)) {
+                    total += be.tank.amount();
+                }
             }
             minX = Math.min(minX, at.getX());
             minY = Math.min(minY, at.getY());
@@ -140,6 +201,7 @@ public class StorageTankBlockEntity extends BlockEntity {
         int high = maxY - minY + 1;
         boolean box = wide * deep * high == group.size() && wide == deep && wide <= MOST_WIDE && !group.isEmpty();
         BlockPos head = new BlockPos(minX, minY, minZ);
+        net.minecraft.world.level.material.Fluid kept = fluid == null ? ModFluids.FUEL.get() : fluid;
         int share = group.isEmpty() ? 0 : total / group.size();
         for (BlockPos at : group) {
             if (level.getBlockEntity(at) instanceof StorageTankBlockEntity be) {
@@ -148,10 +210,10 @@ public class StorageTankBlockEntity extends BlockEntity {
                 be.controller = box ? head : at;
                 if (box) {
                     be.tank.setCapacity(at.equals(head) ? PER_BLOCK * group.size() : PER_BLOCK);
-                    be.tank.fill(ModFluids.FUEL.get(), at.equals(head) ? Math.min(total, PER_BLOCK * group.size()) : 0);
+                    be.tank.fill(kept, at.equals(head) ? Math.min(total, PER_BLOCK * group.size()) : 0);
                 } else {
                     be.tank.setCapacity(PER_BLOCK);
-                    be.tank.fill(ModFluids.FUEL.get(), Math.min(share, PER_BLOCK));
+                    be.tank.fill(kept, Math.min(share, PER_BLOCK));
                 }
                 be.setChanged();
             }

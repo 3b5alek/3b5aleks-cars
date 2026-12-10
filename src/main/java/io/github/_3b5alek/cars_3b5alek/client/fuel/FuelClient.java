@@ -24,6 +24,7 @@ public final class FuelClient {
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.FUEL_REFINERY.get(), FuelRefineryScreen::new);
         event.register(ModMenus.FLUID_PUMP.get(), FluidPumpScreen::new);
+        event.register(ModMenus.STORAGE_TANK.get(), StorageTankScreen::new);
         event.register(ModMenus.FUEL_STATION.get(), FuelStationScreen::new);
     }
 

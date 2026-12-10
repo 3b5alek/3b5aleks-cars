@@ -2,6 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": { "particle": "#all" },
   "elements": [
-    { "from": [-4.314, 0, 7], "to": [18.314, 3.98, 11], "rotation": { "origin": [7, 0, 9], "axis": "y", "angle": -45 }, "faces": { "down": { "uv": [0, 0, 16, 4], "texture": "#all" }, "up": { "uv": [0, 0, 16, 4], "texture": "#all" }, "north": { "uv": [0, 0, 16, 4], "texture": "#all" }, "south": { "uv": [0, 0, 16, 4], "texture": "#all" }, "west": { "uv": [0, 0, 4, 4], "texture": "#all" }, "east": { "uv": [0, 0, 4, 4], "texture": "#all" } } }
+    { "from": [-0.9, 0, 7], "to": [14.9, 3.98, 11], "rotation": { "origin": [7, 0, 9], "axis": "y", "angle": -45 }, "faces": { "down": { "uv": [0, 0, 16, 4], "texture": "#all" }, "up": { "uv": [0, 0, 16, 4], "texture": "#all" }, "north": { "uv": [0, 0, 16, 4], "texture": "#all" }, "south": { "uv": [0, 0, 16, 4], "texture": "#all" }, "west": { "uv": [0, 0, 4, 4], "texture": "#all" }, "east": { "uv": [0, 0, 4, 4], "texture": "#all" } } },
+    { "from": [0, 0, 0], "to": [2, 4, 4], "faces": { "down": { "uv": [0, 0, 16, 4], "texture": "#all" }, "up": { "uv": [0, 0, 16, 4], "texture": "#all" }, "north": { "uv": [0, 0, 16, 4], "texture": "#all" }, "south": { "uv": [0, 0, 16, 4], "texture": "#all" }, "west": { "uv": [0, 0, 4, 4], "texture": "#all" }, "east": { "uv": [0, 0, 4, 4], "texture": "#all" } } },
+    { "from": [12, 0, 14], "to": [16, 4, 16], "faces": { "down": { "uv": [0, 0, 16, 4], "texture": "#all" }, "up": { "uv": [0, 0, 16, 4], "texture": "#all" }, "north": { "uv": [0, 0, 16, 4], "texture": "#all" }, "south": { "uv": [0, 0, 16, 4], "texture": "#all" }, "west": { "uv": [0, 0, 4, 4], "texture": "#all" }, "east": { "uv": [0, 0, 4, 4], "texture": "#all" } } }
   ]
 }
