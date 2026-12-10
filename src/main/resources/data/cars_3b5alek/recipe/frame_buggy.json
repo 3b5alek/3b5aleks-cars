@@ -1,17 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:orange_dye",
-    "minecraft:iron_bars"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "O": "minecraft:orange_dye",
+    "R": "minecraft:iron_bars"
+  },
+  "pattern": ["III", "III", "IOR"],
   "result": {
     "id": "cars_3b5alek:frame_buggy"
   }

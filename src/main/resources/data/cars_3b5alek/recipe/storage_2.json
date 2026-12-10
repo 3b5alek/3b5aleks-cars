@@ -1,16 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:storage_1",
-    "minecraft:chest",
-    "minecraft:chest",
-    "minecraft:iron_block",
-    "minecraft:iron_block",
-    "minecraft:iron_block",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot"
-  ],
+  "key": {
+    "C": "minecraft:chest",
+    "B": "cars_3b5alek:broken_storage_1",
+    "I": "minecraft:iron_block",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": ["CBC", "III", "G G"],
   "result": {
     "id": "cars_3b5alek:storage_2"
   }

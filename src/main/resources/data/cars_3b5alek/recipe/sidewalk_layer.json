@@ -1,7 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "building",
-  "key": { "#": "cars_3b5alek:sidewalk" },
-  "pattern": ["#", "#", "#"],
-  "result": { "id": "cars_3b5alek:sidewalk_layer", "count": 12 }
+  "key": {
+    "S": "cars_3b5alek:sidewalk"
+  },
+  "pattern": ["S", "S", "S"],
+  "result": {
+    "id": "cars_3b5alek:sidewalk_layer",
+    "count": 12
+  }
 }

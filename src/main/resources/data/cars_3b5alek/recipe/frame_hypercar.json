@@ -1,17 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:netherite_ingot",
-    "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:diamond",
-    "minecraft:gold_block",
-    "minecraft:gold_block",
-    "cars_3b5alek:carbon_sheet",
-    "cars_3b5alek:reinforced_plate"
-  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "N": "minecraft:netherite_ingot",
+    "R": "cars_3b5alek:reinforced_plate",
+    "C": "cars_3b5alek:carbon_sheet"
+  },
+  "pattern": ["DND", "DDD", "RCR"],
   "result": {
     "id": "cars_3b5alek:frame_hypercar"
   }

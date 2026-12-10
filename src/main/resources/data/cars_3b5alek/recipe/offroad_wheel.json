@@ -1,13 +1,11 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:basic_wheel",
-    "minecraft:dried_kelp",
-    "minecraft:dried_kelp",
-    "minecraft:dried_kelp",
-    "minecraft:dried_kelp"
-  ],
+  "key": {
+    "B": "cars_3b5alek:basic_wheel",
+    "D": "minecraft:dried_kelp"
+  },
+  "pattern": ["BDD", "DD "],
   "result": {
     "id": "cars_3b5alek:offroad_wheel"
   }

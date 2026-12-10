@@ -1,15 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:turbo_1",
-    "cars_3b5alek:turbine",
-    "cars_3b5alek:turbo_housing",
-    "cars_3b5alek:bearing",
-    "cars_3b5alek:bearing",
-    "cars_3b5alek:hardened_plate",
-    "cars_3b5alek:hardened_plate"
-  ],
+  "key": {
+    "T": "cars_3b5alek:turbine",
+    "B": "cars_3b5alek:bearing",
+    "U": "cars_3b5alek:turbo_1",
+    "H": "cars_3b5alek:hardened_plate",
+    "R": "cars_3b5alek:turbo_housing"
+  },
+  "pattern": [" T ", "BUB", "HRH"],
   "result": {
     "id": "cars_3b5alek:turbo_2"
   }

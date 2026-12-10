@@ -1,13 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:wing_blade",
-    "cars_3b5alek:spoiler_mount",
-    "cars_3b5alek:spoiler_mount",
-    "cars_3b5alek:carbon_sheet",
-    "minecraft:black_dye"
-  ],
+  "key": {
+    "S": "cars_3b5alek:spoiler_mount",
+    "W": "cars_3b5alek:wing_blade",
+    "C": "cars_3b5alek:carbon_sheet",
+    "B": "minecraft:black_dye"
+  },
+  "pattern": ["SWS", " C ", " B "],
   "result": {
     "id": "cars_3b5alek:spoiler_1"
   }

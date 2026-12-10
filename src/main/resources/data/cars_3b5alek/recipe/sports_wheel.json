@@ -1,10 +1,11 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:basic_wheel",
-    "minecraft:gold_ingot"
-  ],
+  "key": {
+    "B": "cars_3b5alek:basic_wheel",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": ["BGG"],
   "result": {
     "id": "cars_3b5alek:sports_wheel"
   }

@@ -1,17 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:blue_dye",
-    "minecraft:slime_ball"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gold_ingot",
+    "B": "minecraft:blue_dye",
+    "S": "minecraft:slime_ball"
+  },
+  "pattern": ["III", "III", "GBS"],
   "result": {
     "id": "cars_3b5alek:frame_rally"
   }

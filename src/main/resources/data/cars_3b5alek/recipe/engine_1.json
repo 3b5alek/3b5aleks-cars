@@ -1,14 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:engine_block",
-    "cars_3b5alek:piston_set",
-    "cars_3b5alek:piston_set",
-    "cars_3b5alek:spark_plugs",
-    "cars_3b5alek:spark_plugs",
-    "cars_3b5alek:crankshaft"
-  ],
+  "key": {
+    "P": "cars_3b5alek:piston_set",
+    "E": "cars_3b5alek:engine_block",
+    "S": "cars_3b5alek:spark_plugs",
+    "C": "cars_3b5alek:crankshaft"
+  },
+  "pattern": ["PEP", "SCS"],
   "result": {
     "id": "cars_3b5alek:engine_1"
   }

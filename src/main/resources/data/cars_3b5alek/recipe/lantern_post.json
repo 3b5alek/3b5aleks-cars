@@ -1,15 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "building",
-  "pattern": [
-    " L ",
-    " N ",
-    " N "
-  ],
   "key": {
     "L": "minecraft:lantern",
-    "N": "minecraft:iron_ingot"
+    "I": "minecraft:iron_ingot"
   },
+  "pattern": ["L", "I", "I"],
   "result": {
     "id": "cars_3b5alek:lantern_post",
     "count": 2

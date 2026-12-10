@@ -1,13 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:turbine",
-    "cars_3b5alek:turbo_housing",
-    "cars_3b5alek:bearing",
-    "cars_3b5alek:bearing",
-    "cars_3b5alek:wiring"
-  ],
+  "key": {
+    "T": "cars_3b5alek:turbine",
+    "B": "cars_3b5alek:bearing",
+    "W": "cars_3b5alek:wiring",
+    "U": "cars_3b5alek:turbo_housing"
+  },
+  "pattern": [" T ", "BWB", " U "],
   "result": {
     "id": "cars_3b5alek:turbo_1"
   }

@@ -1,13 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:purple_dye",
-    "minecraft:chest"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:purple_dye",
+    "C": "minecraft:chest"
+  },
+  "pattern": ["III", "PC "],
   "result": {
     "id": "cars_3b5alek:frame_touring_bike"
   }

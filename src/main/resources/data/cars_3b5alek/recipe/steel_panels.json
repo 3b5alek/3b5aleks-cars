@@ -1,14 +1,11 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:flint"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:flint"
+  },
+  "pattern": ["III", "IIF"],
   "result": {
     "id": "cars_3b5alek:steel_panels"
   }

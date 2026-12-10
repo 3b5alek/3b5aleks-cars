@@ -1,17 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:red_dye",
-    "minecraft:firework_rocket"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gold_ingot",
+    "R": "minecraft:red_dye",
+    "F": "minecraft:firework_rocket"
+  },
+  "pattern": ["III", "III", "GRF"],
   "result": {
     "id": "cars_3b5alek:frame_drag"
   }

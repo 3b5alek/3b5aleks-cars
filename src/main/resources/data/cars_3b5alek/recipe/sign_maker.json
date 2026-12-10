@@ -1,16 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "building",
-  "pattern": [
-    "NPN",
-    "ICI"
-  ],
   "key": {
-    "N": "minecraft:iron_nugget",
-    "P": "minecraft:piston",
-    "I": "minecraft:iron_ingot",
+    "I": "minecraft:iron_nugget",
+    "J": "minecraft:jungle_sign",
+    "R": "minecraft:iron_ingot",
     "C": "minecraft:crafting_table"
   },
+  "pattern": ["IJI", "RCR"],
   "result": {
     "id": "cars_3b5alek:sign_maker"
   }

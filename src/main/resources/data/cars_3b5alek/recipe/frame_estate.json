@@ -1,16 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:green_dye",
-    "minecraft:chest"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:green_dye",
+    "C": "minecraft:chest"
+  },
+  "pattern": ["III", "III", "GC "],
   "result": {
     "id": "cars_3b5alek:frame_estate"
   }

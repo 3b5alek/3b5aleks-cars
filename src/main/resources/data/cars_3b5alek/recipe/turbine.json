@@ -1,17 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:blaze_rod",
-    "minecraft:blaze_rod",
-    "minecraft:copper_ingot",
-    "minecraft:copper_ingot",
-    "minecraft:copper_ingot",
-    "minecraft:copper_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:gold_ingot",
-    "minecraft:diamond"
-  ],
+  "key": {
+    "B": "minecraft:blaze_rod",
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:gold_ingot",
+    "D": "minecraft:diamond"
+  },
+  "pattern": ["BBC", "CCC", "GGD"],
   "result": {
     "id": "cars_3b5alek:turbine"
   }

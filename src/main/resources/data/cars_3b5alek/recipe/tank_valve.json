@@ -1,12 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:steel_plate",
-    "minecraft:iron_ingot",
-    "minecraft:lever",
-    "minecraft:bucket"
-  ],
+  "key": {
+    "S": "cars_3b5alek:steel_plate",
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:lever",
+    "B": "minecraft:bucket"
+  },
+  "pattern": ["SIL", "B  "],
   "result": {
     "id": "cars_3b5alek:tank_valve"
   }

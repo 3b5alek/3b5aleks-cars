@@ -1,16 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:cyan_dye",
-    "minecraft:stone_button"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:cyan_dye",
+    "S": "minecraft:stone_button"
+  },
+  "pattern": ["III", "III", "CS "],
   "result": {
     "id": "cars_3b5alek:frame_city_mini"
   }

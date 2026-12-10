@@ -1,17 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:small_tank",
-    "cars_3b5alek:small_tank",
-    "cars_3b5alek:small_tank",
-    "cars_3b5alek:small_tank",
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "minecraft:bucket"
-  ],
+  "key": {
+    "S": "cars_3b5alek:small_tank",
+    "T": "cars_3b5alek:steel_plate",
+    "B": "minecraft:bucket"
+  },
+  "pattern": ["SSS", "STT", "TTB"],
   "result": {
     "id": "cars_3b5alek:large_tank"
   }

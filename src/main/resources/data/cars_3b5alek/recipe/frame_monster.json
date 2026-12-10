@@ -1,17 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:purple_dye",
-    "minecraft:slime_block"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:purple_dye",
+    "S": "minecraft:slime_block"
+  },
+  "pattern": ["III", "III", "IPS"],
   "result": {
     "id": "cars_3b5alek:frame_monster"
   }

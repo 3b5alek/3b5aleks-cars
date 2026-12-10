@@ -1,12 +1,11 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:bucket"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:bucket"
+  },
+  "pattern": ["III", "B  "],
   "result": {
     "id": "cars_3b5alek:fuel_tank"
   }

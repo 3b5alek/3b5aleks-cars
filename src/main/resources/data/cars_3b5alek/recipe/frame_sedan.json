@@ -1,15 +1,11 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:light_gray_dye"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:light_gray_dye"
+  },
+  "pattern": ["III", "III", "L  "],
   "result": {
     "id": "cars_3b5alek:frame_sedan"
   }

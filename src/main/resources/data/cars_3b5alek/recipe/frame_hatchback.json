@@ -1,15 +1,11 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:blue_dye"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:blue_dye"
+  },
+  "pattern": ["III", "III", "B  "],
   "result": {
     "id": "cars_3b5alek:frame_hatchback"
   }

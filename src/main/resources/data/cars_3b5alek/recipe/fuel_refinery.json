@@ -1,17 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "minecraft:furnace",
-    "minecraft:bucket",
-    "minecraft:glass",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot"
-  ],
+  "key": {
+    "S": "cars_3b5alek:steel_plate",
+    "F": "minecraft:furnace",
+    "B": "minecraft:bucket",
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": ["SSS", "SFB", "GII"],
   "result": {
     "id": "cars_3b5alek:fuel_refinery"
   }

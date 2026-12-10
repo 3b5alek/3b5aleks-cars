@@ -1,13 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:piston",
-    "minecraft:piston",
-    "minecraft:piston",
-    "cars_3b5alek:steel_plate",
-    "minecraft:diamond"
-  ],
+  "key": {
+    "P": "minecraft:piston",
+    "S": "cars_3b5alek:steel_plate",
+    "D": "minecraft:diamond"
+  },
+  "pattern": ["PPP", "SD "],
   "result": {
     "id": "cars_3b5alek:piston_set"
   }

@@ -1,17 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:green_dye",
-    "minecraft:lead"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:green_dye",
+    "L": "minecraft:lead"
+  },
+  "pattern": ["III", "III", "IGL"],
   "result": {
     "id": "cars_3b5alek:frame_jeep"
   }

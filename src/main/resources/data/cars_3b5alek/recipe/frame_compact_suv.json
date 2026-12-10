@@ -1,17 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:green_dye",
-    "minecraft:compass"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:green_dye",
+    "C": "minecraft:compass"
+  },
+  "pattern": ["III", "III", "IGC"],
   "result": {
     "id": "cars_3b5alek:frame_compact_suv"
   }

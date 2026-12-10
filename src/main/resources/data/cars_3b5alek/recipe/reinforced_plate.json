@@ -1,11 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:hardened_plate",
-    "minecraft:netherite_scrap",
-    "minecraft:diamond"
-  ],
+  "key": {
+    "H": "cars_3b5alek:hardened_plate",
+    "N": "minecraft:netherite_scrap",
+    "D": "minecraft:diamond"
+  },
+  "pattern": ["HND"],
   "result": {
     "id": "cars_3b5alek:reinforced_plate"
   }

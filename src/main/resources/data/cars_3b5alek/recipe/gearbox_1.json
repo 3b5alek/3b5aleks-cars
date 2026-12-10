@@ -1,14 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:gear_set",
-    "cars_3b5alek:gear_set",
-    "cars_3b5alek:clutch",
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:bearing"
-  ],
+  "key": {
+    "G": "cars_3b5alek:gear_set",
+    "C": "cars_3b5alek:clutch",
+    "S": "cars_3b5alek:steel_plate",
+    "B": "cars_3b5alek:bearing"
+  },
+  "pattern": ["GGC", "SSB"],
   "result": {
     "id": "cars_3b5alek:gearbox_1"
   }

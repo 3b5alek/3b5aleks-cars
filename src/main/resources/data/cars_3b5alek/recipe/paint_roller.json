@@ -1,6 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": ["minecraft:stick", "minecraft:white_wool", "minecraft:white_dye", "minecraft:yellow_dye"],
-  "result": { "id": "cars_3b5alek:paint_roller" }
+  "key": {
+    "S": "minecraft:stick",
+    "W": "minecraft:white_wool",
+    "H": "minecraft:white_dye",
+    "Y": "minecraft:yellow_dye"
+  },
+  "pattern": ["SWH", "Y  "],
+  "result": {
+    "id": "cars_3b5alek:paint_roller"
+  }
 }

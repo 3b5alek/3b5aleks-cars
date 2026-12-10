@@ -1,13 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:spoiler_1",
-    "cars_3b5alek:wing_blade",
-    "cars_3b5alek:carbon_sheet",
-    "cars_3b5alek:spoiler_mount",
-    "cars_3b5alek:hardened_plate"
-  ],
+  "key": {
+    "S": "cars_3b5alek:spoiler_mount",
+    "P": "cars_3b5alek:spoiler_1",
+    "C": "cars_3b5alek:carbon_sheet",
+    "H": "cars_3b5alek:hardened_plate"
+  },
+  "pattern": ["SPS", " C ", " H "],
   "result": {
     "id": "cars_3b5alek:spoiler_2"
   }

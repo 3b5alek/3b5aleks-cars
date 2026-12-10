@@ -1,15 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "cars_3b5alek:steel_plate",
-    "minecraft:bucket",
-    "minecraft:piston",
-    "minecraft:iron_ingot",
-    "cars_3b5alek:gear_set"
-  ],
+  "key": {
+    "S": "cars_3b5alek:steel_plate",
+    "B": "minecraft:bucket",
+    "P": "minecraft:piston",
+    "I": "minecraft:iron_ingot",
+    "G": "cars_3b5alek:gear_set"
+  },
+  "pattern": ["SSS", "BPI", " G "],
   "result": {
     "id": "cars_3b5alek:fluid_pump"
   }

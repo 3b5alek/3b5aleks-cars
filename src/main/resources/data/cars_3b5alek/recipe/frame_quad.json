@@ -1,13 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "equipment",
-  "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:iron_ingot",
-    "minecraft:orange_dye",
-    "minecraft:slime_ball"
-  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "O": "minecraft:orange_dye",
+    "S": "minecraft:slime_ball"
+  },
+  "pattern": ["III", "OS "],
   "result": {
     "id": "cars_3b5alek:frame_quad"
   }
