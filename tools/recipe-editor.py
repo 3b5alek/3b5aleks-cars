@@ -29,6 +29,8 @@ RESOURCES = ROOT / "src/main/resources"
 GENERATED = ROOT / "src/generated/resources"
 RECIPES = RESOURCES / "data" / MOD / "recipe"
 ICON = 32
+CELL = ICON + 6
+PALETTE_COLUMNS = 8
 
 # The game's own pictures, for vanilla items.
 JARS = sorted(glob.glob(os.path.expanduser("~/.gradle/caches/neoformruntime/artifacts/minecraft_*_client.jar")))
@@ -60,6 +62,75 @@ def vanilla_items():
         if m:
             found.add("minecraft:" + m.group(1))
     return sorted(found)
+
+
+# ---- The game's creative tabs, read once from its source and kept in tools/creative-tabs.json ----
+TABS_FILE = Path(__file__).resolve().parent / "creative-tabs.json"
+TAB_NAMES = {"buildingBlocks": "Building Blocks", "coloredBlocks": "Colored Blocks", "natural": "Natural Blocks",
+             "functional": "Functional Blocks", "redstone": "Redstone Blocks", "tools": "Tools & Utilities",
+             "combat": "Combat", "foodAndDrink": "Food & Drinks", "ingredients": "Ingredients",
+             "spawnEggs": "Spawn Eggs", "op": "Operator Utilities"}
+TAB_ICONS = {"buildingBlocks": "minecraft:bricks", "coloredBlocks": "minecraft:cyan_wool",
+             "natural": "minecraft:grass_block", "functional": "minecraft:oak_sign", "redstone": "minecraft:redstone",
+             "tools": "minecraft:diamond_pickaxe", "combat": "minecraft:netherite_sword",
+             "foodAndDrink": "minecraft:golden_apple", "ingredients": "minecraft:iron_ingot",
+             "spawnEggs": "minecraft:creeper_spawn_egg", "op": "minecraft:command_block"}
+
+
+COLOURS = ["white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green", "cyan",
+           "light_blue", "blue", "purple", "magenta", "pink"]
+
+
+def colour_order(item):
+    """Coloured items in the order the game's tabs show them; others after, by name."""
+    name = item.split(":")[1]
+    for n, colour in sorted(enumerate(COLOURS), key=lambda pair: -len(pair[1])):
+        if name.startswith(colour + "_"):
+            return (n, name)
+    return (len(COLOURS), name)
+
+
+def read_tabs(all_items):
+    """Splits the game's CreativeModeTabs source by tab and turns each Items.NAME into ids, in order."""
+    sources = sorted(ROOT.glob("build/moddev/artifacts/minecraft-patched-*-sources.jar"))
+    if not sources:
+        return []
+    with zipfile.ZipFile(sources[-1]) as jar:
+        text = jar.read("net/minecraft/world/item/CreativeModeTabs.java").decode("utf-8")
+    known = {item.split(":")[1] for item in all_items}
+    tabs = []
+    parts = re.split(r'\.title\(Component\.translatable\("itemGroup\.(\w+)"\)\)', text)
+    for key, body in zip(parts[1::2], parts[2::2]):
+        if key not in TAB_NAMES:
+            continue
+        found = []
+        for m in re.finditer(r"\b(?:Items|Blocks)\.([A-Z0-9_]+)", body):
+            name = m.group(1).lower()
+            if name in known:
+                found.append("minecraft:" + name)
+                continue
+            # A family (colours, copper ages): every item named after it.
+            base = name.removeprefix("dyed_")
+            found += sorted(("minecraft:" + k for k in known if k.endswith("_" + base)), key=colour_order)
+        seen = set()
+        tabs.append({"key": key, "items": [i for i in found if not (i in seen or seen.add(i))]})
+    return tabs
+
+
+def creative_tabs(mod, vanilla):
+    if TABS_FILE.exists():
+        tabs = json.loads(TABS_FILE.read_text(encoding="utf-8"))
+    else:
+        tabs = read_tabs(vanilla)
+        if tabs:
+            TABS_FILE.write_text(json.dumps(tabs, indent=1) + "\n", encoding="utf-8", newline="\n")
+    listed = {i for tab in tabs for i in tab["items"]}
+    result = [("3b5alek's Cars", f"{MOD}:engine_1" if f"{MOD}:engine_1" in mod else mod[0], mod)]
+    for tab in tabs:
+        result.append((TAB_NAMES[tab["key"]], TAB_ICONS[tab["key"]], [i for i in tab["items"] if i in set(vanilla)]))
+    others = [i for i in vanilla if i not in listed]
+    result.append(("Other", "minecraft:chest", others))
+    return result
 
 
 def nice(item):
@@ -108,7 +179,9 @@ def _texture_of_model(space, model, depth=0):
                 return None
             data = json.loads(VANILLA.read(name))
         textures = data.get("textures", {})
-        for key in ("layer0", "all", "side", "front", "top", "texture", "particle"):
+        keys = ["layer0", "all", "side", "front", "top", "texture", "particle"]
+        keys += [k for k in textures if k not in keys]
+        for key in keys:
             if key in textures and not textures[key].startswith("#"):
                 tex = textures[key]
                 tex_space, tex_path = tex.split(":") if ":" in tex else ("minecraft", tex)
@@ -228,7 +301,7 @@ class Editor(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("3b5alek's Cars - recipes")
-        self.geometry("1280x760")
+        self.geometry("1300x780")
         self.items = mod_items()
         self.palette_items = self.items + vanilla_items()
         self.current = None
@@ -247,7 +320,10 @@ class Editor(tk.Tk):
                         command=self.fill_items).pack(anchor="w")
         self.item_tree = ttk.Treeview(left, show="tree", height=26, selectmode="browse")
         self.item_tree.column("#0", width=270)
-        self.item_tree.pack(fill="y", expand=True)
+        item_scroll = ttk.Scrollbar(left, orient="vertical", command=self.item_tree.yview)
+        self.item_tree.configure(yscrollcommand=item_scroll.set)
+        item_scroll.pack(side="right", fill="y")
+        self.item_tree.pack(side="left", fill="y", expand=True)
         self.item_tree.bind("<<TreeviewSelect>>", lambda e: self.choose())
         style = ttk.Style(self)
         style.configure("Treeview", rowheight=ICON + 4)
@@ -256,11 +332,32 @@ class Editor(tk.Tk):
         right.pack(side="right", fill="y")
         self.palette_search = tk.StringVar()
         self.palette_search.trace_add("write", lambda *a: self.fill_palette())
+        ttk.Label(right, text="Search all items").pack(anchor="w")
         ttk.Entry(right, textvariable=self.palette_search, width=30).pack(fill="x")
-        self.palette = ttk.Treeview(right, show="tree", height=26, selectmode="browse")
-        self.palette.column("#0", width=250)
-        self.palette.pack(fill="y", expand=True)
-        self.palette.bind("<<TreeviewSelect>>", lambda e: self.pick())
+        self.tabs = creative_tabs(self.items, vanilla_items())
+        bar = ttk.Frame(right)
+        bar.pack(fill="x", pady=(6, 2))
+        for n, (name, tab_icon, _) in enumerate(self.tabs):
+            button = tk.Button(bar, image=icon(tab_icon), relief="raised", bd=2,
+                               command=lambda n=n: self.show_tab(n))
+            button.grid(row=n // 7, column=n % 7, padx=1, pady=1)
+            button.bind("<Enter>", lambda e, name=name: self.palette_hover.config(text=name))
+        self.tab_title = ttk.Label(right, text="", font=("Segoe UI", 10, "bold"))
+        self.tab_title.pack(anchor="w")
+        box = ttk.Frame(right)
+        box.pack(fill="both", expand=True)
+        self.palette = tk.Canvas(box, width=PALETTE_COLUMNS * CELL + 4, bg="#c6c6c6", highlightthickness=0)
+        scroll = ttk.Scrollbar(box, orient="vertical", command=self.palette.yview)
+        self.palette.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.palette.pack(side="left", fill="both", expand=True)
+        self.palette.bind("<Motion>", self.palette_motion)
+        self.palette.bind("<Button-1>", self.palette_click)
+        self.palette.bind("<MouseWheel>", lambda e: self.palette.yview_scroll(-e.delta // 120 * 2, "units"))
+        self.palette_hover = ttk.Label(right, text="", foreground="#333")
+        self.palette_hover.pack(anchor="w")
+        self.tab = 0
+        self.shown = []
 
         middle = ttk.Frame(self, padding=12)
         middle.pack(side="left", fill="both", expand=True)
@@ -338,18 +435,47 @@ class Editor(tk.Tk):
                 kind = "   (3x3)" if data.get("type") == "minecraft:crafting_shaped" else "   (shapeless)"
             self.item_tree.insert("", "end", iid=item, text=" " + label + kind, image=icon(item))
 
+    def show_tab(self, n):
+        self.tab = n
+        self.palette_search.set("")
+        self.fill_palette()
+
     def fill_palette(self):
-        self.palette.delete(*self.palette.get_children())
         text = self.palette_search.get().lower()
-        shown = 0
-        for item in self.palette_items:
-            label = nice(item)
-            if text and text not in label.lower() and text not in item:
-                continue
-            self.palette.insert("", "end", iid=item, text=" " + label, image=icon(item))
-            shown += 1
-            if shown >= 150 and not text:
-                break
+        if text:
+            items = [i for _, _, tab in self.tabs for i in tab if text in nice(i).lower() or text in i]
+            items = list(dict.fromkeys(items))
+            self.tab_title.config(text=f"Search: {len(items)} found")
+        else:
+            name, _, items = self.tabs[self.tab]
+            self.tab_title.config(text=name)
+        self.palette.delete("all")
+        self.shown = items
+        for n, item in enumerate(items):
+            x = 2 + (n % PALETTE_COLUMNS) * CELL
+            y = 2 + (n // PALETTE_COLUMNS) * CELL
+            self.palette.create_rectangle(x, y, x + CELL - 2, y + CELL - 2, fill="#8b8b8b", outline="#ffffff")
+            self.palette.create_image(x + CELL // 2 - 1, y + CELL // 2 - 1, image=icon(item))
+        rows = (len(items) + PALETTE_COLUMNS - 1) // PALETTE_COLUMNS
+        self.palette.configure(scrollregion=(0, 0, PALETTE_COLUMNS * CELL + 4, rows * CELL + 4))
+        self.palette.yview_moveto(0)
+
+    def palette_item(self, event):
+        x = int(self.palette.canvasx(event.x)) - 2
+        y = int(self.palette.canvasy(event.y)) - 2
+        if x < 0 or y < 0 or x >= PALETTE_COLUMNS * CELL:
+            return None
+        n = (y // CELL) * PALETTE_COLUMNS + x // CELL
+        return self.shown[n] if n < len(self.shown) else None
+
+    def palette_motion(self, event):
+        item = self.palette_item(event)
+        self.palette_hover.config(text=f"{nice(item)}  ({item})" if item else "")
+
+    def palette_click(self, event):
+        item = self.palette_item(event)
+        if item:
+            self.hold(item)
 
     def ask_to_keep(self):
         if self.dirty and self.current:
@@ -382,11 +508,6 @@ class Editor(tk.Tk):
     def draw(self):
         for i, cell in enumerate(self.cells):
             cell.config(image=icon(self.grid_items[i]) if self.grid_items[i] else self.blank())
-
-    def pick(self):
-        selection = self.palette.selection()
-        if selection:
-            self.hold(selection[0])
 
     def hold(self, item):
         self.held = item
