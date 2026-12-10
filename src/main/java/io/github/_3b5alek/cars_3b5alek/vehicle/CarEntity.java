@@ -254,6 +254,11 @@ public class CarEntity extends VehicleEntity implements Fueled {
         return this.position().distanceTo(from);
     }
 
+    @Override
+    public int fuelCapacity() {
+        return FuelStatsLoader.current().capacity(this.getBuild());
+    }
+
     /** Pours fuel in; returns how much fitted. */
     public int addFuel(int offered) {
         FuelStats stats = FuelStatsLoader.current();
@@ -807,7 +812,29 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
     }
 
-    /** G: hitch the trailer whose pin is at the back of the truck, or let go of the one pulled. */
+    /** The nearest free trailer whose pin is behind this truck and within reach of its hitch, or null. */
+    public @org.jspecify.annotations.Nullable TankTrailerEntity trailerInReach() {
+        if (!canTow() || trailer() != null) {
+            return null;
+        }
+        Vec3 hitch = hitch();
+        Vec3 forward = Vec3.directionFromRotation(0, this.getYRot());
+        TankTrailerEntity best = null;
+        double bestDistance = TankTrailerEntity.HITCH_REACH * TankTrailerEntity.HITCH_REACH;
+        for (TankTrailerEntity trailer : this.level().getEntitiesOfClass(TankTrailerEntity.class,
+                new AABB(hitch, hitch).inflate(10, 3, 10))) {
+            Vec3 pin = trailer.pin();
+            double distance = pin.distanceToSqr(hitch.x, pin.y, hitch.z);
+            boolean behind = (pin.x - this.getX()) * forward.x + (pin.z - this.getZ()) * forward.z < 0;
+            if (!trailer.isHitched() && behind && Math.abs(pin.y - hitch.y) < 1.5 && distance < bestDistance) {
+                best = trailer;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /** G: hitch the trailer whose pin is near the back of the truck, or let go of the one pulled. */
     void toggleHitch(Player driver) {
         if (!canTow()) {
             driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".cannot_tow"));
@@ -819,17 +846,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
             return;
         }
         Vec3 hitch = hitch();
-        TankTrailerEntity best = null;
-        double bestDistance = TankTrailerEntity.HITCH_REACH * TankTrailerEntity.HITCH_REACH;
-        for (TankTrailerEntity trailer : this.level().getEntitiesOfClass(TankTrailerEntity.class,
-                new AABB(hitch, hitch).inflate(8, 3, 8))) {
-            Vec3 pin = trailer.pin();
-            double distance = pin.distanceToSqr(hitch.x, pin.y, hitch.z);
-            if (!trailer.isHitched() && Math.abs(pin.y - hitch.y) < 1.5 && distance < bestDistance) {
-                best = trailer;
-                bestDistance = distance;
-            }
-        }
+        TankTrailerEntity best = trailerInReach();
         if (best == null) {
             driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".none_near"));
             return;

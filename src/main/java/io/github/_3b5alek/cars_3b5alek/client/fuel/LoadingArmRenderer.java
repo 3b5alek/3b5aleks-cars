@@ -34,7 +34,8 @@ public class LoadingArmRenderer implements BlockEntityRenderer<LoadingArmBlockEn
     public void extractRenderState(LoadingArmBlockEntity arm, State state, float partialTicks, Vec3 cameraPosition,
             ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderState.extractBase(arm, state, breakProgress);
-        state.yRot = arm.getBlockState().getValue(MachineBlock.FACING).toYRot();
+        float front = arm.getBlockState().getValue(MachineBlock.FACING).toYRot();
+        state.yRot = arm.getLevel() == null ? front : LoadingArmBlockEntity.aim(arm.getLevel(), arm.getBlockPos(), front);
     }
 
     @Override
@@ -49,6 +50,6 @@ public class LoadingArmRenderer implements BlockEntityRenderer<LoadingArmBlockEn
     /** The arm reaches well out of the block and up. */
     @Override
     public AABB getRenderBoundingBox(LoadingArmBlockEntity arm) {
-        return new AABB(arm.getBlockPos()).inflate(2.5, 0, 2.5).expandTowards(0, 4, 0);
+        return new AABB(arm.getBlockPos()).inflate(3.0, 0, 3.0).expandTowards(0, 4, 0);
     }
 }

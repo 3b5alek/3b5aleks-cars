@@ -96,23 +96,56 @@ public class LoadingArmBlockEntity extends BlockEntity implements MenuProvider {
         return mode == FILL ? inlet : outlet;
     }
 
-    /** Where the hose comes down, for finding the trailer under it. */
-    public Vec3 hose() {
-        Direction front = front();
-        return Vec3.atBottomCenterOf(worldPosition).add(front.getStepX() * HOSE_AHEAD, 0, front.getStepZ() * HOSE_AHEAD);
+    /** The arm swings round to a trailer parked on any side, as long as the hose comes down over its tank. */
+    public static final double ARM_NEAREST = 0.9;
+    public static final double ARM_FURTHEST = 3.0;
+    /** The tank runs this far either way of the trailer's middle, in blocks. */
+    private static final double TANK_HALF = 3.0;
+
+    /** The point on the trailer's tank line nearest the post, or null if the arm cannot swing over it. */
+    static @Nullable Vec3 spot(TankTrailerEntity trailer, Vec3 post) {
+        Vec3 along = TankTrailerEntity.ahead(trailer.getYRot());
+        Vec3 middle = trailer.position();
+        double t = Math.clamp((post.x - middle.x) * along.x + (post.z - middle.z) * along.z, -TANK_HALF, TANK_HALF);
+        Vec3 spot = middle.add(along.scale(t));
+        double distance = Math.hypot(spot.x - post.x, spot.z - post.z);
+        boolean level = Math.abs(trailer.getY() - post.y) < 1.5;
+        return level && distance >= ARM_NEAREST && distance <= ARM_FURTHEST ? spot : null;
     }
 
-    private @Nullable TankTrailerEntity findTrailer(Level level) {
-        Vec3 hose = hose();
-        List<TankTrailerEntity> found = level.getEntitiesOfClass(TankTrailerEntity.class,
-                new AABB(hose.x - 4, hose.y - 1.5, hose.z - 4, hose.x + 4, hose.y + 3, hose.z + 4),
-                trailer -> trailer.reach().inflate(0.4, 0, 0.4).contains(hose.x, trailer.getY() + 1, hose.z));
-        return found.isEmpty() ? null : found.getFirst();
+    /** The trailer the arm reaches best (the hose nearest the middle of the tank), or null. */
+    public static @Nullable TankTrailerEntity findTrailer(Level level, BlockPos pos) {
+        Vec3 post = Vec3.atBottomCenterOf(pos);
+        TankTrailerEntity best = null;
+        double bestMiss = Double.MAX_VALUE;
+        for (TankTrailerEntity found : level.getEntitiesOfClass(TankTrailerEntity.class, new AABB(pos).inflate(7, 2, 7))) {
+            Vec3 spot = spot(found, post);
+            if (spot != null) {
+                double miss = Math.abs(Math.hypot(spot.x - post.x, spot.z - post.z) - HOSE_AHEAD);
+                if (miss < bestMiss) {
+                    best = found;
+                    bestMiss = miss;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Which way the arm points (a heading, as the cars'): at the trailer it reaches, else its front. */
+    public static float aim(Level level, BlockPos pos, float front) {
+        TankTrailerEntity trailer = findTrailer(level, pos);
+        if (trailer == null) {
+            return front;
+        }
+        Vec3 spot = spot(trailer, Vec3.atBottomCenterOf(pos));
+        double dx = spot.x - (pos.getX() + 0.5);
+        double dz = spot.z - (pos.getZ() + 0.5);
+        return (float) Math.toDegrees(Math.atan2(-dx, dz));
     }
 
     void tick(Level level, BlockPos pos) {
         if (trailer == null || trailer.isRemoved() || level.getGameTime() % 10 == 0) {
-            trailer = findTrailer(level);
+            trailer = findTrailer(level, pos);
         }
         int goal = TankTrailerEntity.CAPACITY / 100 * share;
         int before = state;

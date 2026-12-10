@@ -14,6 +14,9 @@ public interface Fueled {
 
     int getFuelPercent();
 
+    /** How much a full tank holds, in the same units as addFuel. */
+    int fuelCapacity();
+
     /** How far the vehicle is from a hose at this point. */
     double distanceFromHose(Vec3 from);
 }

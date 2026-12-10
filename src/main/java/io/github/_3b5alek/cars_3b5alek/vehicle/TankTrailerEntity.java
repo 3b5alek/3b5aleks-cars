@@ -53,8 +53,10 @@ public class TankTrailerEntity extends Entity implements MenuProvider {
     /** From the trailer's middle, in blocks: the pin forward, the middle of the axles back. */
     private static final double PIN_AHEAD = (52.5 - 8.5) / 16;
     private static final double AXLES_BEHIND = (83 - 52.5) / 16;
-    /** How close the pin must be to a truck's hitch for G to hitch it, in blocks. */
-    public static final double HITCH_REACH = 1.6;
+    /** How close the pin must be to a truck's hitch for G to hitch it, in blocks. Further than that, it is pulled in. */
+    public static final double HITCH_REACH = 5.0;
+    /** Each tick the gap left at hitching shrinks to this share of itself, so the trailer slides onto the hitch. */
+    private static final double REEL = 0.85;
     /** Solid boxes along the trailer, like a car's (see CarFootprint). */
     static final int BOXES = 4;
     static final double SIDE = WIDTH * 1.05 / 16 * 0.92;
@@ -74,6 +76,9 @@ public class TankTrailerEntity extends Entity implements MenuProvider {
     private double lastZ;
     private float lastYaw;
     private long followedAt = -1;
+    /** The truck it was last hitched to (entity id) and what is left of the gap from the pin to the hitch. */
+    private int reelFor = -1;
+    private Vec3 reel = Vec3.ZERO;
 
     public TankTrailerEntity(EntityType<? extends TankTrailerEntity> type, Level level) {
         super(type, level);
@@ -126,6 +131,7 @@ public class TankTrailerEntity extends Entity implements MenuProvider {
         this.truckId = truck == null ? null : truck.getUUID();
         this.entityData.set(DATA_TRUCK, truck == null ? -1 : truck.getId());
         if (truck == null) {
+            this.reelFor = -1;
             this.setDeltaMovement(Vec3.ZERO);
         }
     }
@@ -150,7 +156,7 @@ public class TankTrailerEntity extends Entity implements MenuProvider {
     }
 
     /** One block along the way a heading points (yaw 0 is +Z, as for the cars). */
-    static Vec3 ahead(float yRot) {
+    public static Vec3 ahead(float yRot) {
         double angle = Math.toRadians(yRot);
         return new Vec3(-Math.sin(angle), 0, Math.cos(angle));
     }
@@ -160,6 +166,14 @@ public class TankTrailerEntity extends Entity implements MenuProvider {
      * drags behind: the axles stay on the line from where they were to the hitch.
      */
     void follow(CarEntity truck, Vec3 hitch) {
+        // Just hitched from a little way off: start from where the pin is and slide onto the hitch.
+        if (truck.getId() != this.reelFor || this.level().getGameTime() - this.followedAt > 2) {
+            this.reelFor = truck.getId();
+            Vec3 pin = pin();
+            this.reel = new Vec3(pin.x - hitch.x, 0, pin.z - hitch.z);
+        }
+        hitch = hitch.add(this.reel);
+        this.reel = this.reel.lengthSqr() < 1.0E-4 ? Vec3.ZERO : this.reel.scale(REEL);
         Vec3 axles = this.position().subtract(ahead(this.getYRot()).scale(AXLES_BEHIND));
         Vec3 towards = new Vec3(hitch.x - axles.x, 0, hitch.z - axles.z);
         float yaw = towards.lengthSqr() < 1.0E-6 ? this.getYRot()
