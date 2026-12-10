@@ -39,3 +39,6 @@ run-server/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Release builds (shared by hand, not kept in git) ###
+release/
