@@ -587,8 +587,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
         countFall(height - this.getY());
         Vec3 now = this.getDeltaMovement();
-        this.setDeltaMovement(allowed.x == wanted.x ? now.x : 0, supported ? 0 : now.y,
-                allowed.z == wanted.z ? now.z : 0);
+        double kept = allowed.y - Math.max(wanted.y, 0) > 0.6 ? AFTER_BIG_STEP : 1;
+        this.setDeltaMovement(allowed.x == wanted.x ? now.x * kept : 0, supported ? 0 : now.y,
+                allowed.z == wanted.z ? now.z * kept : 0);
     }
 
     /** Adds up a drop and judges it on landing. Teleports are not counted, as they do not move the car this way. */
@@ -719,11 +720,14 @@ public class CarEntity extends VehicleEntity implements Fueled {
         return 0.08;
     }
 
-    /** High enough for road layers and slabs, not for a full block. */
+    /** High enough for road layers and slabs; off-road wheels climb one full block, never two. */
     @Override
     public float maxUpStep() {
-        return 0.6F;
+        return this.getBuild().wheels() == CarBuild.OFFROAD ? 1.0F : 0.6F;
     }
+
+    /** What is left of the speed after climbing a full block, so a staircase of blocks is slow going. */
+    private static final double AFTER_BIG_STEP = 0.55;
 
     /** A click on one of the boxes: the rearmost pair is the boot, if the car has one. */
     InteractionResult interactPart(int row, Player player, InteractionHand hand, Vec3 location) {
