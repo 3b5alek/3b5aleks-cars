@@ -95,6 +95,11 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("fuel_pipe", ModBlocks.FUEL_PIPE);
     public static final DeferredItem<BlockItem> FUEL_STATION =
             ITEMS.registerSimpleBlockItem("fuel_station", ModBlocks.FUEL_STATION);
+    public static final DeferredItem<BlockItem> LOADING_ARM =
+            ITEMS.registerSimpleBlockItem("loading_arm", ModBlocks.LOADING_ARM);
+    public static final DeferredItem<io.github._3b5alek.cars_3b5alek.vehicle.TankTrailerItem> TANK_TRAILER =
+            ITEMS.registerItem("tank_trailer", io.github._3b5alek.cars_3b5alek.vehicle.TankTrailerItem::new,
+                    properties -> properties.stacksTo(1));
 
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));

@@ -70,7 +70,7 @@ public class GarageBlockEntity extends BlockEntity {
 
     /** Whether a body fits on this floor. Lengths and widths are in sixteenths of a block. */
     public boolean takes(CarBody body) {
-        return body.length <= 90 && body.width <= 48;
+        return body.length <= 92 && body.width <= 48;
     }
 
     /** Call after changing the Assembly: brings the slots up to date, then saves and shows it. */

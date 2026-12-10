@@ -23,5 +23,7 @@ public final class FluidCapabilities {
                 (tank, side) -> tank.handler(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.FUEL_STATION.get(),
                 (station, side) -> station.handler(side));
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.LOADING_ARM.get(),
+                (arm, side) -> arm.handler(side));
     }
 }

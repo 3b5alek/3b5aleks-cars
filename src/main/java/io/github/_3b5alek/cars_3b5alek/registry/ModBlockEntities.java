@@ -35,6 +35,11 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("fuel_station",
                     () -> new BlockEntityType<>(FuelStationBlockEntity::new, ModBlocks.FUEL_STATION.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>,
+            BlockEntityType<io.github._3b5alek.cars_3b5alek.fuel.LoadingArmBlockEntity>> LOADING_ARM =
+            BLOCK_ENTITIES.register("loading_arm", () -> new BlockEntityType<>(
+                    io.github._3b5alek.cars_3b5alek.fuel.LoadingArmBlockEntity::new, ModBlocks.LOADING_ARM.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RoadSignBlockEntity>> ROAD_SIGN =
             BLOCK_ENTITIES.register("road_sign",
                     () -> new BlockEntityType<>(RoadSignBlockEntity::new, ModBlocks.ROAD_SIGN.get()));

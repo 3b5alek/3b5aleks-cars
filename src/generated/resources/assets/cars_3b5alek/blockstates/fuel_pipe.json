@@ -32,6 +32,158 @@
     {
       "apply": {
         "model": "cars_3b5alek:block/fuel_pipe_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_1",
+        "y": 180
+      },
+      "when": {
+        "flow": "1",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_2",
+        "y": 180
+      },
+      "when": {
+        "flow": "2",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_3",
+        "y": 180
+      },
+      "when": {
+        "flow": "3",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_arm",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_1",
+        "x": 270
+      },
+      "when": {
+        "flow": "1",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_2",
+        "x": 270
+      },
+      "when": {
+        "flow": "2",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_3",
+        "x": 270
+      },
+      "when": {
+        "flow": "3",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_arm"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_1"
+      },
+      "when": {
+        "flow": "1",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_2"
+      },
+      "when": {
+        "flow": "2",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_3"
+      },
+      "when": {
+        "flow": "3",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_arm",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_1",
+        "y": 270
+      },
+      "when": {
+        "flow": "1",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_2",
+        "y": 270
+      },
+      "when": {
+        "flow": "2",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_3",
+        "y": 270
+      },
+      "when": {
+        "flow": "3",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "cars_3b5alek:block/fuel_pipe_arm",
         "x": 90
       },
       "when": {
@@ -105,158 +257,6 @@
       "when": {
         "east": "true",
         "flow": "3"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_arm"
-      },
-      "when": {
-        "north": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_1"
-      },
-      "when": {
-        "flow": "1",
-        "north": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_2"
-      },
-      "when": {
-        "flow": "2",
-        "north": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_3"
-      },
-      "when": {
-        "flow": "3",
-        "north": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "x": 270
-      },
-      "when": {
-        "up": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_1",
-        "x": 270
-      },
-      "when": {
-        "flow": "1",
-        "up": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_2",
-        "x": 270
-      },
-      "when": {
-        "flow": "2",
-        "up": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_3",
-        "x": 270
-      },
-      "when": {
-        "flow": "3",
-        "up": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "y": 270
-      },
-      "when": {
-        "west": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_1",
-        "y": 270
-      },
-      "when": {
-        "flow": "1",
-        "west": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_2",
-        "y": 270
-      },
-      "when": {
-        "flow": "2",
-        "west": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_3",
-        "y": 270
-      },
-      "when": {
-        "flow": "3",
-        "west": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_arm",
-        "y": 180
-      },
-      "when": {
-        "south": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_1",
-        "y": 180
-      },
-      "when": {
-        "flow": "1",
-        "south": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_2",
-        "y": 180
-      },
-      "when": {
-        "flow": "2",
-        "south": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "cars_3b5alek:block/fuel_pipe_flow_arm_3",
-        "y": 180
-      },
-      "when": {
-        "flow": "3",
-        "south": "true"
       }
     }
   ]

@@ -26,6 +26,14 @@ public final class FuelClient {
         event.register(ModMenus.FLUID_PUMP.get(), FluidPumpScreen::new);
         event.register(ModMenus.STORAGE_TANK.get(), StorageTankScreen::new);
         event.register(ModMenus.FUEL_STATION.get(), FuelStationScreen::new);
+        event.register(ModMenus.LOADING_ARM.get(), LoadingArmScreen::new);
+        event.register(ModMenus.TANK_TRAILER.get(), TankTrailerScreen::new);
+    }
+
+    @SubscribeEvent
+    static void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities.LOADING_ARM.get(),
+                LoadingArmRenderer::new);
     }
 
     @SubscribeEvent

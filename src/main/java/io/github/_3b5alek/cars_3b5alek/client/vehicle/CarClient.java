@@ -114,5 +114,6 @@ public final class CarClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CAR.get(), CarRenderer::new);
+        event.registerEntityRenderer(ModEntities.TANK_TRAILER.get(), TankTrailerRenderer::new);
     }
 }

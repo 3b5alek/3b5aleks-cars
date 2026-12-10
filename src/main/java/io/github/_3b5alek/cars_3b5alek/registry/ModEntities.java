@@ -22,6 +22,15 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .updateInterval(1));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github._3b5alek.cars_3b5alek.vehicle.TankTrailerEntity>>
+            TANK_TRAILER = ENTITIES.registerEntityType("tank_trailer",
+                    io.github._3b5alek.cars_3b5alek.vehicle.TankTrailerEntity::new, MobCategory.MISC, builder -> builder
+                    // Only the middle; TrailerPart boxes cover the rest.
+                    .sized(1.4F, 1.0F)
+                    .noLootTable()
+                    .clientTrackingRange(10)
+                    .updateInterval(1));
+
     private ModEntities() {
     }
 }

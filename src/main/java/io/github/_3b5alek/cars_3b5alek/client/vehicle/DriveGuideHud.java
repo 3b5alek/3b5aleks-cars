@@ -37,11 +37,16 @@ public final class DriveGuideHud {
         }
         var options = minecraft.options;
         // The driver sees the driving keys; a passenger only what a passenger can do.
-        Object[][] rows = car.getDriver() == minecraft.player ? new Object[][] {
+        Object[][] rows = car.getDriver() == minecraft.player ? (car.canTow() ? new Object[][] {
+            {options.keyUp, "go"}, {options.keyJump, "brake"}, {options.keyDown, "reverse"}, {options.keyLeft, "left"},
+            {options.keyRight, "right"}, {CarKeys.LIGHTS, car.isLightsOn() ? "lights_off" : "lights_on"},
+            {CarKeys.HITCH, car.trailer() != null ? "unhitch" : "hitch"},
+            {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
+        } : new Object[][] {
             {options.keyUp, "go"}, {options.keyJump, "brake"}, {options.keyDown, "reverse"}, {options.keyLeft, "left"},
             {options.keyRight, "right"}, {CarKeys.LIGHTS, car.isLightsOn() ? "lights_off" : "lights_on"},
             {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
-        } : new Object[][] {
+        }) : new Object[][] {
             {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
         };
         graphics.pose().pushMatrix();

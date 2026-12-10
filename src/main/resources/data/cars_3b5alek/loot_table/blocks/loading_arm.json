@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "cars_3b5alek:blocks/loading_arm",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cars_3b5alek:loading_arm"
+        }
+      ]
+    }
+  ]
+}

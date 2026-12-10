@@ -24,7 +24,7 @@ MOD = "cars_3b5alek:"
 PALETTE = [(58, 58, 64), (140, 144, 154), (210, 214, 222), (30, 30, 34), (184, 40, 36), (226, 180, 54),
            (70, 126, 84), (236, 240, 246), (120, 220, 140), (240, 120, 30), (60, 110, 190), (28, 24, 34),
            (110, 90, 150), (160, 165, 175), (140, 30, 28), (170, 205, 225)]
-BLOCKS = ("fluid_pump", "fuel_refinery", "fuel_pipe", "storage_tank", "tank_valve", "fuel_station")
+BLOCKS = ("fluid_pump", "fuel_refinery", "fuel_pipe", "storage_tank", "tank_valve", "fuel_station", "loading_arm")
 
 
 def nearest(colour):
@@ -66,6 +66,10 @@ def shapes():
     for level in range(5):
         out[f"fuel_station_{level}"] = boxes_of(design.station_lower(level))
     out["fuel_station_top"] = boxes_of(design.station_upper())
+    # The loading arm's block: base, the foot of the post, a red valve wheel in front, the pipe inlet at the back.
+    # Its upper part, which reaches over the trailer, is drawn by tools/export-trailer.py.
+    out["loading_arm"] = [(0, 0, 0, 0, 16, 3, 16), (5, 0, 3, 0, 16, 1, 2), (5, 5, 3, 6, 6, 13, 6),
+                          (4, 4, 9, 5, 8, 1, 1), (4, 7, 7, 5, 2, 5, 1), (1, 6, 4, 12, 4, 4, 4)]
     out["fuel_pipe_core"] = [(1, 5, 5, 5, 6, 6, 6)]
     out["fuel_pipe_arm"] = [(1, 5, 5, 0, 6, 6, 5), (2, 4, 4, 1, 8, 8, 1)]
     return out
@@ -162,8 +166,14 @@ def main():
         "fuel_pipe": [iron, iron, iron],
         "fuel_station": [plate, plate, wiring, "minecraft:bucket", "minecraft:red_dye", iron, iron],
         "empty_can": [iron, iron, iron, "minecraft:green_dye"],
+        "loading_arm": [plate, plate, plate, MOD + "fuel_pipe", MOD + "fuel_pipe", "minecraft:bucket", iron, iron,
+                        "minecraft:yellow_dye"],
+        "tank_trailer": [MOD + "storage_tank", MOD + "storage_tank", plate, plate, plate, plate, MOD + "basic_wheel",
+                         MOD + "basic_wheel", iron],
     }
     for name, ingredients in recipes.items():
+        if (DATA / f"recipe/{name}.json").exists():
+            continue  # laid out by hand in tools/recipe-editor.py, or already made
         write(DATA / f"recipe/{name}.json", {
             "type": "minecraft:crafting_shapeless", "category": "equipment", "ingredients": ingredients,
             "result": {"id": MOD + name, **({"count": {"empty_can": 2, "fuel_pipe": 6}[name]}

@@ -96,6 +96,13 @@ public class CarEntity extends VehicleEntity implements Fueled {
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_FUEL_PERCENT =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    /** The entity id of the trailer this truck pulls, or -1. */
+    private static final EntityDataAccessor<Integer> DATA_TRAILER =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    /** Where the fifth wheel is on the semi tractor's drawing, in sixteenths from the nose. */
+    private static final int HITCH_Z = 70;
+    /** Saved: the trailer this truck pulls, to find it again after loading. */
+    private java.util.@org.jspecify.annotations.Nullable UUID trailerId;
     private static final EntityDataAccessor<Boolean> DATA_LIGHTS =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_DOORS =
@@ -227,6 +234,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         entityData.define(DATA_DOORS, false);
         entityData.define(DATA_SEATS, "");
         entityData.define(DATA_FUEL_PERCENT, 100);
+        entityData.define(DATA_TRAILER, -1);
     }
 
     /** Fuel burnt but not yet taken off the tank, as use per tick is rarely a whole number. */
@@ -317,6 +325,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
             shineHeadlights(this.level());
         }
         placeParts();
+        pullTrailer();
         if (this.level().isClientSide()) {
             this.tiltBefore = this.tilt;
             this.tilt = this.tilt.towards(wantedTilt(), 0.35F);
@@ -758,6 +767,104 @@ public class CarEntity extends VehicleEntity implements Fueled {
                 Component.translatable("car." + CarsMod.MODID + ".storage")));
     }
 
+    // ---- Towing ----
+
+    /** Only the semi tractor pulls a trailer. */
+    public boolean canTow() {
+        return this.getBuild().body() == CarBody.SEMI_TRACTOR;
+    }
+
+    /** The point the trailer's pin rests on: the fifth wheel over the back axles. */
+    public Vec3 hitch() {
+        double behind = (HITCH_Z - this.getBuild().body().length / 2.0) / 16;
+        return this.position().subtract(Vec3.directionFromRotation(0, this.getYRot()).scale(behind));
+    }
+
+    /** The trailer this truck pulls, if it is loaded. */
+    public @org.jspecify.annotations.Nullable TankTrailerEntity trailer() {
+        int id = this.entityData.get(DATA_TRAILER);
+        return id >= 0 && this.level().getEntity(id) instanceof TankTrailerEntity trailer && !trailer.isRemoved()
+                ? trailer : null;
+    }
+
+    /** Finds the saved trailer again once both are loaded, then sets it behind the truck. */
+    private void pullTrailer() {
+        TankTrailerEntity trailer = trailer();
+        if (this.level() instanceof ServerLevel level) {
+            if (trailer == null && this.trailerId != null) {
+                if (level.getEntity(this.trailerId) instanceof TankTrailerEntity found && !found.isRemoved()) {
+                    trailer = found;
+                    this.entityData.set(DATA_TRAILER, found.getId());
+                    found.setTruck(this);
+                } else if (this.entityData.get(DATA_TRAILER) >= 0) {
+                    // It was there and has gone (picked up, or destroyed).
+                    dropTrailer();
+                }
+            }
+        }
+        if (trailer != null) {
+            trailer.follow(this, hitch());
+        }
+    }
+
+    /** G: hitch the trailer whose pin is at the back of the truck, or let go of the one pulled. */
+    void toggleHitch(Player driver) {
+        if (!canTow()) {
+            driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".cannot_tow"));
+            return;
+        }
+        if (this.trailerId != null) {
+            dropTrailer();
+            driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".unhitched"));
+            return;
+        }
+        Vec3 hitch = hitch();
+        TankTrailerEntity best = null;
+        double bestDistance = TankTrailerEntity.HITCH_REACH * TankTrailerEntity.HITCH_REACH;
+        for (TankTrailerEntity trailer : this.level().getEntitiesOfClass(TankTrailerEntity.class,
+                new AABB(hitch, hitch).inflate(8, 3, 8))) {
+            Vec3 pin = trailer.pin();
+            double distance = pin.distanceToSqr(hitch.x, pin.y, hitch.z);
+            if (!trailer.isHitched() && Math.abs(pin.y - hitch.y) < 1.5 && distance < bestDistance) {
+                best = trailer;
+                bestDistance = distance;
+            }
+        }
+        if (best == null) {
+            driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".none_near"));
+            return;
+        }
+        this.trailerId = best.getUUID();
+        this.entityData.set(DATA_TRAILER, best.getId());
+        best.setTruck(this);
+        best.follow(this, hitch);
+        driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".hitched"));
+    }
+
+    /** Lets go of the trailer: it stays where it is, on its legs. */
+    void dropTrailer() {
+        TankTrailerEntity trailer = trailer();
+        if (trailer == null && this.trailerId != null && this.level() instanceof ServerLevel level
+                && level.getEntity(this.trailerId) instanceof TankTrailerEntity found) {
+            trailer = found;
+        }
+        this.trailerId = null;
+        this.entityData.set(DATA_TRAILER, -1);
+        if (trailer != null) {
+            trailer.setTruck(null);
+        }
+    }
+
+    /** The truck and its own trailer overlap at the hitch: they must not stop each other. */
+    @Override
+    public boolean canCollideWith(Entity other) {
+        Entity whole = other instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent() : other;
+        if (whole instanceof TankTrailerEntity trailer && trailer.truck() == this) {
+            return false;
+        }
+        return super.canCollideWith(other);
+    }
+
     /** Whatever removes the car for good (breaking, creative, /kill), the boot is emptied onto the ground. */
     @Override
     public void remove(Entity.RemovalReason reason) {
@@ -771,6 +878,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
             beams.clear();
         }
         if (!this.level().isClientSide() && reason.shouldDestroy()) {
+            dropTrailer();
             Containers.dropContents(this.level(), this, this.storage);
         }
         super.remove(reason);
@@ -1139,6 +1247,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         this.setExtras(new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", "")));
         this.storage.clearContent();
         ContainerHelper.loadAllItems(input, this.storage.getItems());
+        this.trailerId = input.read("Trailer", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         placeParts();
     }
 
@@ -1148,5 +1257,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
         output.putInt("Fuel", this.fuel);
         output.putString("Plate", this.getPlate());
         ContainerHelper.saveAllItems(output, this.storage.getItems(), false);
+        if (this.trailerId != null) {
+            output.store("Trailer", net.minecraft.core.UUIDUtil.CODEC, this.trailerId);
+        }
     }
 }

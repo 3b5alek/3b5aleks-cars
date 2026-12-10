@@ -114,6 +114,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.ROAD_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.CAR.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.TANK_TRAILER.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
         blockModels.createNonTemplateModelBlock(ModBlocks.OIL.get(), Blocks.WATER);
         blockModels.createParticleOnlyBlock(ModBlocks.HEADLIGHT.get(), Blocks.GLASS);
@@ -125,6 +126,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.FUEL_BUCKET.get(), ModelTemplates.FLAT_ITEM);
         machine(blockModels, ModBlocks.FLUID_PUMP.get(), "fluid_pump");
         machine(blockModels, ModBlocks.FUEL_REFINERY.get(), "fuel_refinery");
+        machine(blockModels, ModBlocks.LOADING_ARM.get(), "loading_arm");
         Block tankBlock = ModBlocks.STORAGE_TANK.get();
         blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(tankBlock,
                 BlockModelGenerators.plainVariant(id("block/storage_tank"))));

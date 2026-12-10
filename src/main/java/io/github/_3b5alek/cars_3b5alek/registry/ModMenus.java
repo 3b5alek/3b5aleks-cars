@@ -33,6 +33,13 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<FuelStationMenu>> FUEL_STATION =
             MENUS.register("fuel_station", () -> new MenuType<>(FuelStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<io.github._3b5alek.cars_3b5alek.fuel.LoadingArmMenu>>
+            LOADING_ARM = MENUS.register("loading_arm", () -> new MenuType<>(
+                    io.github._3b5alek.cars_3b5alek.fuel.LoadingArmMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<io.github._3b5alek.cars_3b5alek.vehicle.TankTrailerMenu>>
+            TANK_TRAILER = MENUS.register("tank_trailer", () -> new MenuType<>(
+                    io.github._3b5alek.cars_3b5alek.vehicle.TankTrailerMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     public static final DeferredHolder<MenuType<?>, MenuType<CarMenu>> CAR =
             MENUS.register("car", () -> IMenuTypeExtension.create((id, inventory, buf) -> new CarMenu(id, inventory, buf)));
 

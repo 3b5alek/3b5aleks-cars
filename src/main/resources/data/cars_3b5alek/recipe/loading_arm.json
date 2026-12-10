@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:steel_plate",
+    "cars_3b5alek:fuel_pipe",
+    "cars_3b5alek:fuel_pipe",
+    "minecraft:bucket",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:yellow_dye"
+  ],
+  "result": {
+    "id": "cars_3b5alek:loading_arm"
+  }
+}

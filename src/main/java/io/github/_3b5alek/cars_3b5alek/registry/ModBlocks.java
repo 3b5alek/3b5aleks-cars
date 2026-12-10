@@ -62,6 +62,9 @@ public final class ModBlocks {
             BLOCKS.registerBlock("tank_valve", TankValveBlock::new, ModBlocks::machineProperties);
     public static final DeferredBlock<FuelPipeBlock> FUEL_PIPE =
             BLOCKS.registerBlock("fuel_pipe", FuelPipeBlock::new, ModBlocks::machineProperties);
+    public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.fuel.LoadingArmBlock> LOADING_ARM =
+            BLOCKS.registerBlock("loading_arm", io.github._3b5alek.cars_3b5alek.fuel.LoadingArmBlock::new,
+                    ModBlocks::machineProperties);
     public static final DeferredBlock<FuelStationBlock> FUEL_STATION =
             BLOCKS.registerBlock("fuel_station", FuelStationBlock::new, ModBlocks::machineProperties);
 

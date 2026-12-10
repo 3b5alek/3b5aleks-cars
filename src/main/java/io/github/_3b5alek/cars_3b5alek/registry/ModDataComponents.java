@@ -44,6 +44,11 @@ public final class ModDataComponents {
 
     /** What a road sign shows. */
     /** The station a fuel nozzle was taken from. */
+    /** Millibuckets of fuel in a tank trailer picked up as an item. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TRAILER_FUEL =
+            COMPONENTS.registerComponentType("trailer_fuel", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.INT)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.core.BlockPos>> NOZZLE_STATION =
             COMPONENTS.registerComponentType("nozzle_station", builder -> builder
                     .persistent(net.minecraft.core.BlockPos.CODEC)
