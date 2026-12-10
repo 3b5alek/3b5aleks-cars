@@ -84,6 +84,15 @@ public class CurbBlock extends Block {
     }
 
     /**
+     * A curb never hides the faces of the blocks around it: it is only a thin strip. (Without this, the plain box
+     * of a corner curb made the game skip drawing the sidewalk's top under it, leaving a hole.)
+     */
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    /**
      * The outline and the box you aim at. A slanted corner made of upright boxes would show a staircase of lines,
      * so a corner shows one plain box around it instead; what you bump into stays the stepped shape above.
      */

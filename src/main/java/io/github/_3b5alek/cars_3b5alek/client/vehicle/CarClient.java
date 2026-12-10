@@ -22,19 +22,68 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 /** Hooks up how the car looks and is seen. Client only: a dedicated server has no models. */
 @EventBusSubscriber(modid = CarsMod.MODID, value = Dist.CLIENT)
 public final class CarClient {
-    /** Blocks between the camera and the driver in third person. Vanilla's 4 is cramped for a car. */
-    private static final float THIRD_PERSON_DISTANCE = 7.0F;
+    /** Ticks without moving the mouse before the camera settles back behind the vehicle. */
+    private static final int SETTLE_AFTER = 30;
+    /** How far down the settled camera looks, in degrees. */
+    private static final float SETTLED_PITCH = 12;
+
+    /** The view the player had before getting in, given back when they get out. */
+    private static net.minecraft.client.@org.jspecify.annotations.Nullable CameraType before;
+    private static float lastLook;
+    private static int stillFor;
 
     private CarClient() {
     }
 
-    /** F5 switches views as usual and first person stays the default; this only moves the camera back. */
+    /** The camera stands back by the vehicle's size: close behind a bike, further from a long car. */
     @SubscribeEvent
     static void cameraDistance(CalculateDetachedCameraDistanceEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && player.getVehicle() instanceof CarEntity) {
-            event.setDistance(Math.max(event.getDistance(), THIRD_PERSON_DISTANCE));
+        if (player != null && player.getVehicle() instanceof CarEntity car) {
+            float length = car.getBuild().body().length / 16.0F;
+            event.setDistance(Math.clamp(2.2F + length * 1.0F, 4.0F, 10.0F));
         }
+    }
+
+    /**
+     * Vehicles are driven in third person only. Getting in switches to the view from behind (the old view comes
+     * back on getting out); F5 then swaps between behind and in front, never first person. When the mouse has
+     * been left alone for a moment while moving, the camera eases back behind the vehicle.
+     */
+    @SubscribeEvent
+    static void thirdPerson(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft game = Minecraft.getInstance();
+        LocalPlayer player = game.player;
+        boolean riding = player != null && player.getVehicle() instanceof CarEntity;
+        if (!riding) {
+            if (before != null) {
+                game.options.setCameraType(before);
+                before = null;
+            }
+            return;
+        }
+        CarEntity car = (CarEntity) player.getVehicle();
+        if (before == null) {
+            before = game.options.getCameraType();
+            game.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            lastLook = net.minecraft.util.Mth.wrapDegrees(player.getYRot() - car.getYRot());
+            stillFor = 0;
+        }
+        if (game.options.getCameraType().isFirstPerson()) {
+            game.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        }
+        // The look relative to the vehicle: it changes only when the mouse moves, as the vehicle turns its riders.
+        float look = net.minecraft.util.Mth.wrapDegrees(player.getYRot() - car.getYRot());
+        stillFor = Math.abs(look - lastLook) > 0.3F ? 0 : stillFor + 1;
+        boolean moving = car.getDeltaMovement().horizontalDistanceSqr() > 0.0025;
+        if (stillFor > SETTLE_AFTER && moving && game.gui.screen() == null) {
+            float eased = look * 0.88F;
+            player.setYRot(car.getYRot() + eased);
+            player.setYHeadRot(player.getYRot());
+            player.setXRot(player.getXRot() + (SETTLED_PITCH - player.getXRot()) * 0.1F);
+            look = eased;
+        }
+        lastLook = look;
     }
 
     /** E opens the car's own screen for the driver; passengers get their usual inventory. */

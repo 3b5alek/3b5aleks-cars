@@ -195,11 +195,9 @@ foreach ($shape in 'curb', 'curb_corner') {
             $elements += "    { `"from`": [0, $y, 0], `"to`": [16, $($y + 4), 4], `"faces`": { $sides } }"
         } else {
             $turn = "`"rotation`": { `"origin`": [7, 0, 9], `"axis`": `"y`", `"angle`": -45 }"
-            # Short enough that its square ends stay inside the block (they used to poke out where no straight
-            # curb carried on); two small pieces fill the joints with the straight curbs beside it.
-            $elements += "    { `"from`": [-0.9, $y, 7], `"to`": [14.9, $($y + 3.98), 11], $turn, `"faces`": { $sides } }"
-            $elements += "    { `"from`": [0, $y, 0], `"to`": [2, $($y + 4), 4], `"faces`": { $sides } }"
-            $elements += "    { `"from`": [12, $y, 14], `"to`": [16, $($y + 4), 16], `"faces`": { $sides } }"
+            # Edge to edge along its line (the line meets the straight curbs' middles), so corner curbs that follow
+            # each other on a diagonal join without a seam and the ends tuck into straight curbs beside them.
+            $elements += "    { `"from`": [-2.9, $y, 7], `"to`": [16.9, $($y + 3.98), 11], $turn, `"faces`": { $sides } }"
         }
         $name = "template_$shape" + $(if ($base -gt 0) { "_$base" } else { '' })
         $textures = if ($base -gt 0) { "`"base`": `"$($mod):block/sidewalk`", `"particle`": `"#base`"" } else { "`"particle`": `"#all`"" }

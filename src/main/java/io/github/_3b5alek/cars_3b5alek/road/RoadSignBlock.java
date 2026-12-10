@@ -57,12 +57,6 @@ public class RoadSignBlock extends Block implements EntityBlock {
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
 
     private static final VoxelShape POLE = Block.column(2, 0, 16);
-    /** In-block boxes against the wall, by the way the face looks (the wall is behind it). */
-    private static final Map<Direction, VoxelShape> WALL = Map.of(
-            Direction.NORTH, Block.box(1, 1, 14, 15, 15, 16),
-            Direction.SOUTH, Block.box(1, 1, 0, 15, 15, 2),
-            Direction.WEST, Block.box(14, 1, 1, 16, 15, 15),
-            Direction.EAST, Block.box(0, 1, 1, 2, 15, 15));
     /** How far in front of the pole RoadSignRenderer draws a standing face, in blocks. */
     private static final double FACE_OFFSET = 2.4 / 16;
     private static final Map<String, VoxelShape> OUTLINES = new java.util.concurrent.ConcurrentHashMap<>();
@@ -96,51 +90,50 @@ public class RoadSignBlock extends Block implements EntityBlock {
     }
 
     /**
-     * The box you aim at: around the face where RoadSignRenderer draws it, which may be wider than the block,
-     * and for a standing sign also the top of the pole.
+     * The box you aim at, around the face exactly where RoadSignRenderer draws it (which may be wider than the
+     * block): the same turn round the block's middle by the sign's rotation, done with the same maths. A wall
+     * sign's face lies against the wall; a standing sign's face is just in front of its pole, which is added.
      */
     private static VoxelShape outline(Part part, SignDesign.Shape shape, int rotation) {
         double width = shape.width;
         double height = shape.height;
-        if (part == Part.WALL) {
-            Direction facing = RotationSegment.convertToDirection(rotation).orElse(Direction.SOUTH);
-            Direction along = facing.getClockWise();
-            double y0 = 0.5 - height / 2;
-            double a0 = 0.5 - width / 2;
-            double a1 = 0.5 + width / 2;
-            double back = facing.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 0 : 14 / 16.0;
-            double depth = back + 2 / 16.0;
-            AABB box = along.getAxis() == Direction.Axis.X
-                    ? new AABB(a0, y0, back, a1, y0 + height, depth)
-                    : new AABB(back, y0, a0, depth, y0 + height, a1);
-            return Shapes.create(box);
-        }
-        // Standing: the renderer turns by -angle round the block's middle, then draws the face from -w/2 to +w/2
-        // at FACE_OFFSET in front, from the bottom of this upper block up.
-        double angle = Math.toRadians(-RotationSegment.convertToDegrees(rotation));
-        double cos = Math.cos(angle);
-        double sin = Math.sin(angle);
-        double minX = 1;
-        double minZ = 1;
-        double maxX = 0;
-        double maxZ = 0;
+        boolean wall = part == Part.WALL;
+        double bottom = wall ? 0.5 - height / 2 : 0;
+        double near = wall ? -0.5 : FACE_OFFSET - 0.03;
+        double far = wall ? -0.5 + 2 / 16.0 : FACE_OFFSET + 0.05;
+        org.joml.Quaternionf turn = new org.joml.Quaternionf()
+                .rotationY((float) Math.toRadians(-RotationSegment.convertToDegrees(rotation)));
+        double minX = Double.MAX_VALUE;
+        double minZ = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE;
+        double maxZ = -Double.MAX_VALUE;
         for (double x : new double[] {-width / 2, width / 2}) {
-            for (double z : new double[] {FACE_OFFSET - 0.03, FACE_OFFSET + 0.05}) {
-                double turnedX = 0.5 + x * cos + z * sin;
-                double turnedZ = 0.5 - x * sin + z * cos;
-                minX = Math.min(minX, turnedX);
-                maxX = Math.max(maxX, turnedX);
-                minZ = Math.min(minZ, turnedZ);
-                maxZ = Math.max(maxZ, turnedZ);
+            for (double z : new double[] {near, far}) {
+                org.joml.Vector3f corner = turn.transform(new org.joml.Vector3f((float) x, 0, (float) z));
+                minX = Math.min(minX, 0.5 + corner.x);
+                maxX = Math.max(maxX, 0.5 + corner.x);
+                minZ = Math.min(minZ, 0.5 + corner.z);
+                maxZ = Math.max(maxZ, 0.5 + corner.z);
             }
         }
-        return Shapes.or(POLE, Shapes.create(new AABB(minX, 0, minZ, maxX, height, maxZ)));
+        VoxelShape face = Shapes.create(new AABB(minX, bottom, minZ, maxX, bottom + height, maxZ));
+        return wall ? face : Shapes.or(POLE, face);
+    }
+
+    /** What you bump into on a wall: the face's box, kept inside the block. */
+    private static VoxelShape wallCollision(int rotation) {
+        AABB box = outline(Part.WALL, SignDesign.Shape.CIRCLE, rotation).bounds();
+        return Shapes.create(new AABB(Math.max(0, box.minX), 1 / 16.0, Math.max(0, box.minZ), Math.min(1, box.maxX),
+                15 / 16.0, Math.min(1, box.maxZ)));
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
             CollisionContext context) {
-        return state.getValue(PART) == Part.WALL ? WALL.get(wallFacing(state)) : POLE;
+        return state.getValue(PART) == Part.WALL
+                ? OUTLINES.computeIfAbsent("collision/" + state.getValue(ROTATION), key -> wallCollision(
+                        state.getValue(ROTATION)))
+                : POLE;
     }
 
     @Override

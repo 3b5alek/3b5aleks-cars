@@ -72,8 +72,17 @@ public final class CarShape {
         int lift = build.lift();
         Map<Integer, Integer> cubes = new HashMap<>(); // position to palette entry
         set(cubes, model.getAsJsonArray("body"), lift);
+        // Light panels keep the car's own paint, a shade lighter for each level: the panels patch only says where
+        // they are (its carbon colours are not used). Remembered as position to the body's palette entry there.
+        Map<Integer, Integer> panels = new HashMap<>();
         if (build.panels() > 0) {
-            apply(cubes, patches, "panels" + build.panels(), lift);
+            forEachCube(patches.getAsJsonObject("panels" + build.panels()).getAsJsonArray("set"), lift,
+                    (key, entry) -> {
+                        Integer under = cubes.get(key);
+                        if (under != null) {
+                            panels.put(key, under);
+                        }
+                    });
         }
         // After the panels, so panels never paint a wheel. Wheels are stored at their own height;
         // everything else rides up with the body.
@@ -94,8 +103,23 @@ public final class CarShape {
         JsonArray groups = model.getAsJsonArray("groups");
         cubes.values().removeIf(entry -> (groupMask & 1 << groups.get(entry).getAsInt()) == 0);
         int[] palette = palette(model.getAsJsonArray("palette"));
-        cubes.replaceAll((position, entry) -> palette[entry]);
+        float lighter = PANEL_LIGHTER * build.panels();
+        cubes.replaceAll((position, entry) -> entry.equals(panels.get(position))
+                ? lighten(palette[entry], lighter) : palette[entry]);
         return cubes;
+    }
+
+    /** How much nearer white each panel level makes the paint. */
+    private static final float PANEL_LIGHTER = 0.11F;
+
+    private static int lighten(int argb, float amount) {
+        int r = argb >> 16 & 255;
+        int g = argb >> 8 & 255;
+        int b = argb & 255;
+        r += Math.round((255 - r) * amount);
+        g += Math.round((255 - g) * amount);
+        b += Math.round((255 - b) * amount);
+        return argb & 0xFF000000 | r << 16 | g << 8 | b;
     }
 
     /** A model with no parts to choose, such as the garage floor: position to ARGB colour. */
