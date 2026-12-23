@@ -105,6 +105,19 @@ public class FuelStationBlockEntity extends BaseContainerBlockEntity {
         }
         storedBuckets = tanks.isEmpty() ? -1 : (int) Math.min(30000, stored / 1000);
         storageBuckets = (int) Math.min(30000, room / 1000);
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            // So that the job board can send fuel here.
+            io.github._3b5alek.cars_3b5alek.money.FuelStops.get(server).seen(pos,
+                    (int) Math.min(Integer.MAX_VALUE, room - stored + CAPACITY - tank.amount()));
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            io.github._3b5alek.cars_3b5alek.money.FuelStops.get(server).gone(pos);
+        }
     }
 
     /** A pipe joins at the back or either side; the front is where people stand. */

@@ -323,6 +323,29 @@ def sign_models():
         element(BLUE, 10.5, 14, 11.5, 13.5, 14.5, 14.5)]))
 
 
+# ---- the car dealer's desk: two blocks, a model car on one and a screen on the other ---------------
+def dealer_desk():
+    dark, steel, white, black, blue, red, pale, glass, lamp = 0, 2, 9, 10, 11, 12, 14, 15, 7
+    desk = [(white, 0, 0, 2, 16, 14, 15), (dark, 0, 0, 1, 16, 3, 2), (blue, 0, 9, 1, 16, 11, 2), (dark, 0, 14, 0, 16, 16, 16)]
+    car = [(steel, 1, 16, 4, 15, 17, 13)]
+    car += [(black, x, 17, z, x + 2.5, 19, z + 1) for x in (3, 10) for z in (5.4, 10.6)]
+    car += [(red, 2, 18, 5.8, 14, 20, 11.2), (glass, 5.5, 20, 6.2, 12, 21.8, 10.8), (red, 6, 21.8, 6.2, 12, 22.4, 10.8),
+            (pale, 2.5, 20, 7.2, 5.5, 20.1, 8), (pale, 2.5, 20, 9, 5.5, 20.1, 9.8),
+            (pale, 6, 22.4, 7.2, 12, 22.5, 8), (pale, 6, 22.4, 9, 12, 22.5, 9.8),
+            (lamp, 1.8, 18.8, 6.2, 2, 19.6, 7.2), (lamp, 1.8, 18.8, 9.8, 2, 19.6, 10.8)]
+    screen = [(dark, 5, 16, 8, 11, 17, 12), (dark, 7, 17, 10, 9, 18, 11), (dark, 2, 17.5, 9, 14, 25.5, 11)]
+    shown = [(glass, 3, 18.5, 8.8, 13, 24.5, 9), (white, 4, 22.8, 8.7, 9, 23.6, 8.8), (red, 4, 20, 8.7, 9, 22, 8.8),
+             (7, 10, 19.4, 8.7, 12, 23.6, 8.8)]
+    write(ASSETS / "models/block/dealer_desk_car.json", model([element(*box) for box in desk + car], paint="street_paint"))
+    write(ASSETS / "models/block/dealer_desk_screen.json", model([element(*box) for box in desk + screen]
+          + [element(*box, glow=True) for box in shown], paint="street_paint"))
+    # In the hand and in slots: both halves, small. The screen half is on the left of the car half as the model lies.
+    small = [(c, *[round(v, 3) for v in ((x0 + dx) / 2 + 8, y0 / 2 + 1, z0 / 2 + 4, (x1 + dx) / 2 + 8, y1 / 2 + 1, z1 / 2 + 4)])
+             for dx, boxes in ((0, desk + car), (-16, desk + screen + shown)) for c, x0, y0, z0, x1, y1, z1 in boxes]
+    write(ASSETS / "models/block/dealer_desk_item.json", model([element(*box) for box in small],
+          {"gui": {"rotation": [30, 25, 0], "translation": [0, 0, 0], "scale": [0.85, 0.85, 0.85]}}, "street_paint"))
+
+
 # ---- sign faces: white masks tinted by the renderer ---------------------------------------------
 TEX = ASSETS / "textures/entity/road_sign"
 SS = 4  # drawn large, then shrunk, for smooth edges
@@ -501,6 +524,7 @@ def data():
     loot("barrier", state={"cell": "0"})
     loot("garage_door")
     loot("sign_maker")
+    loot("dealer_desk", state={"side": "false"})
     # Both the standing sign's lower block and a wall sign keep the design; the top of the pole drops nothing.
     write(DATA / "loot_table/blocks/road_sign.json", {
         "type": "minecraft:block",
@@ -514,7 +538,7 @@ def data():
 
     tag = ROOT / "src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json"
     values = json.loads(tag.read_text(encoding="utf-8"))
-    names = [MOD + n for n in ("street_lamp", "lantern_post", "traffic_light", "race_post", "road_sign", "sign_maker", "barrier", "garage_door")]
+    names = [MOD + n for n in ("street_lamp", "lantern_post", "traffic_light", "race_post", "road_sign", "sign_maker", "barrier", "garage_door", "dealer_desk")]
     values["values"] = [v for v in values["values"] if v not in names] + names
     write(tag, values)
 
@@ -548,6 +572,11 @@ def data():
                         "pattern": ["SGS", "SSS", "SRS"],
                         "key": {"S": MOD + "steel_plate", "G": "minecraft:glass_pane", "R": "minecraft:redstone"},
                         "result": {"id": MOD + "garage_door", "count": 12}},
+        "dealer_desk": {"type": "minecraft:crafting_shaped", "category": "building",
+                        "pattern": ["G B", "SQS", "SPS"],
+                        "key": {"G": "minecraft:glass_pane", "B": "minecraft:blue_dye", "S": MOD + "steel_plate",
+                                "Q": "minecraft:quartz_block", "P": "minecraft:redstone"},
+                        "result": {"id": MOD + "dealer_desk"}},
         "car_key": {"type": "minecraft:crafting_shapeless", "category": "equipment",
                     "ingredients": [iron, "minecraft:redstone", "minecraft:stone_button"], "result": {"id": MOD + "car_key"}},
         # A second key for a friend: the copy keeps what the first one fits.
@@ -575,6 +604,7 @@ def main():
     coin_icon()
     key_icon()
     sign_models()
+    dealer_desk()
     sign_textures()
     road_sign_icon()
     sign_shape_icons()

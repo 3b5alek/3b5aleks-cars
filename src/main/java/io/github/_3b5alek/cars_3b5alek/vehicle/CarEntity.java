@@ -185,6 +185,41 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
     };
 
+    /** The disc in the radio, shown to everyone, and the world's age when it began to play (0 while off). */
+    private static final EntityDataAccessor<ItemStack> DATA_DISC =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Long> DATA_RADIO_SINCE =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
+    /** The radio's slot. A disc put in plays at once, as in a jukebox. */
+    private final SimpleContainer radio = new SimpleContainer(1) {
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            ItemStack disc = this.getItem(0);
+            if (!CarEntity.this.level().isClientSide()
+                    && !ItemStack.matches(disc, CarEntity.this.entityData.get(DATA_DISC))) {
+                CarEntity.this.entityData.set(DATA_DISC, disc.copy());
+                playRadio(true);
+            }
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return CarEntity.this.storage.stillValid(player);
+        }
+    };
+    /** Client only: the song this game has started for the car, by when it began. */
+    public long heardSince;
+    /** Client only: how far through a wipe the blades are, in ticks; 0 is parked. */
+    private int wiping;
+    private boolean wet;
+    private static final int WIPE = 26;
+
     /** For this long after getting out, a player still answers for what the car hits. */
     private static final int STILL_THE_DRIVER_TICKS = 40;
     private Player lastDriver;
@@ -294,6 +329,54 @@ public class CarEntity extends VehicleEntity implements Fueled {
         entityData.define(DATA_TOWED_BACKWARDS, false);
         entityData.define(DATA_LOCK, 0L);
         entityData.define(DATA_LOCKED, false);
+        entityData.define(DATA_DISC, ItemStack.EMPTY);
+        entityData.define(DATA_RADIO_SINCE, 0L);
+    }
+
+    public net.minecraft.world.Container radio() {
+        return this.radio;
+    }
+
+    /** When the song began, by the world's age, or 0 while the radio is off. */
+    public long radioSince() {
+        return this.entityData.get(DATA_RADIO_SINCE);
+    }
+
+    /** The song on the disc in the radio, or null. */
+    public net.minecraft.world.item.@org.jspecify.annotations.Nullable JukeboxSong song() {
+        return net.minecraft.world.item.JukeboxSong.fromStack(this.entityData.get(DATA_DISC))
+                .map(net.minecraft.core.Holder::value).orElse(null);
+    }
+
+    /** Starts the disc from the beginning, or switches the radio off. */
+    public void playRadio(boolean on) {
+        this.entityData.set(DATA_RADIO_SINCE, on && song() != null ? Math.max(1, this.level().getGameTime()) : 0L);
+    }
+
+    private void tickRadio() {
+        if (radioSince() != 0) {
+            var song = song();
+            if (song == null || song.hasFinished(this.level().getGameTime() - radioSince())) {
+                playRadio(false);
+            }
+        }
+    }
+
+    /** Someone driving in rain or snow has the wipers going; a wipe once begun is finished. */
+    private void moveWipers() {
+        if (this.tickCount % 10 == 0) {
+            this.wet = this.getDriver() != null && this.level().precipitationAt(this.blockPosition().above(2))
+                    != net.minecraft.world.level.biome.Biome.Precipitation.NONE;
+        }
+        if (this.wiping > 0 || this.wet) {
+            this.wiping = this.wiping >= WIPE ? this.wet ? 1 : 0 : this.wiping + 1;
+        }
+    }
+
+    /** Where the blades are: 0 parked, 1 at the far end. */
+    public float getWipe(float partialTicks) {
+        float through = this.wiping == 0 ? 0 : (this.wiping - 1 + partialTicks) / WIPE;
+        return (1 - Mth.cos(through * Mth.TWO_PI)) / 2;
     }
 
     /** Fuel burnt but not yet taken off the tank, as use per tick is rarely a whole number. */
@@ -413,6 +496,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
         if (this.level().isClientSide()) {
             shineHeadlights(this.level());
+            moveWipers();
+        } else {
+            tickRadio();
         }
         placeParts();
         pullTrailer(before, yawBefore);
@@ -1411,6 +1497,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         if (!this.level().isClientSide() && reason.shouldDestroy()) {
             dropTrailer();
             Containers.dropContents(this.level(), this, this.storage);
+            Containers.dropContents(this.level(), this, this.radio);
         }
         super.remove(reason);
     }
@@ -1426,8 +1513,13 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
         ItemStack stack = CarItem.stack(this.getBuild(), this.getExtras());
         stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
+        // The disc comes along; a car item has no radio slot to keep it in.
+        ItemStack disc = this.radio.removeItemNoUpdate(0);
         // Gone first, so that it can never be picked up twice.
         this.discard();
+        if (!disc.isEmpty() && !player.getInventory().add(disc)) {
+            Containers.dropItemStack(this.level(), player.getX(), player.getY(), player.getZ(), disc);
+        }
         if (!player.getInventory().add(stack)) {
             Containers.dropItemStack(this.level(), player.getX(), player.getY(), player.getZ(), stack);
         }
@@ -1798,6 +1890,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
                 input.getIntOr("TyreWear", 0)));
         this.storage.clearContent();
         ContainerHelper.loadAllItems(input, this.storage.getItems());
+        this.radio.setItem(0, input.read("Radio", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        playRadio(false);
         this.trailerId = input.read("Trailer", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         placeParts();
     }
@@ -1813,6 +1907,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
             output.store("Lock", CarLock.CODEC, this.lock());
         }
         ContainerHelper.saveAllItems(output, this.storage.getItems(), false);
+        if (!this.radio.isEmpty()) {
+            output.store("Radio", ItemStack.CODEC, this.radio.getItem(0));
+        }
         if (this.trailerId != null) {
             output.store("Trailer", net.minecraft.core.UUIDUtil.CODEC, this.trailerId);
         }

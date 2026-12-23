@@ -26,6 +26,9 @@ public final class ModMenus {
             MENUS.register("paint_shop", () -> IMenuTypeExtension.create((id, inventory, extra) ->
                     new io.github._3b5alek.cars_3b5alek.garage.PaintShopMenu(id, inventory, extra.readBlockPos())));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<io.github._3b5alek.cars_3b5alek.money.DealerMenu>> DEALER =
+            MENUS.register("dealer", () -> IMenuTypeExtension.create(io.github._3b5alek.cars_3b5alek.money.DealerMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<FuelRefineryMenu>> FUEL_REFINERY =
             MENUS.register("fuel_refinery", () -> new MenuType<>(FuelRefineryMenu::new, FeatureFlags.DEFAULT_FLAGS));
 

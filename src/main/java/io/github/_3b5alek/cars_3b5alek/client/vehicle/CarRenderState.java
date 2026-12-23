@@ -24,6 +24,8 @@ public class CarRenderState extends EntityRenderState {
     public boolean blink;
     /** How strongly the headlight beams show in the air: 0 by day, up to 1 at night or in rain. */
     public float beam;
+    /** The wiper blades: 0 parked, 1 at the far end of their sweep. */
+    public float wipe;
     public CarBuild build = CarBuild.basic(CarBody.ROADSTER);
     String plate = "";
 }

@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.gate.BarrierBlock;
 import io.github._3b5alek.cars_3b5alek.gate.GarageDoorBlock;
+import io.github._3b5alek.cars_3b5alek.garage.TwoBlock;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
@@ -149,6 +150,11 @@ public class ModModelProvider extends ModelProvider {
         racePost(blockModels);
         barrier(blockModels);
         garageDoor(blockModels);
+        Block desk = ModBlocks.DEALER_DESK.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(desk).with(
+                PropertyDispatch.initial(TwoBlock.FACING, TwoBlock.SIDE).generate((facing, side) ->
+                        turned(id("block/dealer_desk_" + (side ? "screen" : "car")), facing))));
+        blockModels.registerSimpleItemModel(desk, id("block/dealer_desk_item"));
         itemModels.generateFlatItem(ModItems.COIN.get(), ModelTemplates.FLAT_ITEM);
         roadSign(blockModels, itemModels);
         machine(blockModels, ModBlocks.SIGN_MAKER.get(), "sign_maker");

@@ -88,6 +88,10 @@ public final class ModBlocks {
                 .noOcclusion();
     }
 
+    public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.money.DealerDeskBlock> DEALER_DESK =
+            BLOCKS.registerBlock("dealer_desk", io.github._3b5alek.cars_3b5alek.money.DealerDeskBlock::new,
+                    properties -> benchProperties(properties).mapColor(MapColor.QUARTZ));
+
     /** The headlights' light on the road: no item, cannot be broken, cleans itself up. */
     public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.vehicle.HeadlightBlock> HEADLIGHT =
             BLOCKS.registerBlock("headlight", io.github._3b5alek.cars_3b5alek.vehicle.HeadlightBlock::new,

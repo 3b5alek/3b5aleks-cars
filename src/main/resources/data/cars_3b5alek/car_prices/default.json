@@ -1,0 +1,161 @@
+{
+  "sell_share": 0.5,
+  "parts": {
+    "frame_roadster": 60,
+    "frame_hatchback": 25,
+    "frame_sedan": 30,
+    "frame_coupe": 55,
+    "frame_classic": 70,
+    "frame_scooter": 8,
+    "frame_street_bike": 15,
+    "frame_sport_bike": 40,
+    "frame_dirt_bike": 20,
+    "frame_touring_bike": 30,
+    "frame_quad": 20,
+    "frame_city_mini": 15,
+    "frame_hot_hatch": 45,
+    "frame_estate": 35,
+    "frame_taxi": 35,
+    "frame_police": 60,
+    "frame_muscle": 90,
+    "frame_grand_tourer": 160,
+    "frame_supercar": 350,
+    "frame_hypercar": 600,
+    "frame_rally": 80,
+    "frame_drag": 110,
+    "frame_formula": 280,
+    "frame_compact_suv": 45,
+    "frame_large_suv": 70,
+    "frame_jeep": 50,
+    "frame_pickup": 45,
+    "frame_double_cab": 55,
+    "frame_buggy": 30,
+    "frame_monster": 60,
+    "frame_safari": 60,
+    "frame_semi_tractor": 120,
+    "frame_tow_truck": 90,
+    "engine_1": 30,
+    "engine_2": 70,
+    "engine_3": 160,
+    "gearbox_1": 12,
+    "gearbox_2": 30,
+    "gearbox_3": 70,
+    "fuel_tank": 6,
+    "fuel_tank_2": 15,
+    "fuel_tank_3": 35,
+    "car_seats": 5,
+    "steel_panels": 8,
+    "light_panels_1": 25,
+    "light_panels_2": 55,
+    "light_panels_3": 110,
+    "car_glass": 4,
+    "car_lights": 5,
+    "basic_wheel": 3,
+    "sports_wheel": 8,
+    "offroad_wheel": 8,
+    "snow_wheel": 8,
+    "turbo_1": 45,
+    "turbo_2": 95,
+    "turbo_3": 200,
+    "spoiler_1": 12,
+    "spoiler_2": 28,
+    "spoiler_3": 70,
+    "storage_1": 8,
+    "storage_2": 20,
+    "storage_3": 60
+  },
+  "orders": [
+    {
+      "item": "cars_3b5alek:steel_plate",
+      "least": 8,
+      "most": 16,
+      "pay": 2
+    },
+    {
+      "item": "cars_3b5alek:wiring",
+      "least": 6,
+      "most": 12,
+      "pay": 2
+    },
+    {
+      "item": "cars_3b5alek:bearing",
+      "least": 6,
+      "most": 12,
+      "pay": 2
+    },
+    {
+      "item": "cars_3b5alek:engine_block",
+      "least": 2,
+      "most": 4,
+      "pay": 8
+    },
+    {
+      "item": "cars_3b5alek:piston_set",
+      "least": 2,
+      "most": 5,
+      "pay": 9
+    },
+    {
+      "item": "cars_3b5alek:spark_plugs",
+      "least": 4,
+      "most": 8,
+      "pay": 3
+    },
+    {
+      "item": "cars_3b5alek:crankshaft",
+      "least": 2,
+      "most": 4,
+      "pay": 6
+    },
+    {
+      "item": "cars_3b5alek:gear_set",
+      "least": 4,
+      "most": 8,
+      "pay": 5
+    },
+    {
+      "item": "cars_3b5alek:clutch",
+      "least": 3,
+      "most": 6,
+      "pay": 5
+    },
+    {
+      "item": "cars_3b5alek:hardened_plate",
+      "least": 2,
+      "most": 4,
+      "pay": 10
+    },
+    {
+      "item": "cars_3b5alek:turbine",
+      "least": 1,
+      "most": 3,
+      "pay": 18
+    },
+    {
+      "item": "cars_3b5alek:turbo_housing",
+      "least": 2,
+      "most": 4,
+      "pay": 8
+    },
+    {
+      "item": "cars_3b5alek:carbon_sheet",
+      "least": 3,
+      "most": 6,
+      "pay": 6
+    },
+    {
+      "item": "cars_3b5alek:wing_blade",
+      "least": 2,
+      "most": 4,
+      "pay": 8
+    }
+  ],
+  "fuel": {
+    "least_buckets": 8,
+    "most_buckets": 30,
+    "per_bucket": 1.5,
+    "per_hundred_blocks": 2,
+    "nearest": 200,
+    "furthest": 5000
+  }
+}

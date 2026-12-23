@@ -30,6 +30,9 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
 
     private static final float DOOR_ANGLE = 60.0F;
     private static final int FULL_BRIGHT = 0xF000F0;
+    /** Half a wiper blade's width in sixteenths, and how far off, in blocks, the wipers are still drawn. */
+    private static final float BLADE = 0.45F;
+    private static final double WIPERS_SEEN = 40;
 
     public CarRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -56,6 +59,9 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
                 submitBeam(poseStack, collector, (centre - head[0]) / 16.0F, head[1] / 16.0F,
                         (middle - head[2]) / 16.0F, state.beam);
             }
+        }
+        if (car.wipers() != null && state.distanceToCameraSq < WIPERS_SEEN * WIPERS_SEEN) {
+            submitWipers(car.wipers(), state.wipe, centre, middle, state.lightCoords, poseStack, collector);
         }
         for (CarModels.Door door : car.doors()) {
             // About the door's front edge, the back of the door swinging outward.
@@ -84,6 +90,48 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
+    }
+
+    /** Both blades: a thin dark strip along each, with its two edges down to the glass. */
+    private static void submitWipers(Wipers wipers, float swing, float centre, float middle, int light, PoseStack poseStack,
+            SubmitNodeCollector collector) {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE), (pose, buffer) -> {
+            for (int which = 0; which < Wipers.count(); which++) {
+                float[][] points = wipers.blade(which, swing);
+                for (int i = 1; i < points.length; i++) {
+                    float[] a = points[i - 1];
+                    float[] b = points[i];
+                    // Across the blade: at right angles to its way and to the way out of the glass.
+                    float dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+                    float sx = dy * a[4] - dz * a[3], sy = dz * 0 - dx * a[4], sz = dx * a[3] - dy * 0;
+                    float size = Math.max(1.0E-3F, (float) Math.sqrt(sx * sx + sy * sy + sz * sz)) / BLADE;
+                    sx /= size;
+                    sy /= size;
+                    sz /= size;
+                    strip(pose, buffer, a, b, new float[] {sx, sy, sz, 0}, new float[] {-sx, -sy, -sz, 0}, centre, middle, light);
+                    strip(pose, buffer, a, b, new float[] {sx, sy, sz, 0}, new float[] {sx, sy, sz, 1}, centre, middle, light);
+                    strip(pose, buffer, a, b, new float[] {-sx, -sy, -sz, 0}, new float[] {-sx, -sy, -sz, 1}, centre, middle, light);
+                }
+            }
+        });
+    }
+
+    /** One face of a blade between two of its points, seen from both sides; the last number of an edge is how deep it lies. */
+    private static void strip(PoseStack.Pose pose, VertexConsumer buffer, float[] a, float[] b, float[] one, float[] other,
+            float centre, float middle, int light) {
+        float[][] corners = {edge(a, one), edge(b, one), edge(b, other), edge(a, other)};
+        for (int side = 0; side < 2; side++) {
+            for (int i = 0; i < 4; i++) {
+                float[] corner = corners[side == 0 ? i : 3 - i];
+                buffer.addVertex(pose, (centre - corner[0]) / 16.0F, corner[1] / 16.0F, (middle - corner[2]) / 16.0F)
+                        .setColor(0xFF17181B).setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                        .setNormal(pose, 0, a[3], -a[4]);
+            }
+        }
+    }
+
+    private static float[] edge(float[] point, float[] by) {
+        return new float[] {point[0] + by[0], point[1] + by[1] - point[3] * by[3] * 0.6F, point[2] + by[2] - point[4] * by[3] * 0.6F};
     }
 
     /** Whether blinkers are in their lit half now: about 1.2 blinks a second, the same for every car. */
@@ -269,6 +317,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         state.signals = entity.getSignals() | (entity.pulls() && entity.isTowTruck() ? CarEntity.BEACON : 0);
         state.lifted = entity.liftedEnd();
         state.blink = blinkOn(entity.level());
+        state.wipe = entity.getWipe(partialTicks);
         if (state.lights) {
             var level = entity.level();
             float night = Math.clamp((level.getSkyDarken() - 2) / 7.0F, 0.0F, 1.0F);

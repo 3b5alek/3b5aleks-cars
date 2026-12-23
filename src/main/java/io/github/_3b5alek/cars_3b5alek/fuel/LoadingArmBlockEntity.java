@@ -160,6 +160,7 @@ public class LoadingArmBlockEntity extends BlockEntity implements MenuProvider {
             } else {
                 int moved = trailer.addFuel(Math.min(Math.min(RATE, wanted), buffer.amount()));
                 buffer.remove(moved);
+                count(level, pos, -moved);
                 state = moved > 0 ? MOVING : WAITING;
             }
         } else {
@@ -168,7 +169,9 @@ public class LoadingArmBlockEntity extends BlockEntity implements MenuProvider {
             if (spare <= 0 && buffer.amount() == 0) {
                 state = DONE;
             } else if (spare > 0 && room > 0) {
-                buffer.add(ModFluids.FUEL.get(), trailer.takeFuel(Math.min(Math.min(RATE, spare), room)));
+                int moved = trailer.takeFuel(Math.min(Math.min(RATE, spare), room));
+                buffer.add(ModFluids.FUEL.get(), moved);
+                count(level, pos, moved);
                 state = MOVING;
             }
         }
@@ -186,6 +189,19 @@ public class LoadingArmBlockEntity extends BlockEntity implements MenuProvider {
         if (state != before) {
             setChanged();
         }
+    }
+
+    /** Tells the job board what came out of a trailer here, or (below 0) went into one. */
+    private static void count(Level level, BlockPos pos, int moved) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            io.github._3b5alek.cars_3b5alek.money.JobBoard.unloaded(server, pos, moved);
+        }
+    }
+
+    /** For an arm that is part of a generated station: it takes the fuel out of trailers. */
+    public void generated() {
+        mode = EMPTY;
+        share = 0;
     }
 
     /** A screen button: the way fuel goes, or the share. */

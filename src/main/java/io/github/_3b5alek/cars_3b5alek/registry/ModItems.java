@@ -112,6 +112,9 @@ public final class ModItems {
     /** Money. */
     public static final DeferredItem<Item> COIN = ITEMS.registerSimpleItem("coin");
 
+    public static final DeferredItem<BlockItem> DEALER_DESK =
+            ITEMS.registerSimpleBlockItem("dealer_desk", ModBlocks.DEALER_DESK);
+
     public static final DeferredItem<BlockItem> BARRIER =
             ITEMS.registerSimpleBlockItem("barrier", ModBlocks.BARRIER);
     public static final DeferredItem<BlockItem> GARAGE_DOOR =

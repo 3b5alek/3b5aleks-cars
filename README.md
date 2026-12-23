@@ -9,6 +9,8 @@ A transport mod for NeoForge (Minecraft 26.3): 33 vehicles built from parts, roa
 - **Roads:** asphalt, curbs, sidewalks, painted lines, street lamps, traffic lights that keep time by themselves, and signs you write yourself.
 - **Races:** flag posts make a finish line and checkpoints, with a lap timer and best laps.
 - **Garage doors and barriers:** use your car key on one once, and it opens whenever you come near with that key. A barrier can also ask a toll in coins.
+- **Car dealer:** buy and sell cars and parts at a dealer desk, and earn coins with its jobs: bring parts, or a tanker of fuel to a far station.
+- **Radio:** put a music disc in your car, and everyone near hears it.
 - **Tyres:** wet roads, snow and ice are slippery, snow wheels hold on, and tyres wear with the distance until you change them.
 - **Fuel:** pump oil and lava, refine them, store fuel in tanks of any size, and move it by pipe or by tanker.
 - **World add-on (optional):** highways, village streets and building lots in newly made land.

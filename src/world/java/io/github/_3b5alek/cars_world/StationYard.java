@@ -4,7 +4,9 @@ import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelPipeBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.FuelStationBlockEntity;
+import io.github._3b5alek.cars_3b5alek.fuel.LoadingArmBlockEntity;
 import io.github._3b5alek.cars_3b5alek.fuel.MachineBlock;
+import io.github._3b5alek.cars_3b5alek.garage.TwoBlock;
 import io.github._3b5alek.cars_3b5alek.fuel.StorageTankBlockEntity;
 import io.github._3b5alek.cars_3b5alek.fuel.TankValveBlock;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
@@ -105,6 +107,10 @@ final class StationYard {
             for (int up = -1; up <= 1; up++) {
                 pipe(a, 7, up);
             }
+            if (a == 11) {
+                // For tankers: they stop beside the island, and the arm empties them into the station's pipes.
+                set(a, 8, 1, ModBlocks.LOADING_ARM.get().defaultBlockState().setValue(MachineBlock.FACING, this.right));
+            }
         }
         for (int a : new int[] {2, 7, 8, 13}) {
             set(a, 6, 7, Blocks.SEA_LANTERN.defaultBlockState());
@@ -130,6 +136,10 @@ final class StationYard {
         // An open doorway towards the street.
         fill(17, 4, 1, 17, 4, 3, null);
         fill(18, 9, 1, 20, 9, 1, Blocks.BARREL.defaultBlockState());
+        // The dealer's desk, seen from the door: the car half, and the screen half counter-clockwise from it.
+        BlockState desk = ModBlocks.DEALER_DESK.get().defaultBlockState().setValue(TwoBlock.FACING, this.in.getOpposite());
+        set(19, 7, 1, desk);
+        set(20, 7, 1, desk.setValue(TwoBlock.SIDE, true));
     }
 
     private void yard() {
@@ -275,6 +285,7 @@ final class StationYard {
         }
         switch (level.getBlockEntity(pos)) {
             case StorageTankBlockEntity tank -> tank.generated(ModFluids.FUEL.get(), TANK_START);
+            case LoadingArmBlockEntity arm -> arm.generated();
             case FuelStationBlockEntity pump -> pump.addMilli(PUMP_START);
             case null, default -> { }
         }

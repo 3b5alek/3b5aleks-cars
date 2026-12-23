@@ -95,7 +95,7 @@ public final class CarModels {
 
     /** A car on the road: everything that stays still, and its wheels. */
     record Driving(CarMesh body, CarLamps lamps, List<Wheel> wheels, List<Door> doors, List<float[]> heads,
-            CarMesh half, CarMesh quarter) {
+            CarMesh half, CarMesh quarter, @Nullable Wipers wipers) {
         /** Less detail the further away: full up close, half past 20 blocks, a quarter past 48. */
         CarMesh body(double distanceSquared) {
             return distanceSquared > 48 * 48 ? quarter : distanceSquared > 20 * 20 ? half : body;
@@ -168,7 +168,8 @@ public final class CarModels {
             Map<Integer, Integer> lampCubes = cubes(key, 1 << CarShape.LIGHTS, 0);
             Map<Integer, Integer> body = cubes(key, ~apart, look.paint());
             return new Driving(CarMesh.of(body), CarLamps.of(lampCubes, key.body().centreX), wheels, doors,
-                    heads(CarMesh.of(lampCubes), key.body().centreX), CarMesh.coarse(body, 2), CarMesh.coarse(body, 4));
+                    heads(CarMesh.of(lampCubes), key.body().centreX), CarMesh.coarse(body, 2), CarMesh.coarse(body, 4),
+                    Wipers.of(cubes(key, -1, 0), cubes(key, 1 << CarShape.GLASS, 0), key.body().centreX));
         });
     }
 

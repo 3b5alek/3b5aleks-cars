@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "G B",
+    "SQS",
+    "SPS"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "B": "minecraft:blue_dye",
+    "S": "cars_3b5alek:steel_plate",
+    "Q": "minecraft:quartz_block",
+    "P": "minecraft:redstone"
+  },
+  "result": {
+    "id": "cars_3b5alek:dealer_desk"
+  }
+}

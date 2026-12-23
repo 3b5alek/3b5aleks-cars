@@ -14,13 +14,16 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The screen of the car you sit in (E key): a slot to pour a fuel can into the tank, buttons for the
- * lights and doors, and the boot's slots when the car has a boot. Fuel, parts and the rest are
+ * The screen of the car you sit in (E key): a slot to pour a fuel can into the tank, one for the radio's disc,
+ * buttons for the lights, doors and radio, and the boot's slots when the car has a boot. Fuel, parts and the rest are
  * read from the car itself, which the client already knows.
  */
 public class CarMenu extends AbstractContainerMenu {
     public static final int LIGHTS = 0;
     public static final int DOORS = 1;
+    public static final int RADIO = 2;
+    /** The can's slot and the radio's come before the boot's. */
+    private static final int BOOT = 2;
     /** Height above the boot slots, matched by CarScreen. */
     public static final int HEADER = 117;
 
@@ -50,6 +53,18 @@ public class CarMenu extends AbstractContainerMenu {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItems.FUEL_CAN.get());
+            }
+        });
+        Container radio = car != null && !car.level().isClientSide() ? car.radio() : new SimpleContainer(1);
+        this.addSlot(new Slot(radio, 0, 122, 28) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.has(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE);
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
             }
         });
         for (int row = 0; row < rows; row++) {
@@ -121,6 +136,8 @@ public class CarMenu extends AbstractContainerMenu {
             car.toggleLights();
         } else if (id == DOORS) {
             car.toggleDoors();
+        } else if (id == RADIO) {
+            car.playRadio(car.radioSince() == 0);
         } else {
             return false;
         }
@@ -144,9 +161,9 @@ public class CarMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        int own = 1 + rows * 9;
+        int own = BOOT + rows * 9;
         boolean moved = index < own ? this.moveItemStackTo(stack, own, this.slots.size(), true)
-                : this.moveItemStackTo(stack, 1, own, false);
+                : this.moveItemStackTo(stack, BOOT - 1, own, false);
         if (!moved) {
             return ItemStack.EMPTY;
         }

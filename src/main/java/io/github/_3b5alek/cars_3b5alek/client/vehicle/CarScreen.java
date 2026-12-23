@@ -11,10 +11,11 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** The E-key screen of the car you sit in: fuel gauge, can slot, parts, lights and doors, then the boot. */
+/** The E-key screen of the car you sit in: fuel gauge, radio and can slots, parts, three buttons, then the boot. */
 public class CarScreen extends AbstractContainerScreen<CarMenu> {
     private Button lights;
     private Button doors;
+    private Button radio;
 
     public CarScreen(CarMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, menu.imageHeight());
@@ -25,9 +26,11 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
     protected void init() {
         super.init();
         lights = this.addRenderableWidget(Button.builder(Component.empty(), button -> press(CarMenu.LIGHTS))
-                .bounds(this.leftPos + 8, this.topPos + 87, 78, 16).build());
+                .bounds(this.leftPos + 8, this.topPos + 87, 52, 16).build());
         doors = this.addRenderableWidget(Button.builder(Component.empty(), button -> press(CarMenu.DOORS))
-                .bounds(this.leftPos + 90, this.topPos + 87, 78, 16).build());
+                .bounds(this.leftPos + 62, this.topPos + 87, 52, 16).build());
+        radio = this.addRenderableWidget(Button.builder(Component.empty(), button -> press(CarMenu.RADIO))
+                .bounds(this.leftPos + 116, this.topPos + 87, 52, 16).build());
     }
 
     private void press(int id) {
@@ -45,15 +48,18 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
         if (car == null) {
             return;
         }
-        lights.setMessage(Component.translatable("gui." + CarsMod.MODID + ".car.lights."
-                + (car.isLightsOn() ? "on" : "off")));
-        doors.setMessage(Component.translatable("gui." + CarsMod.MODID + ".car.doors."
-                + (car.areDoorsHeldOpen() ? "open" : "closed")));
+        lights.setMessage(toggle("lights", car.isLightsOn()));
+        doors.setMessage(toggle("doors", car.areDoorsHeldOpen()));
+        radio.setMessage(Component.translatable("gui." + CarsMod.MODID + ".car.radio."
+                + (car.radioSince() != 0 ? "stop" : "play")));
+        radio.active = car.song() != null;
         int grey = 0xFF404040;
         graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car.fuel"), x + 8, y + 18, grey, false);
         Component can = Component.translatable("gui." + CarsMod.MODID + ".car.can");
         graphics.text(this.font, can, x + 169 - this.font.width(can), y + 18, 0xFF707070, false);
-        Gauges.bar(graphics, this.font, x + 8, y + 29, 138, car.getFuelPercent(), 100, 0xFFC89A18);
+        Component label = Component.translatable("gui." + CarsMod.MODID + ".car.radio");
+        graphics.text(this.font, label, x + 130 - this.font.width(label) / 2, y + 18, 0xFF707070, false);
+        Gauges.bar(graphics, this.font, x + 8, y + 29, 106, car.getFuelPercent(), 100, 0xFFC89A18);
         // Parts in two tidy columns.
         CarBuild build = car.getBuild();
         String[] names = {"engine", "gearbox", "turbo", "wheels", "tank", "panels"};
@@ -83,5 +89,11 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
         graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID
                 + (this.menu.rows() == 0 ? ".car.no_boot" : ".car.boot")), x + 8, y + CarMenu.HEADER - 11,
                 this.menu.rows() == 0 ? 0xFF707070 : grey, false);
+    }
+
+    /** A button's short name, yellow while the thing is on or open. */
+    private static Component toggle(String key, boolean on) {
+        return Component.translatable("gui." + CarsMod.MODID + ".car." + key)
+                .withStyle(on ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.WHITE);
     }
 }

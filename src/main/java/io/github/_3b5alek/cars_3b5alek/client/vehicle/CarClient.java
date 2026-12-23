@@ -130,6 +130,28 @@ public final class CarClient {
         }
     }
 
+    /** Starts the song of every car whose radio has been switched on, once for each time it is. */
+    @SubscribeEvent
+    static void radios(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft game = Minecraft.getInstance();
+        if (game.level == null || game.level.getGameTime() % 4 != 0) {
+            return;
+        }
+        for (net.minecraft.world.entity.Entity entity : game.level.entitiesForRendering()) {
+            if (!(entity instanceof CarEntity car) || car.heardSince == car.radioSince()) {
+                continue;
+            }
+            car.heardSince = car.radioSince();
+            net.minecraft.world.item.JukeboxSong song = car.song();
+            if (car.radioSince() != 0 && song != null) {
+                game.getSoundManager().play(new CarRadioSound(car, song));
+                if (game.player != null && game.player.getVehicle() == car) {
+                    game.gui.hud.setNowPlaying(song.description());
+                }
+            }
+        }
+    }
+
     /** Car items remember their picture's name, so those of retired vehicles need one under the old name. */
     @SubscribeEvent
     static void retiredPictures(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
