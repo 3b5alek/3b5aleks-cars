@@ -1,0 +1,304 @@
+{
+  "variants": {
+    "cell=0,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_0",
+      "y": 90
+    },
+    "cell=0,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_0"
+    },
+    "cell=0,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_0",
+      "y": 180
+    },
+    "cell=0,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_0",
+      "y": 270
+    },
+    "cell=0,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_0",
+      "y": 90
+    },
+    "cell=0,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_0"
+    },
+    "cell=0,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_0",
+      "y": 180
+    },
+    "cell=0,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_0",
+      "y": 270
+    },
+    "cell=1,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_1",
+      "y": 90
+    },
+    "cell=1,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_1"
+    },
+    "cell=1,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_1",
+      "y": 180
+    },
+    "cell=1,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_1",
+      "y": 270
+    },
+    "cell=1,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_1",
+      "y": 90
+    },
+    "cell=1,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_1"
+    },
+    "cell=1,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_1",
+      "y": 180
+    },
+    "cell=1,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_1",
+      "y": 270
+    },
+    "cell=2,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 90
+    },
+    "cell=2,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_2"
+    },
+    "cell=2,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 180
+    },
+    "cell=2,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 270
+    },
+    "cell=2,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 90
+    },
+    "cell=2,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2"
+    },
+    "cell=2,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 180
+    },
+    "cell=2,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 270
+    },
+    "cell=3,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 90
+    },
+    "cell=3,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_2"
+    },
+    "cell=3,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 180
+    },
+    "cell=3,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 270
+    },
+    "cell=3,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 90
+    },
+    "cell=3,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2"
+    },
+    "cell=3,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 180
+    },
+    "cell=3,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 270
+    },
+    "cell=4,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 90
+    },
+    "cell=4,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_2"
+    },
+    "cell=4,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 180
+    },
+    "cell=4,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 270
+    },
+    "cell=4,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 90
+    },
+    "cell=4,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2"
+    },
+    "cell=4,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 180
+    },
+    "cell=4,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 270
+    },
+    "cell=5,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 90
+    },
+    "cell=5,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_2"
+    },
+    "cell=5,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 180
+    },
+    "cell=5,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 270
+    },
+    "cell=5,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 90
+    },
+    "cell=5,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2"
+    },
+    "cell=5,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 180
+    },
+    "cell=5,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 270
+    },
+    "cell=6,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 90
+    },
+    "cell=6,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_2"
+    },
+    "cell=6,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 180
+    },
+    "cell=6,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 270
+    },
+    "cell=6,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 90
+    },
+    "cell=6,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2"
+    },
+    "cell=6,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 180
+    },
+    "cell=6,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 270
+    },
+    "cell=7,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 90
+    },
+    "cell=7,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_2"
+    },
+    "cell=7,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 180
+    },
+    "cell=7,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 270
+    },
+    "cell=7,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 90
+    },
+    "cell=7,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2"
+    },
+    "cell=7,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 180
+    },
+    "cell=7,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 270
+    },
+    "cell=8,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 90
+    },
+    "cell=8,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_2"
+    },
+    "cell=8,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 180
+    },
+    "cell=8,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 270
+    },
+    "cell=8,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 90
+    },
+    "cell=8,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2"
+    },
+    "cell=8,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 180
+    },
+    "cell=8,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 270
+    },
+    "cell=9,checkpoint=false,facing=east": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 90
+    },
+    "cell=9,checkpoint=false,facing=north": {
+      "model": "cars_3b5alek:block/race_post_2"
+    },
+    "cell=9,checkpoint=false,facing=south": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 180
+    },
+    "cell=9,checkpoint=false,facing=west": {
+      "model": "cars_3b5alek:block/race_post_2",
+      "y": 270
+    },
+    "cell=9,checkpoint=true,facing=east": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 90
+    },
+    "cell=9,checkpoint=true,facing=north": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2"
+    },
+    "cell=9,checkpoint=true,facing=south": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 180
+    },
+    "cell=9,checkpoint=true,facing=west": {
+      "model": "cars_3b5alek:block/race_post_checkpoint_2",
+      "y": 270
+    }
+  }
+}

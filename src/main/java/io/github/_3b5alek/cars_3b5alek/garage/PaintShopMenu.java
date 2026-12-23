@@ -84,7 +84,7 @@ public class PaintShopMenu extends AbstractContainerMenu {
             return false;
         }
         CarEntity car = car();
-        if (car == null || car.getPaint() == paint) {
+        if (car == null || car.lockedFor(player) || car.getPaint() == paint) {
             return false;
         }
         if (paint != 0 && !player.hasInfiniteMaterials()) {

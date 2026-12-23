@@ -105,8 +105,19 @@ public final class ModBlocks {
     public static final DeferredBlock<SignMakerBlock> SIGN_MAKER =
             BLOCKS.registerBlock("sign_maker", SignMakerBlock::new, ModBlocks::benchProperties);
 
+    public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.road.TrafficLightBlock> TRAFFIC_LIGHT =
+            BLOCKS.registerBlock("traffic_light", io.github._3b5alek.cars_3b5alek.road.TrafficLightBlock::new,
+                    ModBlocks::poleProperties);
+    public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.road.RacePostBlock> RACE_POST =
+            BLOCKS.registerBlock("race_post", io.github._3b5alek.cars_3b5alek.road.RacePostBlock::new,
+                    ModBlocks::poleProperties);
+
+    private static BlockBehaviour.Properties poleProperties(BlockBehaviour.Properties properties) {
+        return properties.mapColor(MapColor.METAL).strength(1.5F, 6.0F).sound(SoundType.METAL).noOcclusion();
+    }
+
     private static BlockBehaviour.Properties lampProperties(BlockBehaviour.Properties properties) {
-        return properties.mapColor(MapColor.METAL).strength(1.5F, 6.0F).sound(SoundType.METAL).noOcclusion()
+        return poleProperties(properties)
                 .lightLevel(state -> state.getValue(StreetLampBlock.LIT) ? 15 : 0);
     }
 

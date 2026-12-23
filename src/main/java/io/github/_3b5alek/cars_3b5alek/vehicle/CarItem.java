@@ -79,6 +79,9 @@ public class CarItem extends Item {
             lines.accept(line("paint", Component.translatable(
                     "color.minecraft." + net.minecraft.world.item.DyeColor.byId(paint - 1).getName())));
         }
+        if (extras(stack).lock().id() != 0) {
+            lines.accept(line(extras(stack).lock().locked() ? "locked" : "keyed"));
+        }
         lines.accept(line("wheels." + build.wheels()));
         lines.accept(line("engine", build.engine()));
         if (build.gearbox() > 1) {

@@ -44,6 +44,8 @@ VEHICLES = [
 
     # Pulls the tank trailer (2026-12-10); no boot of its own.
     ("semi_tractor", "Semi Tractor", "big", TRUCK, 0.85, 0.55, 1.70, 0, 1),
+    # Lifts one end of any car and pulls it (2026-12-23); no boot, its lockers are part of the drawing.
+    ("tow_truck", "Tow Truck", "big", TRUCK, 0.80, 0.60, 1.55, 0, 1),
 ]
 # The tank trailer is its own entity (TankTrailerEntity), not a vehicle here; the box trailer still waits.
 

@@ -61,6 +61,7 @@ public class GarageMenu extends AbstractContainerMenu {
     public static final int HAS_RIDER = 3;
     public static final int BOOT_FULL = 4;
     public static final int TOO_BIG_HERE = 5;
+    public static final int LOCKED = 6;
 
     private final Container parts;
     private final ContainerData data;
@@ -277,6 +278,10 @@ public class GarageMenu extends AbstractContainerMenu {
         }
         CarBuild build = CarItem.build(car);
         CarExtras extras = CarItem.extras(car);
+        if (extras.lock().stops(player)) {
+            notice = LOCKED;
+            return false;
+        }
         if (!takes(build.body())) {
             notice = TOO_BIG_HERE;
             return false;
@@ -340,7 +345,7 @@ public class GarageMenu extends AbstractContainerMenu {
             return false;
         }
         CarEntity car = GarageBenchBlock.carOnFloor(player.level(), garage);
-        notice = car == null ? NO_CAR : !takes(car.getBuild().body()) ? TOO_BIG_HERE
+        notice = car == null ? NO_CAR : car.lockedFor(player) ? LOCKED : !takes(car.getBuild().body()) ? TOO_BIG_HERE
                 : !car.getPassengers().isEmpty() ? HAS_RIDER : !car.isBootEmpty() ? BOOT_FULL : 0;
         if (car == null || notice != 0) {
             return false;

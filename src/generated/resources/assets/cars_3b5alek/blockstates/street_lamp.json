@@ -269,6 +269,36 @@
     "cell=8,facing=west,lit=true": {
       "model": "cars_3b5alek:block/street_lamp_8_lit",
       "y": 270
+    },
+    "cell=9,facing=east,lit=false": {
+      "model": "cars_3b5alek:block/street_lamp_8",
+      "y": 90
+    },
+    "cell=9,facing=east,lit=true": {
+      "model": "cars_3b5alek:block/street_lamp_8_lit",
+      "y": 90
+    },
+    "cell=9,facing=north,lit=false": {
+      "model": "cars_3b5alek:block/street_lamp_8"
+    },
+    "cell=9,facing=north,lit=true": {
+      "model": "cars_3b5alek:block/street_lamp_8_lit"
+    },
+    "cell=9,facing=south,lit=false": {
+      "model": "cars_3b5alek:block/street_lamp_8",
+      "y": 180
+    },
+    "cell=9,facing=south,lit=true": {
+      "model": "cars_3b5alek:block/street_lamp_8_lit",
+      "y": 180
+    },
+    "cell=9,facing=west,lit=false": {
+      "model": "cars_3b5alek:block/street_lamp_8",
+      "y": 270
+    },
+    "cell=9,facing=west,lit=true": {
+      "model": "cars_3b5alek:block/street_lamp_8_lit",
+      "y": 270
     }
   }
 }

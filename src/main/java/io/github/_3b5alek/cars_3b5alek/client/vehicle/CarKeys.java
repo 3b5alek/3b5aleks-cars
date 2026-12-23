@@ -34,6 +34,8 @@ public final class CarKeys {
             new KeyMapping("key." + CarsMod.MODID + ".indicate_right", InputConstants.Type.KEYBOARD, InputConstants.KEY_X, CATEGORY);
     public static final KeyMapping HAZARD =
             new KeyMapping("key." + CarsMod.MODID + ".hazard", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY);
+    public static final KeyMapping SIREN =
+            new KeyMapping("key." + CarsMod.MODID + ".siren", InputConstants.Type.KEYBOARD, InputConstants.KEY_N, CATEGORY);
     public static final KeyMapping SEAT =
             new KeyMapping("key." + CarsMod.MODID + ".seat", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CATEGORY);
 
@@ -49,6 +51,7 @@ public final class CarKeys {
         event.register(LEFT);
         event.register(RIGHT);
         event.register(HAZARD);
+        event.register(SIREN);
     }
 
     private static void send(KeyMapping key, int action) {
@@ -77,6 +80,7 @@ public final class CarKeys {
         send(LEFT, CarEntity.LEFT);
         send(RIGHT, CarEntity.RIGHT);
         send(HAZARD, CarEntity.HAZARD);
+        send(SIREN, CarEntity.SIREN);
         while (SEAT.consumeClick()) {
             if (minecraft.player != null && minecraft.player.getVehicle() instanceof CarEntity) {
                 ClientPacketDistributor.sendToServer(new ChangeSeatPayload());

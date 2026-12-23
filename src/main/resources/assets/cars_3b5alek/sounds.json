@@ -37,6 +37,21 @@
       "cars_3b5alek:car/indicator"
     ]
   },
+  "key_beep": {
+    "sounds": [
+      "cars_3b5alek:car/key_beep"
+    ],
+    "subtitle": "subtitles.cars_3b5alek.key_beep"
+  },
+  "siren": {
+    "sounds": [
+      {
+        "name": "cars_3b5alek:car/siren",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.cars_3b5alek.siren"
+  },
   "spray": {
     "sounds": [
       "cars_3b5alek:block/spray"

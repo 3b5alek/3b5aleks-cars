@@ -96,12 +96,33 @@ public class CarEntity extends VehicleEntity implements Fueled {
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_FUEL_PERCENT =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
-    /** The entity id of the trailer this truck pulls, or -1. */
+    /** The entity id of the trailer or car this truck pulls, or -1. */
     private static final EntityDataAccessor<Integer> DATA_TRAILER =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Where the fifth wheel is on the semi tractor's drawing, in sixteenths from the nose. */
     private static final int HITCH_Z = 70;
-    /** Saved: the trailer this truck pulls, to find it again after loading. */
+    /** The entity id of the tow truck pulling this car, or -1, and whether it hangs by its tail. */
+    private static final EntityDataAccessor<Integer> DATA_TOWED_BY =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_TOWED_BACKWARDS =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Where a car's bumper hangs behind the tow truck, in sixteenths from the truck's nose, and how high. */
+    private static final int HOOK_Z = 95;
+    private static final double HOOK_LIFT = 0.72;
+    /** How close a car's bumper must be to the hook for G to pick it up, in blocks. */
+    private static final double HOOK_REACH = 3.5;
+    /** Each tick what is left of the gap shrinks to this share, so the car slides onto the hook. */
+    private static final double REEL = 0.85;
+    /** While towed: where it was before the truck last placed it, and when; see TankTrailerEntity. */
+    private Vec3 towedFrom = Vec3.ZERO;
+    private float towedFromYaw;
+    private long towedAt = -1;
+    private Vec3 reel = Vec3.ZERO;
+    /** Client only: the heading the server last told of, or NaN. */
+    private float toldYaw = Float.NaN;
+    /** The lap this car is on. */
+    private final RaceRun race = new RaceRun();
+    /** Saved: the trailer or car this truck pulls, to find it again after loading. */
     private java.util.@org.jspecify.annotations.Nullable UUID trailerId;
     private static final EntityDataAccessor<Boolean> DATA_LIGHTS =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
@@ -115,6 +136,13 @@ public class CarEntity extends VehicleEntity implements Fueled {
     /** The paint shop's colour: 0 for the factory paint, otherwise a dye's number + 1. */
     private static final EntityDataAccessor<Integer> DATA_PAINT =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    /** Which keys fit (0 for none yet) and whether the car is locked; see CarLock. */
+    private static final EntityDataAccessor<Long> DATA_LOCK =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> DATA_LOCKED =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Who fitted the first key. Only the server keeps this. */
+    private java.util.Optional<java.util.UUID> lockOwner = java.util.Optional.empty();
     /** Which lamps are lit besides the headlights: the bits LEFT, RIGHT, HAZARD, BRAKE and REVERSE. */
     private static final EntityDataAccessor<Byte> DATA_SIGNALS =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
@@ -123,6 +151,14 @@ public class CarEntity extends VehicleEntity implements Fueled {
     public static final int HAZARD = 4;
     public static final int BRAKE = 8;
     public static final int REVERSE = 16;
+    /** All four corners flash for a moment: the car's answer to its key. */
+    public static final int FLASH = 64;
+    /** A police car's light bar and siren. */
+    public static final int SIREN = 32;
+    /** A tow truck's amber bar, while it pulls a car. Never stored: clients work it out. */
+    public static final int BEACON = 256;
+    private static final int FLASH_TICKS = 32;
+    private int flashing;
     /** An indicator switches itself off once the car has turned this far its way and the steering is let go. */
     private static final float TURN_DONE = 30.0F;
     private float turnedSinceSignal;
@@ -143,7 +179,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         @Override
         public boolean stillValid(Player player) {
             return !CarEntity.this.isRemoved() && player.level() == CarEntity.this.level()
-                    && player.distanceToSqr(CarEntity.this) <= 64;
+                    && player.distanceToSqr(CarEntity.this) <= 64 && !CarEntity.this.lockedFor(player);
         }
     };
 
@@ -252,6 +288,10 @@ public class CarEntity extends VehicleEntity implements Fueled {
         entityData.define(DATA_SEATS, "");
         entityData.define(DATA_FUEL_PERCENT, 100);
         entityData.define(DATA_TRAILER, -1);
+        entityData.define(DATA_TOWED_BY, -1);
+        entityData.define(DATA_TOWED_BACKWARDS, false);
+        entityData.define(DATA_LOCK, 0L);
+        entityData.define(DATA_LOCKED, false);
     }
 
     /** Fuel burnt but not yet taken off the tank, as use per tick is rarely a whole number. */
@@ -295,13 +335,14 @@ public class CarEntity extends VehicleEntity implements Fueled {
     }
 
     public CarExtras getExtras() {
-        return new CarExtras(this.fuel, this.getPlate(), this.getPaint());
+        return new CarExtras(this.fuel, this.getPlate(), this.getPaint(), this.lock());
     }
 
     public void setExtras(CarExtras extras) {
         this.fuel = extras.fuel();
         this.entityData.set(DATA_PLATE, extras.plate());
         this.entityData.set(DATA_PAINT, extras.paint());
+        setLock(extras.lock());
         if (!this.level().isClientSide()) {
             showFuel();
         }
@@ -330,9 +371,19 @@ public class CarEntity extends VehicleEntity implements Fueled {
         if (this.hornWait > 0) {
             this.hornWait--;
         }
+        if (this.flashing > 0 && --this.flashing == 0) {
+            setSignal(FLASH, false);
+        }
+        // If the truck has already placed this car this tick, "where it was" is where it was before that.
+        boolean placed = this.towedAt == this.level().getGameTime();
         super.tick();
-        if (this.isLocalInstanceAuthoritative()) {
-            Vec3 before = this.position();
+        boolean towed = towTruck() != null;
+        if (placed && towed) {
+            rememberTowedFrom();
+        }
+        Vec3 before = this.position();
+        float yawBefore = this.getYRot();
+        if (this.isLocalInstanceAuthoritative() && !towed) {
             drive();
             if (this.level() instanceof ServerLevel level) {
                 if (this.crashed) {
@@ -341,21 +392,24 @@ public class CarEntity extends VehicleEntity implements Fueled {
                     return;
                 }
                 hitWhatIsInTheWay(level, this.position().subtract(before));
+                this.race.moved(level, this.getDriver() instanceof ServerPlayer driver ? driver : null, before, this.position());
             }
         }
         this.applyEffectsFromBlocks();
-        if (!this.level().isClientSide()) {
+        if (!this.level().isClientSide() && !towed) {
             matchWhatClientsSee();
         }
         if (this.level().isClientSide()) {
             shineHeadlights(this.level());
         }
         placeParts();
-        pullTrailer();
+        pullTrailer(before, yawBefore);
         if (this.level().isClientSide()) {
             this.tiltBefore = this.tilt;
             this.tilt = this.tilt.towards(wantedTilt(), 0.35F);
-            turnWheels();
+            if (!towed) {
+                turnWheels();
+            }
             moveDoors();
         }
     }
@@ -491,6 +545,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
 
     /** Opens the car's own screen (the E key while riding): fuel, doors, lights, parts and the boot. */
     public void openScreen(Player player) {
+        if (refuses(player)) {
+            return;
+        }
         player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new CarMenu(id, inventory, this),
                 this.getDisplayName()), buf -> buf.writeVarInt(this.getId()));
     }
@@ -522,8 +579,21 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
     }
 
+    public boolean hasSiren() {
+        return this.getBuild().body() == CarBody.POLICE;
+    }
+
+    /** Whether the siren can be heard: switched on, with someone at the wheel. */
+    public boolean isWailing() {
+        return (getSignals() & SIREN) != 0 && this.getDriver() != null;
+    }
+
     /** The indicator keys: LEFT or RIGHT on (the other one goes off) or off again, or the hazard lights. */
     public void signal(int which) {
+        if (which == SIREN) {
+            setSignal(SIREN, hasSiren() && (getSignals() & SIREN) == 0);
+            return;
+        }
         if (which == HAZARD) {
             setSignal(HAZARD, (getSignals() & HAZARD) == 0);
             return;
@@ -552,6 +622,96 @@ public class CarEntity extends VehicleEntity implements Fueled {
                 setSignal(LEFT | RIGHT, false);
             }
         }
+    }
+
+    // ---- Lock and key ----
+
+    /** The car's lock. On a client, without the owner. */
+    public CarLock lock() {
+        return new CarLock(this.entityData.get(DATA_LOCK), isLocked(), this.lockOwner);
+    }
+
+    public boolean isLocked() {
+        return this.entityData.get(DATA_LOCKED);
+    }
+
+    private void setLock(CarLock lock) {
+        this.entityData.set(DATA_LOCK, lock.id());
+        this.entityData.set(DATA_LOCKED, lock.locked() && lock.id() != 0);
+        this.lockOwner = lock.owner();
+    }
+
+    /** Whether the car is locked and this player carries no key for it. Works on both sides. */
+    public boolean lockedFor(Player player) {
+        return isLocked() && lock().stops(player);
+    }
+
+    /** Tells the player why nothing happens. True if the lock keeps them out. */
+    private boolean refuses(Player player) {
+        if (!lockedFor(player)) {
+            return false;
+        }
+        if (!this.level().isClientSide()) {
+            player.sendOverlayMessage(Component.translatable("key." + CarsMod.MODID + ".car.locked"));
+        }
+        return true;
+    }
+
+    /** A fitting key was pressed: locks or unlocks, with a beep and a flash of the corner lamps. */
+    void turnKey(Player player) {
+        boolean locked = !isLocked();
+        this.entityData.set(DATA_LOCKED, locked);
+        answerKey(locked);
+        player.sendOverlayMessage(Component.translatable("key." + CarsMod.MODID + (locked ? ".car.lock" : ".car.unlock")));
+    }
+
+    private void answerKey(boolean locked) {
+        this.flashing = FLASH_TICKS;
+        setSignal(FLASH, true);
+        this.level().playSound(null, this.getX(), this.getY() + 0.5, this.getZ(),
+                io.github._3b5alek.cars_3b5alek.registry.ModSounds.KEY_BEEP.get(),
+                net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, locked ? 1.0F : 1.3F);
+    }
+
+    /**
+     * A key used on the car itself. A blank key is cut to fit a car that has no key yet, which also locks
+     * it, or replaces a lost one for the player who fitted the first.
+     */
+    private void useKey(Player player, InteractionHand hand, ItemStack key) {
+        long cut = CarKeyItem.lockOf(key);
+        long id = this.entityData.get(DATA_LOCK);
+        String text = "key." + CarsMod.MODID + ".car.";
+        if (cut != 0) {
+            if (cut == id) {
+                turnKey(player);
+            } else {
+                player.sendOverlayMessage(Component.translatable(text + "wrong"));
+            }
+            return;
+        }
+        boolean first = id == 0;
+        if (!first && !this.lockOwner.equals(java.util.Optional.of(player.getUUID()))) {
+            player.sendOverlayMessage(Component.translatable(text + "taken"));
+            return;
+        }
+        if (first) {
+            while (id == 0) {
+                id = java.util.concurrent.ThreadLocalRandom.current().nextLong();
+            }
+            setLock(new CarLock(id, true, java.util.Optional.of(player.getUUID())));
+        }
+        ItemStack fitted = CarKeyItem.cutFor(this, id);
+        fitted.set(DataComponents.CUSTOM_NAME, key.get(DataComponents.CUSTOM_NAME));
+        if (key.getCount() > 1) {
+            key.shrink(1);
+            if (!player.getInventory().add(fitted)) {
+                Containers.dropItemStack(this.level(), player.getX(), player.getY(), player.getZ(), fitted);
+            }
+        } else {
+            player.setItemInHand(hand, fitted);
+        }
+        answerKey(isLocked());
+        player.sendOverlayMessage(Component.translatable(text + (first ? "fitted" : "again")));
     }
 
     public int getPaint() {
@@ -592,11 +752,16 @@ public class CarEntity extends VehicleEntity implements Fueled {
     /** Smooths the movement clients see between the server's updates. */
     @Override
     protected InterpolationHandler createInterpolationHandler() {
-        return LinearInterpolationHandler.create(this, 3);
+        return new TowedInterpolation(LinearInterpolationHandler.create(this, 3), () -> towTruck() != null,
+                yRot -> this.toldYaw = yRot);
     }
 
     private void drive() {
         Input input = this.getDriver() instanceof ServerPlayer driver ? driver.getLastClientInput() : Input.EMPTY;
+        // Someone left sitting in a locked car cannot drive off with it.
+        if ((input.forward() || input.backward()) && refuses((Player) this.getDriver())) {
+            input = Input.EMPTY;
+        }
         boolean fastRoad = this.level().getBlockState(BlockPos.containing(this.getX(), this.getY() - 0.05, this.getZ()))
                 .is(FAST_ROAD);
 
@@ -702,7 +867,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
         this.fallen += Math.max(0, down);
         if (this.onGround()) {
-            if (this.fallen > CarStatsLoader.current().fallLimit()) {
+            // Nobody can wreck a locked car by hauling it over an edge.
+            if (this.fallen > CarStatsLoader.current().fallLimit() && (!isLocked() || this.getDriver() != null)) {
                 this.crashed = true;
             }
             this.fallen = 0;
@@ -833,7 +999,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
 
     /** A click on one of the boxes: the rearmost pair is the boot, if the car has one. */
     InteractionResult interactPart(int row, Player player, InteractionHand hand, Vec3 location) {
-        if (row == this.getBuild().body().rows() - 1 && this.getBuild().storage() > 0 && !player.isSecondaryUseActive()
+        if (!lockedFor(player) && !player.getItemInHand(hand).is(ModItems.CAR_KEY.get())
+                && row == this.getBuild().body().rows() - 1 && this.getBuild().storage() > 0 && !player.isSecondaryUseActive()
                 && !player.getItemInHand(hand).is(ModItems.FUEL_CAN.get())) {
             if (!this.level().isClientSide()) {
                 openStorage(player);
@@ -862,109 +1029,304 @@ public class CarEntity extends VehicleEntity implements Fueled {
 
     // ---- Towing ----
 
-    /** Only the semi tractor pulls a trailer. */
+    /** The semi tractor pulls the tank trailer, the tow truck any car. */
     public boolean canTow() {
-        return this.getBuild().body() == CarBody.SEMI_TRACTOR;
+        return isTowTruck() || this.getBuild().body() == CarBody.SEMI_TRACTOR;
     }
 
-    /** The point the trailer's pin rests on: the fifth wheel over the back axles. */
+    public boolean isTowTruck() {
+        return this.getBuild().body() == CarBody.TOW_TRUCK;
+    }
+
+    /** The point the trailer's pin rests on (the fifth wheel over the back axles), or where a towed car's bumper hangs. */
     public Vec3 hitch() {
-        double behind = (HITCH_Z - this.getBuild().body().length / 2.0) / 16;
+        double behind = ((isTowTruck() ? HOOK_Z : HITCH_Z) - this.getBuild().body().length / 2.0) / 16;
         return this.position().subtract(Vec3.directionFromRotation(0, this.getYRot()).scale(behind));
+    }
+
+    private @org.jspecify.annotations.Nullable Entity pulled() {
+        int id = this.entityData.get(DATA_TRAILER);
+        return id >= 0 ? stillThere(this.level().getEntity(id)) : null;
+    }
+
+    /** The thing itself if a truck can go on pulling it: a trailer or a car that is still in the world. */
+    private static @org.jspecify.annotations.Nullable Entity stillThere(@org.jspecify.annotations.Nullable Entity found) {
+        return (found instanceof TankTrailerEntity || found instanceof CarEntity) && !found.isRemoved() ? found : null;
+    }
+
+    /** Whether a trailer or a car is hitched to this truck (and loaded). */
+    public boolean pulls() {
+        return pulled() != null;
     }
 
     /** The trailer this truck pulls, if it is loaded. */
     public @org.jspecify.annotations.Nullable TankTrailerEntity trailer() {
-        int id = this.entityData.get(DATA_TRAILER);
-        return id >= 0 && this.level().getEntity(id) instanceof TankTrailerEntity trailer && !trailer.isRemoved()
-                ? trailer : null;
+        return pulled() instanceof TankTrailerEntity trailer ? trailer : null;
     }
 
-    /** Finds the saved trailer again once both are loaded, then sets it behind the truck. */
-    private void pullTrailer() {
-        TankTrailerEntity trailer = trailer();
-        if (this.level() instanceof ServerLevel level) {
-            if (trailer == null && this.trailerId != null) {
-                if (level.getEntity(this.trailerId) instanceof TankTrailerEntity found && !found.isRemoved()) {
-                    trailer = found;
-                    this.entityData.set(DATA_TRAILER, found.getId());
-                    found.setTruck(this);
-                } else if (this.entityData.get(DATA_TRAILER) >= 0) {
-                    // It was there and has gone (picked up, or destroyed).
-                    dropTrailer();
+    /** The tow truck pulling this car, if it is. */
+    public @org.jspecify.annotations.Nullable CarEntity towTruck() {
+        int id = this.entityData.get(DATA_TOWED_BY);
+        return id >= 0 && this.level().getEntity(id) instanceof CarEntity truck && !truck.isRemoved()
+                && truck.entityData.get(DATA_TRAILER) == this.getId() ? truck : null;
+    }
+
+    /** Which end of this car hangs on a tow truck's hook: 1 the front, -1 the back, 0 when it is not towed. */
+    public int liftedEnd() {
+        return towTruck() == null ? 0 : this.entityData.get(DATA_TOWED_BACKWARDS) ? -1 : 1;
+    }
+
+    /** Finds the saved trailer or car again once both are loaded, then sets it behind the truck. */
+    private void pullTrailer(Vec3 before, float yawBefore) {
+        Entity pulled = pulled();
+        if (this.level() instanceof ServerLevel level && pulled == null && this.trailerId != null) {
+            pulled = stillThere(level.getEntity(this.trailerId));
+            if (pulled != null) {
+                hitchUp(pulled);
+            } else if (this.entityData.get(DATA_TRAILER) >= 0) {
+                // It was there and has gone (picked up, or destroyed).
+                dropTrailer();
+            }
+        }
+        if (pulled instanceof TankTrailerEntity trailer) {
+            trailer.follow(this, hitch());
+        } else if (pulled instanceof CarEntity car && car.towTruck() == this) {
+            boolean follows = car.beTowed(this);
+            if (this.level().isClientSide()) {
+                return;
+            }
+            Vec3 hook = hitch();
+            if (Math.abs(car.getY() - this.getY()) > 4 || car.bumper(car.liftedEnd()).distanceToSqr(hook.x, car.getY(), hook.z) > 64) {
+                // Moved apart by something else, or hanging over an edge.
+                dropTrailer();
+            } else if (!follows) {
+                // The car behind is stuck on something: the truck is held back too, rather than pulling it through.
+                this.setPos(before);
+                this.setYRot(yawBefore);
+                this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
+                placeParts();
+                if (this.getDriver() instanceof Player driver) {
+                    driver.sendOverlayMessage(Component.translatable("tow." + CarsMod.MODID + ".stuck"));
                 }
             }
         }
-        if (trailer != null) {
-            trailer.follow(this, hitch());
+    }
+
+    /** Joins the two, whether just now or again after loading. */
+    private void hitchUp(Entity pulled) {
+        this.trailerId = pulled.getUUID();
+        this.entityData.set(DATA_TRAILER, pulled.getId());
+        if (pulled instanceof TankTrailerEntity trailer) {
+            trailer.setTruck(this);
+        } else if (pulled instanceof CarEntity car) {
+            Vec3 hook = hitch();
+            car.entityData.set(DATA_TOWED_BY, this.getId());
+            car.entityData.set(DATA_TOWED_BACKWARDS, car.bumper(-1).distanceToSqr(hook) < car.bumper(1).distanceToSqr(hook));
+            car.towedAt = -1;
         }
     }
 
-    /** The nearest free trailer whose pin is behind this truck and within reach of its hitch, or null. */
-    public @org.jspecify.annotations.Nullable TankTrailerEntity trailerInReach() {
-        if (!canTow() || trailer() != null) {
+    /** The middle of the front (1) or back (-1) bumper. */
+    private Vec3 bumper(int end) {
+        return this.position().add(Vec3.directionFromRotation(0, this.getYRot())
+                .scale(end * this.getBuild().body().length / 32.0));
+    }
+
+    /** What G would hitch now: the nearest free trailer, or for a tow truck the nearest car nobody sits in. */
+    public @org.jspecify.annotations.Nullable Entity trailerInReach() {
+        if (!canTow() || pulls()) {
             return null;
         }
         Vec3 hitch = hitch();
         Vec3 forward = Vec3.directionFromRotation(0, this.getYRot());
-        TankTrailerEntity best = null;
-        double bestDistance = TankTrailerEntity.HITCH_REACH * TankTrailerEntity.HITCH_REACH;
-        for (TankTrailerEntity trailer : this.level().getEntitiesOfClass(TankTrailerEntity.class,
-                new AABB(hitch, hitch).inflate(10, 3, 10))) {
-            Vec3 pin = trailer.pin();
-            double distance = pin.distanceToSqr(hitch.x, pin.y, hitch.z);
-            boolean behind = (pin.x - this.getX()) * forward.x + (pin.z - this.getZ()) * forward.z < 0;
-            if (!trailer.isHitched() && behind && Math.abs(pin.y - hitch.y) < 1.5 && distance < bestDistance) {
-                best = trailer;
-                bestDistance = distance;
+        AABB around = new AABB(hitch, hitch).inflate(10, 3, 10);
+        Entity best = null;
+        double reach = isTowTruck() ? HOOK_REACH : TankTrailerEntity.HITCH_REACH;
+        double bestDistance = reach * reach;
+        List<Entity> all = new ArrayList<>();
+        if (isTowTruck()) {
+            all.addAll(this.level().getEntitiesOfClass(CarEntity.class, around, car -> car != this
+                    && car.towTruck() == null && !car.pulls() && car.getPassengers().isEmpty()));
+        } else {
+            all.addAll(this.level().getEntitiesOfClass(TankTrailerEntity.class, around, trailer -> !trailer.isHitched()));
+        }
+        for (Entity one : all) {
+            Vec3[] ends = one instanceof CarEntity car ? new Vec3[] {car.bumper(1), car.bumper(-1)}
+                    : new Vec3[] {((TankTrailerEntity) one).pin()};
+            for (Vec3 pin : ends) {
+                double distance = pin.distanceToSqr(hitch.x, pin.y, hitch.z);
+                boolean behind = (pin.x - this.getX()) * forward.x + (pin.z - this.getZ()) * forward.z < 0;
+                if (behind && Math.abs(pin.y - hitch.y) < 1.5 && distance < bestDistance) {
+                    best = one;
+                    bestDistance = distance;
+                }
             }
         }
         return best;
     }
 
-    /** G: hitch the trailer whose pin is near the back of the truck, or let go of the one pulled. */
+    /** G: hitch what is near the back of the truck, or let go of what it pulls. */
     void toggleHitch(Player driver) {
+        if (refuses(driver)) {
+            return;
+        }
+        String text = (isTowTruck() ? "tow." : "trailer.") + CarsMod.MODID;
         if (!canTow()) {
             driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".cannot_tow"));
             return;
         }
         if (this.trailerId != null) {
             dropTrailer();
-            driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".unhitched"));
+            driver.sendOverlayMessage(Component.translatable(text + ".unhitched"));
             return;
         }
-        Vec3 hitch = hitch();
-        TankTrailerEntity best = trailerInReach();
+        Entity best = trailerInReach();
         if (best == null) {
-            driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".none_near"));
+            driver.sendOverlayMessage(Component.translatable(text + ".none_near"));
             return;
         }
-        this.trailerId = best.getUUID();
-        this.entityData.set(DATA_TRAILER, best.getId());
-        best.setTruck(this);
-        best.follow(this, hitch);
-        driver.sendOverlayMessage(Component.translatable("trailer." + CarsMod.MODID + ".hitched"));
+        hitchUp(best);
+        if (isTowTruck()) {
+            this.playSound(SoundEvents.CHAIN_PLACE, 1.0F, 0.8F);
+        }
+        driver.sendOverlayMessage(Component.translatable(text + ".hitched"));
     }
 
-    /** Lets go of the trailer: it stays where it is, on its legs. */
+    /** Lets go of the trailer or car: it stays where it is. */
     void dropTrailer() {
-        TankTrailerEntity trailer = trailer();
-        if (trailer == null && this.trailerId != null && this.level() instanceof ServerLevel level
-                && level.getEntity(this.trailerId) instanceof TankTrailerEntity found) {
-            trailer = found;
+        Entity pulled = pulled();
+        if (pulled == null && this.trailerId != null && this.level() instanceof ServerLevel level) {
+            pulled = stillThere(level.getEntity(this.trailerId));
         }
         this.trailerId = null;
         this.entityData.set(DATA_TRAILER, -1);
-        if (trailer != null) {
+        if (pulled instanceof TankTrailerEntity trailer) {
             trailer.setTruck(null);
+        } else if (pulled instanceof CarEntity car) {
+            car.entityData.set(DATA_TOWED_BY, -1);
+            car.fallen = 0;
         }
     }
 
-    /** The truck and its own trailer overlap at the hitch: they must not stop each other. */
+    private void rememberTowedFrom() {
+        this.xo = this.xOld = this.towedFrom.x;
+        this.yo = this.yOld = this.towedFrom.y;
+        this.zo = this.zOld = this.towedFrom.z;
+        this.yRotO = this.towedFromYaw;
+    }
+
+    /**
+     * Follows the tow truck (called by it, right after it has moved): the bumper goes to the hook and the car
+     * swings round the axle still on the road, as a real one does. It rides up and down with the ground. False
+     * if something is in the way; then it stays where it is.
+     */
+    private boolean beTowed(CarEntity truck) {
+        int end = this.entityData.get(DATA_TOWED_BACKWARDS) ? -1 : 1;
+        Vec3 hook = truck.hitch();
+        // Just picked up from a little way off: slide onto the hook.
+        if (this.level().getGameTime() - this.towedAt > 2) {
+            Vec3 pin = bumper(end);
+            this.reel = new Vec3(pin.x - hook.x, 0, pin.z - hook.z);
+            this.toldYaw = Float.NaN;
+        }
+        Vec3 shorter = this.reel.lengthSqr() < 1.0E-4 ? Vec3.ZERO : this.reel.scale(REEL);
+        CarBody body = this.getBuild().body();
+        double rolling = end > 0 ? body.rearAxleAhead() : body.frontAxleAhead();
+        Vec3 axle = this.position().add(Vec3.directionFromRotation(0, this.getYRot()).scale(rolling));
+        Vec3 to = null;
+        float yaw = this.getYRot();
+        for (Vec3 slack : new Vec3[] {shorter, this.reel}) {
+            Vec3 at = hook.add(slack);
+            Vec3 towards = new Vec3(at.x - axle.x, 0, at.z - axle.z);
+            yaw = towards.lengthSqr() < 1.0E-6 ? this.getYRot()
+                    : (float) Math.toDegrees(Math.atan2(-towards.x * end, towards.z * end));
+            if (!Float.isNaN(this.toldYaw)) {
+                // Backing up, small differences between two games would grow: lean towards the server's heading.
+                yaw += Mth.wrapDegrees(this.toldYaw - yaw) * 0.1F;
+            }
+            Vec3 middle = at.subtract(Vec3.directionFromRotation(0, yaw).scale(end * body.length / 32.0));
+            to = onGround(new Vec3(middle.x, this.getY(), middle.z), yaw, truck.maxUpStep());
+            if (to != null) {
+                this.reel = slack;
+                break;
+            }
+            if (this.level().isClientSide()) {
+                to = new Vec3(middle.x, this.getY(), middle.z);
+                break;
+            }
+        }
+        this.towedFrom = this.position();
+        this.towedFromYaw = this.getYRot();
+        this.towedAt = this.level().getGameTime();
+        rememberTowedFrom();
+        if (to != null) {
+            this.setPos(to);
+            this.setYRot(yaw);
+        }
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setOnGround(true);
+        this.resetFallDistance();
+        this.fallen = 0;
+        placeParts();
+        if (this.level().isClientSide()) {
+            turnWheels();
+        }
+        return to != null;
+    }
+
+    /**
+     * Where the whole car stands at this spot and heading: on the highest ground under it, at most a step up from
+     * here, or a little lower where there is none. Null if it does not fit there; boxes that are already in
+     * something do not count, so a car is never stuck for good.
+     */
+    private @org.jspecify.annotations.Nullable Vec3 onGround(Vec3 at, float yaw, double step) {
+        CarBuild build = this.getBuild();
+        for (double rise : new double[] {step + 0.05, 0.05}) {
+            List<AABB> raised = boxes(build, at.add(0, rise, 0), yaw);
+            List<AABB> now = boxes(build, this.position().add(0, rise, 0), this.getYRot());
+            boolean fits = true;
+            for (int i = 0; i < raised.size() && fits; i++) {
+                fits = isClear(raised.get(i)) || !isClear(now.get(i));
+            }
+            if (!fits) {
+                continue;
+            }
+            Vec3 down = new Vec3(0, -rise - 0.6, 0);
+            AABB reach = raised.getFirst();
+            for (AABB box : raised) {
+                reach = reach.minmax(box);
+            }
+            List<VoxelShape> ground = new ArrayList<>();
+            this.level().getBlockCollisions(this, reach.expandTowards(down)).forEach(ground::add);
+            return at.add(0, rise + limit(raised, down, ground).y, 0);
+        }
+        return null;
+    }
+
+    private boolean isClear(AABB box) {
+        AABB inside = box.deflate(1.0E-4);
+        return this.level().noBlockCollision(this, inside) && this.level().getEntityCollisions(this, inside).isEmpty();
+    }
+
+    /** Hanging by one bumper, the other end's wheels on the road. */
+    private CarTilt hangingFrom(CarEntity truck) {
+        CarBody body = this.getBuild().body();
+        int end = liftedEnd();
+        double rolling = end > 0 ? body.rearAxleAhead() : body.frontAxleAhead();
+        double ground = groundBelow(rolling);
+        ground = Double.isNaN(ground) ? 0 : ground;
+        double behind = (HOOK_Z - truck.getBuild().body().length / 2.0) / 16;
+        double hook = truck.getY() + truck.tilt.heightAt(-behind) + HOOK_LIFT - this.getY();
+        double slope = Mth.clamp((hook - ground) / (end * body.length / 32.0 - rolling), -0.7, 0.7);
+        return new CarTilt((float) Math.atan(slope), (float) (ground - rolling * slope));
+    }
+
+    /** A truck and what it pulls overlap at the hitch: they must not stop each other. */
     @Override
     public boolean canCollideWith(Entity other) {
         Entity whole = other instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent() : other;
-        if (whole instanceof TankTrailerEntity trailer && trailer.truck() == this) {
+        if (whole instanceof TankTrailerEntity trailer && trailer.truck() == this
+                || whole instanceof CarEntity car && (car.towTruck() == this || this.towTruck() == car)) {
             return false;
         }
         return super.canCollideWith(other);
@@ -1011,6 +1373,15 @@ public class CarEntity extends VehicleEntity implements Fueled {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         ItemStack held = player.getItemInHand(hand);
+        if (held.is(ModItems.CAR_KEY.get()) && !player.isSpectator()) {
+            if (!this.level().isClientSide()) {
+                useKey(player, hand, held);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (!player.isSpectator() && refuses(player)) {
+            return InteractionResult.SUCCESS;
+        }
         // The station's nozzle fills the car from that station.
         if (held.is(ModItems.FUEL_NOZZLE.get()) && !player.isSpectator()) {
             net.minecraft.core.BlockPos station = io.github._3b5alek.cars_3b5alek.fuel.FuelNozzleItem.station(held);
@@ -1112,6 +1483,10 @@ public class CarEntity extends VehicleEntity implements Fueled {
 
     /** Level in the air; otherwise whatever puts both axles on the ground below them. */
     private CarTilt wantedTilt() {
+        CarEntity truck = towTruck();
+        if (truck != null) {
+            return hangingFrom(truck);
+        }
         CarBody body = this.getBuild().body();
         double front = groundBelow(body.frontAxleAhead());
         double rear = groundBelow(body.rearAxleAhead());
@@ -1289,6 +1664,11 @@ public class CarEntity extends VehicleEntity implements Fueled {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        // A locked car takes blows only from someone with its key (and /kill): no axes, explosions or lava.
+        if (isLocked() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && !(source.getEntity() instanceof Player player && !lockedFor(player))) {
+            return false;
+        }
         if (level.getGameTime() == this.lastHitTime && source.getDirectEntity() != null
                 && source.getDirectEntity() == this.lastHitter) {
             return false;
@@ -1350,7 +1730,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
     protected void readAdditionalSaveData(ValueInput input) {
         this.setBuild(CarBuild.unpack(input.getIntOr("Build", 0)));
         this.setExtras(new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", ""),
-                input.getIntOr("Paint", 0)));
+                input.getIntOr("Paint", 0), input.read("Lock", CarLock.CODEC).orElse(CarLock.NONE)));
         this.storage.clearContent();
         ContainerHelper.loadAllItems(input, this.storage.getItems());
         this.trailerId = input.read("Trailer", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
@@ -1363,6 +1743,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
         output.putInt("Fuel", this.fuel);
         output.putString("Plate", this.getPlate());
         output.putInt("Paint", this.getPaint());
+        if (this.lock().id() != 0) {
+            output.store("Lock", CarLock.CODEC, this.lock());
+        }
         ContainerHelper.saveAllItems(output, this.storage.getItems(), false);
         if (this.trailerId != null) {
             output.store("Trailer", net.minecraft.core.UUIDUtil.CODEC, this.trailerId);

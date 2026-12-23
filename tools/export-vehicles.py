@@ -382,15 +382,14 @@ def patches(v):
 
 
 def compose(v, plain, found, wheels, engine, turbo, spoiler, panels, storage):
-    """The same steps as CarShape.compose in the game."""
+    """The steps of CarShape.compose in the game, before the finished model file is touched up."""
     lift = v.lift if wheels == 2 else 0
     now = {(x, y + lift, z): value for (x, y, z), value in plain.items()}
 
     def apply(name):
         now.update({(x, y + lift, z): value for (x, y, z), value in found[name][0].items()})
 
-    if panels:
-        apply(f"panels{panels}")
+    # Panels change the weight, not the look.
     now.update(found["wheels_" + ("basic", "sports", "offroad")[wheels]][0])
     apply(f"engine{engine}")
     if turbo:
@@ -475,17 +474,51 @@ def check_fits(v, cells):
         raise SystemExit(f"{v.id}: lowest cube is at height {min(k[1] for k in cells)}, not on the ground")
 
 
-def references(v, plain, found, rng, count=6):
+def compose_file(model, lift, wheels, engine, turbo, spoiler, panels, storage):
+    """The same steps as CarShape.compose, on the finished model file."""
+    now, palette, patches = {}, model["palette"], model["patches"]
+
+    def each(flat, up):
+        for i in range(0, len(flat), 7):
+            x, y, z, w, h, l, colour = flat[i:i + 7]
+            for xx in range(x, x + w):
+                for yy in range(y + up, y + up + h):
+                    for zz in range(z, z + l):
+                        yield (xx, yy, zz), palette[colour]
+
+    def put(flat, up):
+        now.update(each(flat, up))
+
+    def apply(name):
+        for key, _ in each(patches[name]["remove"], lift):
+            now.pop(key, None)
+        put(patches[name]["set"], lift)
+
+    lift = lift if wheels == 2 else 0
+    put(model["body"], lift)
+    put(patches["wheels_" + ("basic", "sports", "offroad")[wheels]]["set"], 0)
+    for name, level in (("engine", engine), ("turbo", turbo), ("spoiler", spoiler), ("storage", storage)):
+        if level:
+            apply(f"{name}{level}")
+    return now
+
+
+def finished(v):
+    """The basic build, as the game draws it."""
+    return compose_file(json.loads((MODELS / f"{v.id}.json").read_text(encoding="utf-8")), v.lift, 0, 1, 0, 0, 0, 0)
+
+
+def references(v, rng, count=6):
+    model = json.loads((MODELS / f"{v.id}.json").read_text(encoding="utf-8"))
     lines = []
     top = v.max_storage
     specs = [(w, 1, 0, 0, 0, 0) for w in range(3)] + [(2, 3, 3, 3, 3, top)]
     specs += [(rng.randrange(3), rng.randrange(1, 4), rng.randrange(4), rng.randrange(4), rng.randrange(4),
                rng.randrange(top + 1)) for _ in range(count - len(specs))]
     for spec in specs:
-        cells = compose(v, plain, found, *spec)
+        cells = compose_file(model, v.lift, *spec)
         check_fits(v, cells)
-        text = "".join(f"{x},{y},{z},{(a << 24) | (r << 16) | (g << 8) | b}\n"
-                       for (x, y, z), (r, g, b, a, _) in sorted(cells.items()))
+        text = "".join(f"{x},{y},{z},{colour}\n" for (x, y, z), colour in sorted(cells.items()))
         lines.append(f"{v.id} {' '.join(map(str, spec))} {len(cells)} {hashlib.sha1(text.encode()).hexdigest()}")
     return lines
 
@@ -706,7 +739,7 @@ def frame_parts():
 
 
 def redo(names):
-    """Exports only the named vehicles again, patching their entries into what is there."""
+    """Exports only the named vehicles, patching their entries into what is there; a new one is put at the end."""
     rng = random.Random(4)
     body_java, reference = JAVA / "vehicle/CarBody.java", ROOT / "tools/vehicle-model-reference.txt"
     java, lines = body_java.read_text(encoding="utf-8"), reference.read_text(encoding="utf-8").splitlines()
@@ -715,19 +748,24 @@ def redo(names):
             continue
         v = Vehicle(ident, module, category, max_storage)
         plain, found = export(v)
-        at = next(i for i, line in enumerate(lines) if line.startswith(ident + " "))
+        at = next((i for i, line in enumerate(lines) if line.startswith(ident + " ")), len(lines))
         lines = [line for line in lines if not line.startswith(ident + " ")]
-        lines[at:at] = references(v, plain, found, rng)
+        lines[at:at] = references(v, rng)
         icons(v, plain, found)
-        along, heights = footprint(v, compose(v, plain, found, 0, 1, 0, 0, 0, 0))
+        along, heights = footprint(v, finished(v))
         entry = java_entry(ident, name, category, v.length, v.cx, v.box_width, v.lift, 2 if v.bike else 4,
                            max_storage, rows, (v.axles[0], v.axles[-1]), v.plate, v.seats, heights)
         java, n = re.subn(rf'    {ident.upper()}\(\d+, "{ident}".*?new int\[\] \{{[\d, ]*\}}\)', lambda m: entry, java,
                           flags=re.S)
+        if n == 0:
+            # New: after the last one, whose entry ends the list with a semicolon.
+            java, n = re.subn(r'(new int\[\] \{[\d, ]*\}\));', lambda m: m.group(1) + ",\n" + entry + ";", java)
         assert n == 1, ident
         print(ident, "done", flush=True)
     body_java.write_text(java, encoding="utf-8", newline="\n")
     reference.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    frame_parts()
+    stats(None)
 
 
 def main():
@@ -753,9 +791,9 @@ def main():
     for ident, name, module, category, _, _, _, max_storage, rows in VEHICLES:
         v = Vehicle(ident, module, category, max_storage)
         plain, found = export(v)
-        lines += references(v, plain, found, rng)
+        lines += references(v, rng)
         icons(v, plain, found)
-        basic = compose(v, plain, found, 0, 1, 0, 0, 0, 0)
+        basic = finished(v)
         along, heights = footprint(v, basic)
         entries.append(java_entry(ident, name, category, v.length, v.cx, v.box_width, v.lift, 2 if v.bike else 4,
                                   max_storage, rows, (v.axles[0], v.axles[-1]), v.plate, v.seats, heights))

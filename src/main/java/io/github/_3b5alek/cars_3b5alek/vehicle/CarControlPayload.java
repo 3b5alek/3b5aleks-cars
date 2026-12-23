@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * The horn and indicator keys' message to the server: {@link #HORN}, or one of the car's
- * {@link CarEntity#LEFT}, {@link CarEntity#RIGHT} and {@link CarEntity#HAZARD}. Only the driver's count.
+ * {@link CarEntity#LEFT}, {@link CarEntity#RIGHT}, {@link CarEntity#HAZARD} and {@link CarEntity#SIREN}. Only the driver's count.
  */
 @EventBusSubscriber(modid = CarsMod.MODID)
 public record CarControlPayload(int action) implements CustomPacketPayload {
@@ -36,12 +36,13 @@ public record CarControlPayload(int action) implements CustomPacketPayload {
     }
 
     private static void handle(CarControlPayload payload, IPayloadContext context) {
-        if (!(context.player().getVehicle() instanceof CarEntity car) || car.getDriver() != context.player()) {
+        if (!(context.player().getVehicle() instanceof CarEntity car) || car.getDriver() != context.player()
+                || car.lockedFor(context.player())) {
             return;
         }
         switch (payload.action()) {
             case HORN -> car.honk();
-            case CarEntity.LEFT, CarEntity.RIGHT, CarEntity.HAZARD -> car.signal(payload.action());
+            case CarEntity.LEFT, CarEntity.RIGHT, CarEntity.HAZARD, CarEntity.SIREN -> car.signal(payload.action());
             default -> {
             }
         }

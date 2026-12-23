@@ -6,6 +6,7 @@ import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarExtras;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarLock;
 import io.github._3b5alek.cars_3b5alek.vehicle.RetiredVehicle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -23,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 public class GarageBlockEntity extends BlockEntity {
     private final Assembly assembly = new Assembly();
     private final GarageParts slots = new GarageParts(this);
-    /** The held car's fuel and plate. A car built from loose parts starts with an empty tank. */
+    /** The held car's fuel, plate, paint and lock. A car built from loose parts starts with an empty tank. */
     private CarExtras extras = new CarExtras(0, "", 0);
 
     public CarExtras extras() {
@@ -67,7 +68,7 @@ public class GarageBlockEntity extends BlockEntity {
 
     /** Whether a body fits on this floor. Lengths and widths are in sixteenths of a block. */
     public boolean takes(CarBody body) {
-        return body.length <= 92 && body.width <= 48;
+        return body.length <= 94 && body.width <= 48;
     }
 
     /** Call after changing the Assembly: brings the slots up to date, then saves and shows it. */
@@ -83,7 +84,7 @@ public class GarageBlockEntity extends BlockEntity {
             extras = extras.withFuel(0);
         }
         if (assembly.isEmpty()) {
-            extras = extras.withPlate("").withPaint(0);
+            extras = extras.withPlate("").withPaint(0).withLock(CarLock.NONE);
         }
         this.setChanged();
         if (this.level != null) {
@@ -99,6 +100,9 @@ public class GarageBlockEntity extends BlockEntity {
         output.putInt("Fuel", extras.fuel());
         output.putString("Plate", extras.plate());
         output.putInt("Paint", extras.paint());
+        if (extras.lock().id() != 0) {
+            output.store("Lock", CarLock.CODEC, extras.lock());
+        }
     }
 
     @Override
@@ -115,7 +119,7 @@ public class GarageBlockEntity extends BlockEntity {
         slots.refresh();
         // A save from before fuel existed counts as a full tank, as cars on the road do.
         extras = new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", ""),
-                input.getIntOr("Paint", 0));
+                input.getIntOr("Paint", 0), input.read("Lock", CarLock.CODEC).orElse(CarLock.NONE));
     }
 
     @Override

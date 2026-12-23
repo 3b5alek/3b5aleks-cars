@@ -105,10 +105,18 @@ public final class ModItems {
     public static final DeferredItem<CarItem> CAR =
             ITEMS.registerItem("car", CarItem::new, properties -> properties.stacksTo(1));
 
+    public static final DeferredItem<io.github._3b5alek.cars_3b5alek.vehicle.CarKeyItem> CAR_KEY =
+            ITEMS.registerItem("car_key", io.github._3b5alek.cars_3b5alek.vehicle.CarKeyItem::new,
+                    properties -> properties.stacksTo(16));
+
     public static final DeferredItem<BlockItem> STREET_LAMP =
             ITEMS.registerSimpleBlockItem("street_lamp", ModBlocks.STREET_LAMP);
     public static final DeferredItem<BlockItem> LANTERN_POST =
             ITEMS.registerSimpleBlockItem("lantern_post", ModBlocks.LANTERN_POST);
+    public static final DeferredItem<BlockItem> TRAFFIC_LIGHT =
+            ITEMS.registerSimpleBlockItem("traffic_light", ModBlocks.TRAFFIC_LIGHT);
+    public static final DeferredItem<BlockItem> RACE_POST =
+            ITEMS.registerSimpleBlockItem("race_post", ModBlocks.RACE_POST);
     public static final DeferredItem<RoadSignItem> ROAD_SIGN = ITEMS.registerItem("road_sign",
             properties -> new RoadSignItem(ModBlocks.ROAD_SIGN.get(), properties.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> SIGN_MAKER =

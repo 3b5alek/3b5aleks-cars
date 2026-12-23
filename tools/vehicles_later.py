@@ -22,9 +22,7 @@ LATER = [
     ("dump_truck", "Dump Truck", "big", TRUCK, 0.70, 0.50, 1.80, 3, 2),
     ("tanker", "Tanker", "big", TRUCK, 0.74, 0.50, 1.75, 1, 1),
     ("fire_truck", "Fire Truck", "big", TRUCK, 0.92, 0.65, 1.80, 3, 1),
-    ("tow_truck", "Tow Truck", "big", TRUCK, 0.80, 0.60, 1.55, 2, 1),
     ("garbage_truck", "Garbage Truck", "big", TRUCK, 0.62, 0.45, 1.70, 3, 2),
     ("cement_mixer", "Cement Mixer", "big", TRUCK, 0.62, 0.42, 1.90, 1, 1),
     ("tractor", "Tractor", "big", TRUCK, 0.45, 0.70, 1.10, 1, 1),
-    ("semi_tractor", "Semi Tractor", "big", TRUCK, 0.85, 0.55, 1.70, 2, 1),
 ]

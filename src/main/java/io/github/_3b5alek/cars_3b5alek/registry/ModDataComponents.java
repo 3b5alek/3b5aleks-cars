@@ -77,6 +77,12 @@ public final class ModDataComponents {
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Which car a key fits; a key without it is blank. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<io.github._3b5alek.cars_3b5alek.vehicle.CarKeyItem.Cut>>
+            KEY_CUT = COMPONENTS.registerComponentType("key_cut", builder -> builder
+                    .persistent(io.github._3b5alek.cars_3b5alek.vehicle.CarKeyItem.Cut.CODEC)
+                    .networkSynchronized(io.github._3b5alek.cars_3b5alek.vehicle.CarKeyItem.Cut.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

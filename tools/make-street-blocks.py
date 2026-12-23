@@ -1,8 +1,9 @@
 """
-Writes what the street lamps, road signs and Sign Maker need apart from Java: block models cut from
+Writes what the street lamps, traffic light, race posts, road signs, Sign Maker and car key need apart from Java: block models cut from
 the lamp drawings (one per block of the lamp), small whole-lamp item models, the sign face masks and
 symbols, item icons, loot tables, the pickaxe tag and recipes. Approved look:
-design/drafts/v7-street-furniture.png (lamps A and C, signs B).
+design/drafts/v7-street-furniture.png (lamps A and C, signs B) and design/drafts/v11-next/next-options.png
+(key A, traffic light A, race posts A).
 
     python tools/make-street-blocks.py
 """
@@ -107,9 +108,9 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def model(elements, display=None):
+def model(elements, display=None, paint="machine_paint"):
     data = {"parent": "minecraft:block/block",
-            "textures": {"paint": MOD + "block/machine_paint", "particle": MOD + "block/machine_paint"},
+            "textures": {"paint": MOD + "block/" + paint, "particle": MOD + "block/" + paint},
             "elements": elements}
     if display:
         data["display"] = display
@@ -129,6 +130,105 @@ def lamps():
             if i == head:
                 write(ASSETS / f"models/block/{name}_{i}_lit.json", model(cell_model(bright, glows, cell)))
         write(ASSETS / f"models/block/{name}_item.json", model(item_model(bright), ITEM_DISPLAY))
+
+
+# ---- traffic light and race posts: the same boxes, on a palette of their own ----------------------
+HOUSING, POLE, FOOT, UNLIT_RED, UNLIT_YELLOW, UNLIT_GREEN = 0, 1, 2, 3, 4, 5
+LIT = {"red": 6, "yellow": 7, "green": 8}
+UNLIT = {"red": UNLIT_RED, "yellow": UNLIT_YELLOW, "green": UNLIT_GREEN}
+FLAG_WHITE, FLAG_BLACK, FLAG_BLUE, BOX = 9, 10, 11, 12
+STREET_PAINT = [(30, 32, 36), (110, 115, 122), (88, 92, 98), (72, 18, 16), (72, 56, 12), (17, 64, 26),
+                (255, 60, 50), (255, 200, 40), (60, 230, 90), (235, 235, 225), (24, 24, 28), (40, 90, 200),
+                (200, 44, 40), (0, 0, 0), (0, 0, 0), (0, 0, 0)]
+
+TRAFFIC_CELLS = [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 5), (2, 5), (3, 5), (3, 4)]
+# The pieces that show the lamps: TrafficLightBlock.LAMPS.
+TRAFFIC_LAMPS = (2, 3, 8, 9)
+
+
+def light_head(y, f, x0, x1, on):
+    """Three lamps one above the other, looking both ways along the road (towards low and high x)."""
+    boxes, glows = [(HOUSING, x0, y, f, x1 - x0, 22, 8)], set()
+    for i, name in enumerate(("green", "yellow", "red")):
+        for lens, hood in ((x0 - 1, x0 - 3), (x1, x1)):
+            lamp = (LIT[name] if name == on else UNLIT[name], lens, y + 2 + i * 7, f + 2, 1, 4, 4)
+            boxes += [lamp, (HOUSING, hood, y + 6 + i * 7, f + 1, 3, 1, 6)]
+            if name == on:
+                glows.add(lamp)
+    return boxes, glows
+
+
+def traffic(on):
+    boxes = [(FOOT, 4, 0, 4, 8, 3, 8), (POLE, 6, 3, 6, 4, 92, 4), (POLE, 7, 90, 10, 2, 3, 42)]
+    low, low_glow = light_head(39, 4, 3, 13, on)
+    high, high_glow = light_head(71, 52, 5.5, 10.5, on)
+    return boxes + low + high, low_glow | high_glow
+
+
+def traffic_light():
+    drawn = {on: traffic(on) for on in LIT}
+    for i, cell in enumerate(TRAFFIC_CELLS):
+        for on, (boxes, glows) in drawn.items():
+            if i in TRAFFIC_LAMPS:
+                write(ASSETS / f"models/block/traffic_light_{i}_{on}.json", model(cell_model(boxes, glows, cell), paint="street_paint"))
+        if i not in TRAFFIC_LAMPS:
+            write(ASSETS / f"models/block/traffic_light_{i}.json", model(cell_model(*drawn["red"], cell), paint="street_paint"))
+    write(ASSETS / "models/block/traffic_light_item.json", model(item_model(drawn["green"][0]), ITEM_DISPLAY, "street_paint"))
+
+
+def flag_post(checkpoint):
+    """The post, with a chequered flag hanging to the right of whoever placed it."""
+    dark = FLAG_BLUE if checkpoint else FLAG_BLACK
+    boxes = [(FOOT, 4, 0, 4, 8, 3, 8), (POLE, 7, 3, 7, 2, 42, 2), (BOX, 5, 3, 5, 6, 7, 6)]
+    for i in range(5):
+        for j in range(3):
+            boxes.append((FLAG_WHITE if (i + j) % 2 else dark, 9 + i * 4, 32 + j * 4 - i // 2, 7.5, 4, 4, 1))
+    return boxes
+
+
+def race_posts():
+    for name, checkpoint in (("race_post", False), ("race_post_checkpoint", True)):
+        boxes = flag_post(checkpoint)
+        for i in range(3):
+            write(ASSETS / f"models/block/{name}_{i}.json", model(cell_model(boxes, set(), (0, i)), paint="street_paint"))
+    write(ASSETS / "models/block/race_post_item.json", model(item_model(flag_post(False)), ITEM_DISPLAY, "street_paint"))
+
+
+def street_paint():
+    img = Image.new("RGBA", (16, 16))
+    for i, colour in enumerate(STREET_PAINT):
+        img.paste((*colour, 255), (i % 4 * 4, i // 4 * 4, i % 4 * 4 + 4, i // 4 * 4 + 4))
+    img.save(ASSETS / "textures/block/street_paint.png")
+
+
+KEY = ({"k": (36, 38, 44), "d": (20, 21, 25), "r": (200, 44, 40), "s": (190, 196, 206), "g": (128, 134, 146),
+        "w": (228, 232, 238)}, """
+................
+..dddd..........
+.dkkkkd.........
+.dk..kkd........
+.dk..kkkd.......
+.dkkkrrkkd......
+..dkkrrkkkd.....
+...dkkkkkkd.....
+....dkkkksgg....
+.....dddsswsg...
+........gsswsg..
+.........gsswsg.
+..........gswsg.
+...........gsgg.
+............gg..
+................""")
+
+
+def key_icon():
+    colours, rows = KEY
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows.strip("\n").split("\n")):
+        for x, c in enumerate(row):
+            if c != ".":
+                img.putpixel((x, y), (*colours[c], 255))
+    img.save(ASSETS / "textures/item/car_key.png")
 
 
 # ---- signs: pole and Sign Maker models -----------------------------------------------------------
@@ -322,6 +422,8 @@ def data():
 
     loot("street_lamp", state={"cell": "0"})
     loot("lantern_post", state={"cell": "0"})
+    loot("traffic_light", state={"cell": "0"})
+    loot("race_post", state={"cell": "0"})
     loot("sign_maker")
     # Both the standing sign's lower block and a wall sign keep the design; the top of the pole drops nothing.
     write(DATA / "loot_table/blocks/road_sign.json", {
@@ -336,7 +438,7 @@ def data():
 
     tag = ROOT / "src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json"
     values = json.loads(tag.read_text(encoding="utf-8"))
-    names = [MOD + n for n in ("street_lamp", "lantern_post", "road_sign", "sign_maker")]
+    names = [MOD + n for n in ("street_lamp", "lantern_post", "traffic_light", "race_post", "road_sign", "sign_maker")]
     values["values"] = [v for v in values["values"] if v not in names] + names
     write(tag, values)
 
@@ -353,9 +455,24 @@ def data():
                        "pattern": ["NPN", "ICI"],
                        "key": {"N": nugget, "P": "minecraft:piston", "I": iron, "C": "minecraft:crafting_table"},
                        "result": {"id": MOD + "sign_maker"}},
+        "traffic_light": {"type": "minecraft:crafting_shaped", "category": "building",
+                          "pattern": ["IIR", "I Y", "I G"],
+                          "key": {"I": iron, "R": "minecraft:red_dye", "Y": "minecraft:yellow_dye", "G": "minecraft:green_dye"},
+                          "result": {"id": MOD + "traffic_light", "count": 2}},
+        "race_post": {"type": "minecraft:crafting_shaped", "category": "building",
+                      "pattern": ["IW", "IB", "I "],
+                      "key": {"I": iron, "W": "minecraft:white_wool", "B": "minecraft:black_wool"},
+                      "result": {"id": MOD + "race_post", "count": 2}},
+        "car_key": {"type": "minecraft:crafting_shapeless", "category": "equipment",
+                    "ingredients": [iron, "minecraft:redstone", "minecraft:stone_button"], "result": {"id": MOD + "car_key"}},
+        # A second key for a friend: the copy keeps what the first one fits.
+        "car_key_copy": {"type": "minecraft:crafting_transmute", "category": "equipment",
+                         "input": MOD + "car_key", "material": iron, "result": {"id": MOD + "car_key", "count": 2}},
     }
+    # Recipes are edited by hand (tools/recipe-editor.py): only missing ones are written.
     for name, recipe in recipes.items():
-        write(DATA / f"recipe/{name}.json", recipe)
+        if not (DATA / f"recipe/{name}.json").exists():
+            write(DATA / f"recipe/{name}.json", recipe)
     write(DATA / "advancement/recipes/street.json", {
         "criteria": {"has_iron": {"trigger": "minecraft:inventory_changed",
                                   "conditions": {"items": [{"items": iron}]}}},
@@ -365,6 +482,10 @@ def data():
 
 def main():
     lamps()
+    street_paint()
+    traffic_light()
+    race_posts()
+    key_icon()
     sign_models()
     sign_textures()
     road_sign_icon()

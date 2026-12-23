@@ -35,7 +35,6 @@
       "cars_3b5alek:wing_blade",
       "cars_3b5alek:spoiler_mount",
       "cars_3b5alek:garage_bench",
-      "cars_3b5alek:paint_shop",
       "cars_3b5alek:frame_roadster",
       "cars_3b5alek:frame_hatchback",
       "cars_3b5alek:frame_sedan",
@@ -68,6 +67,7 @@
       "cars_3b5alek:frame_monster",
       "cars_3b5alek:frame_safari",
       "cars_3b5alek:frame_semi_tractor",
+      "cars_3b5alek:frame_tow_truck",
       "cars_3b5alek:engine_1",
       "cars_3b5alek:engine_2",
       "cars_3b5alek:engine_3",
@@ -95,7 +95,8 @@
       "cars_3b5alek:car_lights",
       "cars_3b5alek:basic_wheel",
       "cars_3b5alek:sports_wheel",
-      "cars_3b5alek:offroad_wheel"
+      "cars_3b5alek:offroad_wheel",
+      "cars_3b5alek:paint_shop"
     ]
   }
 }

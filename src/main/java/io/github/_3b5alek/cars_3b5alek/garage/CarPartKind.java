@@ -37,6 +37,7 @@ public enum CarPartKind {
     FRAME_MONSTER(Slot.FRAME, CarBody.MONSTER.ordinal()),
     FRAME_SAFARI(Slot.FRAME, CarBody.SAFARI.ordinal()),
     FRAME_SEMI_TRACTOR(Slot.FRAME, CarBody.SEMI_TRACTOR.ordinal()),
+    FRAME_TOW_TRUCK(Slot.FRAME, CarBody.TOW_TRUCK.ordinal()),
     ENGINE_1(Slot.ENGINE, 1),
     ENGINE_2(Slot.ENGINE, 2),
     ENGINE_3(Slot.ENGINE, 3),

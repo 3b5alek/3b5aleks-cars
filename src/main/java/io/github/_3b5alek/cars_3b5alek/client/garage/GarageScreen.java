@@ -195,6 +195,8 @@ public class GarageScreen extends AbstractContainerScreen<GarageMenu> {
                 return text("floor_blocked");
             case GarageMenu.NO_CAR:
                 return text("no_car");
+            case GarageMenu.LOCKED:
+                return text("locked");
             case GarageMenu.HAS_RIDER:
                 return text("has_rider");
             case GarageMenu.BOOT_FULL:

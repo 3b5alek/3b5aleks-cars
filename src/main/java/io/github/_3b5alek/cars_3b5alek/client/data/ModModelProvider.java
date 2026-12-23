@@ -16,7 +16,9 @@ import io.github._3b5alek.cars_3b5alek.road.AsphaltLayerBlock;
 import io.github._3b5alek.cars_3b5alek.road.CurbBlock;
 import io.github._3b5alek.cars_3b5alek.road.RoadLine;
 import io.github._3b5alek.cars_3b5alek.road.RoadSignBlock;
+import io.github._3b5alek.cars_3b5alek.road.RacePostBlock;
 import io.github._3b5alek.cars_3b5alek.road.StreetLampBlock;
+import io.github._3b5alek.cars_3b5alek.road.TrafficLightBlock;
 import io.github._3b5alek.cars_3b5alek.road.RoadShape;
 import io.github._3b5alek.cars_3b5alek.road.RoadSide;
 import io.github._3b5alek.cars_3b5alek.road.SidewalkLayerBlock;
@@ -113,6 +115,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.PAINT_ROLLER.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.ROAD_TOOL.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ModItems.CAR.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.CAR_KEY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.EMPTY_CAN.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.TANK_TRAILER.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.FUEL_CAN.get(), ModelTemplates.FLAT_ITEM);
@@ -140,6 +143,8 @@ public class ModModelProvider extends ModelProvider {
         station(blockModels);
         lamp(blockModels, ModBlocks.STREET_LAMP.get(), "street_lamp");
         lamp(blockModels, ModBlocks.LANTERN_POST.get(), "lantern_post");
+        trafficLight(blockModels);
+        racePost(blockModels);
         roadSign(blockModels, itemModels);
         machine(blockModels, ModBlocks.SIGN_MAKER.get(), "sign_maker");
         // Invisible: the creative tab draws its headings over these.
@@ -189,6 +194,27 @@ public class ModModelProvider extends ModelProvider {
                             return turned(id("block/" + name + "_" + piece + suffix), facing);
                         })));
         blockModels.registerSimpleItemModel(block, id("block/" + name + "_item"));
+    }
+
+    /** One model per piece; the four with lamps on them have one for each colour. */
+    private static void trafficLight(BlockModelGenerators blockModels) {
+        TrafficLightBlock block = ModBlocks.TRAFFIC_LIGHT.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
+                PropertyDispatch.initial(TrafficLightBlock.FACING, TrafficLightBlock.CELL, TrafficLightBlock.LIGHT)
+                        .generate((facing, cell, light) -> {
+                            boolean lamp = java.util.Arrays.stream(TrafficLightBlock.LAMPS).anyMatch(i -> i == cell);
+                            return turned(id("block/traffic_light_" + cell + (lamp ? "_" + light.getSerializedName() : "")), facing);
+                        })));
+        blockModels.registerSimpleItemModel(block, id("block/traffic_light_item"));
+    }
+
+    private static void racePost(BlockModelGenerators blockModels) {
+        RacePostBlock block = ModBlocks.RACE_POST.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
+                PropertyDispatch.initial(RacePostBlock.FACING, RacePostBlock.CELL, RacePostBlock.CHECKPOINT)
+                        .generate((facing, cell, checkpoint) -> turned(id("block/race_post_"
+                                + (checkpoint ? "checkpoint_" : "") + Math.min(cell, block.kind().size() - 1)), facing))));
+        blockModels.registerSimpleItemModel(block, id("block/race_post_item"));
     }
 
     /** The sign's pole (the face itself is drawn by RoadSignRenderer); a flat icon for the item. */

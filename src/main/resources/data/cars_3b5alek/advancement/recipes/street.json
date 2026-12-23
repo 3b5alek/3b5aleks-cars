@@ -20,7 +20,11 @@
     "recipes": [
       "cars_3b5alek:street_lamp",
       "cars_3b5alek:lantern_post",
-      "cars_3b5alek:sign_maker"
+      "cars_3b5alek:sign_maker",
+      "cars_3b5alek:traffic_light",
+      "cars_3b5alek:race_post",
+      "cars_3b5alek:car_key",
+      "cars_3b5alek:car_key_copy"
     ]
   }
 }

@@ -76,8 +76,9 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
             if (wheel.z() < middle) {
                 poseStack.rotateDegrees(Axis.YP, -state.steer);
             }
-            // Rolling forward carries the top of the wheel toward the nose.
-            poseStack.rotateDegrees(Axis.XP, (float) Math.toDegrees(state.rolled / wheel.radius() % (Math.PI * 2)));
+            // Rolling forward carries the top of the wheel toward the nose. Wheels a tow truck holds up stand still.
+            boolean held = state.lifted != 0 && wheel.z() < middle == state.lifted > 0;
+            poseStack.rotateDegrees(Axis.XP, held ? 0 : (float) Math.toDegrees(state.rolled / wheel.radius() % (Math.PI * 2)));
             submit(wheel.mesh(), wheel.x(), -wheel.y(), wheel.z(), state.lightCoords, poseStack, collector);
             poseStack.popPose();
         }
@@ -88,6 +89,12 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
     /** Whether blinkers are in their lit half now: about 1.2 blinks a second, the same for every car. */
     static boolean blinkOn(net.minecraft.world.level.Level level) {
         return level.getGameTime() % 16 < 8;
+    }
+
+    /** Which half of a light bar is lit now: about three changes a second. */
+    private static boolean flashOn() {
+        net.minecraft.world.level.Level level = Minecraft.getInstance().level;
+        return level != null && level.getGameTime() % 12 < 6;
     }
 
     /**
@@ -102,7 +109,16 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         boolean brake = (signals & CarEntity.BRAKE) != 0;
         boolean reverse = (signals & CarEntity.REVERSE) != 0;
         for (CarLamps.Piece piece : lamps.pieces()) {
-            boolean indicating = piece.blinks() && ((signals & CarEntity.HAZARD) != 0
+            if (piece.kind().onRoof()) {
+                boolean on = (signals & (piece.kind() == CarLamps.Kind.BEACON ? CarEntity.BEACON : CarEntity.SIREN)) != 0;
+                // Red and blue take turns; an amber bar's halves too.
+                boolean bright = on && (piece.kind() == CarLamps.Kind.BEACON ? piece.left()
+                        : piece.kind() == CarLamps.Kind.BAR_BLUE) == flashOn();
+                submit(bright ? piece.flash() : on ? piece.dim() : piece.own(), centre, 0, middle,
+                        bright ? FULL_BRIGHT : on ? lightCoords : lit, poseStack, collector);
+                continue;
+            }
+            boolean indicating = piece.blinks() && ((signals & (CarEntity.HAZARD | CarEntity.FLASH)) != 0
                     || (signals & CarEntity.LEFT) != 0 && piece.left() || (signals & CarEntity.RIGHT) != 0 && !piece.left());
             CarMesh mesh;
             int light = FULL_BRIGHT;
@@ -110,7 +126,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
                 mesh = reverse ? piece.white() : piece.own();
                 light = reverse ? FULL_BRIGHT : lit;
             } else if (indicating) {
-                mesh = blink ? piece.amber() : piece.dim();
+                mesh = blink ? piece.flash() : piece.dim();
                 light = blink ? FULL_BRIGHT : lightCoords;
             } else if (piece.kind() == CarLamps.Kind.HEAD || piece.kind() == CarLamps.Kind.FRONT_AMBER) {
                 mesh = piece.own();
@@ -250,7 +266,8 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         state.door = entity.getDoorOpen(partialTicks);
         state.lights = entity.isLightsOn();
         state.paint = entity.getPaint();
-        state.signals = entity.getSignals();
+        state.signals = entity.getSignals() | (entity.pulls() && entity.isTowTruck() ? CarEntity.BEACON : 0);
+        state.lifted = entity.liftedEnd();
         state.blink = blinkOn(entity.level());
         if (state.lights) {
             var level = entity.level();

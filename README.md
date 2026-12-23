@@ -1,11 +1,13 @@
 # 3b5alek's Cars
 
-A transport mod for NeoForge (Minecraft 26.3): 32 vehicles built from parts, roads, and a fuel industry to run them.
+A transport mod for NeoForge (Minecraft 26.3): 33 vehicles built from parts, roads, and a fuel industry to run them.
 
-- **Vehicles:** scooters, bikes, city cars, SUVs, off-roaders, supercars, a police car and a semi tractor with a tank trailer. Better engines, gearboxes, turbos, spoilers and light panels change how each one drives.
+- **Vehicles:** scooters, bikes, city cars, SUVs, off-roaders, supercars, a police car with a working siren, a semi tractor with a tank trailer and a tow truck that moves any car. Better engines, gearboxes, turbos, spoilers and light panels change how each one drives.
 - **Garage Workbench:** put a frame and parts in, and the car is assembled on the floor beside it. Drive a car back in to swap its parts.
 - **Paint Shop:** 16 dye colours for every vehicle.
-- **Roads:** asphalt, curbs, sidewalks, painted lines, street lamps and signs you write yourself.
+- **Car keys:** fit a key to a car and nobody else can drive, open or damage it. Copies for friends.
+- **Roads:** asphalt, curbs, sidewalks, painted lines, street lamps, traffic lights that keep time by themselves, and signs you write yourself.
+- **Races:** flag posts make a finish line and checkpoints, with a lap timer and best laps.
 - **Fuel:** pump oil and lava, refine them, store fuel in tanks of any size, and move it by pipe or by tanker.
 - **World add-on (optional):** highways, village streets and building lots in newly made land.
 
@@ -25,7 +27,8 @@ You need Minecraft 26.3 and NeoForge 26.3.0.119 or newer. Put `cars_3b5alek-<ver
 | B | Horn |
 | Z / X | Left / right indicator |
 | C | Hazard lights |
-| G | Hitch or unhitch the trailer (semi tractor) |
+| N | Siren (police car) |
+| G | Hitch or unhitch: the trailer (semi tractor), or a car (tow truck) |
 | V | Change seat |
 | E | Car screen |
 | Left Shift | Get out |

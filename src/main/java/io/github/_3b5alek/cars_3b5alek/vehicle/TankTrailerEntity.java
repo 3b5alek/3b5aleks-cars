@@ -22,8 +22,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.core.PositionAndRotation;
-import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -219,39 +217,7 @@ public class TankTrailerEntity extends Entity implements MenuProvider {
     /** Positions from the server do not move a hitched trailer: it follows the truck by itself. */
     @Override
     protected InterpolationHandler createInterpolationHandler() {
-        InterpolationHandler linear = LinearInterpolationHandler.create(this, 3);
-        return new InterpolationHandler() {
-            @Override
-            public @Nullable PositionAndRotation target() {
-                return linear.target();
-            }
-
-            @Override
-            public boolean interpolateTo(@Nullable PositionPath position, float yRot, float xRot,
-                    boolean hasRotation) {
-                return TankTrailerEntity.this.truck() != null || linear.interpolateTo(position, yRot, xRot, hasRotation);
-            }
-
-            @Override
-            public void interpolate() {
-                linear.interpolate();
-            }
-
-            @Override
-            public void applyPredictedMovement(Vec3 delta) {
-                linear.applyPredictedMovement(delta);
-            }
-
-            @Override
-            public boolean hasActiveInterpolation() {
-                return linear.hasActiveInterpolation();
-            }
-
-            @Override
-            public void cancel() {
-                linear.cancel();
-            }
-        };
+        return new TowedInterpolation(LinearInterpolationHandler.create(this, 3), () -> truck() != null, yRot -> { });
     }
 
     // ---- Boxes ----

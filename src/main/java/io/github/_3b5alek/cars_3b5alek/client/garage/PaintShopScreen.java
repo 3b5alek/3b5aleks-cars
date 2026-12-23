@@ -110,15 +110,18 @@ public class PaintShopScreen extends AbstractContainerScreen<PaintShopMenu> {
             }
         }
         CarEntity car = this.menu.car();
-        this.paint.active = car != null && this.picked != 0 && car.getPaint() != this.picked
+        this.paint.active = car != null && !car.lockedFor(this.minecraft.player) && this.picked != 0 && car.getPaint() != this.picked
                 && this.menu.canPay(this.minecraft.player, this.picked);
-        this.original.active = car != null && car.getPaint() != 0;
+        this.original.active = car != null && !car.lockedFor(this.minecraft.player) && car.getPaint() != 0;
     }
 
     /** What to do next, under the colours and beside the dye slot. */
     private Component hint(CarEntity car) {
         if (car == null) {
             return text("no_car");
+        }
+        if (car.lockedFor(this.minecraft.player)) {
+            return text("locked");
         }
         if (this.picked == 0) {
             return text("pick");

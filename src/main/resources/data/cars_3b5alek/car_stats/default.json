@@ -35,7 +35,8 @@
     "buggy": 1.4,
     "monster": 1.1,
     "safari": 0.8,
-    "semi_tractor": 0.55
+    "semi_tractor": 0.55,
+    "tow_truck": 0.6
   },
   "engine_speed": [
     0.6,
@@ -119,7 +120,8 @@
     "buggy": 1.045,
     "monster": 0.85,
     "safari": 0.82,
-    "semi_tractor": 0.775
+    "semi_tractor": 0.775,
+    "tow_truck": 0.8
   },
   "body_grip": {
     "hypercar": 3.0

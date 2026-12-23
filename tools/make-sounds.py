@@ -1,7 +1,8 @@
 """
 Makes the mod's sounds from nothing but maths, so no recordings are needed:
 
-    python tools/make-sounds.py
+    python tools/make-sounds.py              # all of them
+    python tools/make-sounds.py siren        # only those; sounds.json always lists all
 
 Writes mono Ogg files (mono, so the game makes them quieter with distance) to
 assets/cars_3b5alek/sounds/ and the matching sounds.json. Needs numpy and ffmpeg on the PATH.
@@ -11,6 +12,7 @@ made periodic too. The game raises their pitch as the car speeds up (CarEngineSo
 """
 import json
 import subprocess
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -86,6 +88,23 @@ def tick(freq, seconds=0.05):
     return click
 
 
+def beeps(freq, times, long=0.07, gap=0.06):
+    """A few short clean beeps, as a car answers its key."""
+    t = np.arange(int(RATE * long)) / RATE
+    one = (np.sin(2 * np.pi * freq * t) + 0.3 * np.sin(4 * np.pi * freq * t)) * envelope(len(t), 0.004, 0.02)
+    return np.concatenate([np.concatenate([one, np.zeros(int(RATE * gap))]) for _ in range(times)])
+
+
+def siren(low, high, seconds):
+    """A wail: up and down once, then round again without a seam."""
+    n = int(RATE * seconds)
+    sweep = low + (high - low) * (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n) / n))
+    turns = np.cumsum(sweep) / RATE
+    turns *= round(turns[-1]) / turns[-1]
+    out = sum(np.sin(2 * np.pi * h * turns) / h ** 1.3 for h in range(1, 8))
+    return lowpass(out, 3200)
+
+
 def spray(seconds):
     n = int(RATE * seconds)
     hiss = periodic_noise(n, 2500, 9000)
@@ -121,16 +140,24 @@ SOUNDS = {
     "car/horn_truck": ("horn", lambda: horn([147, 185, 220], 0.95, 1.2)),
     "car/horn_bike": ("horn", lambda: horn([659], 0.35, 1.4)),
     "car/indicator": (None, lambda: tick(2600)),
+    "car/key_beep": ("key_beep", lambda: beeps(2100, 2)),
+    "car/siren": ("siren", lambda: siren(620, 1350, 4.0)),
     "block/spray": ("spray", lambda: spray(1.2)),
 }
 
 
+# Heard further off than the game's usual 16 blocks.
+REACH = {"car/siren": 64}
+
+
 def main():
-    manifest = {}
+    only, manifest = sys.argv[1:], {}
     for name, (subtitle, make) in SOUNDS.items():
-        write_ogg(name, make())
-        event = name.split("/")[1] if name.startswith("car/") else name.split("/")[1]
-        entry = {"sounds": [f"{MOD}:{name}"]}
+        event = name.split("/")[1]
+        if not only or event in only:
+            write_ogg(name, make())
+        sound = f"{MOD}:{name}"
+        entry = {"sounds": [{"name": sound, "attenuation_distance": REACH[name]} if name in REACH else sound]}
         if subtitle:
             entry["subtitle"] = f"subtitles.{MOD}.{subtitle}"
         manifest[event] = entry

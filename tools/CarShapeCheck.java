@@ -25,7 +25,7 @@ public class CarShapeCheck {
             dirt_bike touring_bike quad street_bike city_mini hot_hatch estate taxi
             police muscle grand_tourer supercar hypercar rally drag formula
             grand_tourer compact_suv large_suv jeep pickup double_cab buggy monster
-            safari semi_tractor
+            safari semi_tractor tow_truck
             """;
 
     public static void main(String[] args) throws Exception {

@@ -52,6 +52,9 @@ public class CarsJeiPlugin implements IModPlugin {
         info(registration, ModItems.OIL_BUCKET.get(), "oil");
         info(registration, ModItems.STREET_LAMP.get(), "street_lamp");
         info(registration, ModItems.LANTERN_POST.get(), "lantern_post");
+        info(registration, ModItems.TRAFFIC_LIGHT.get(), "traffic_light");
+        info(registration, ModItems.RACE_POST.get(), "race_post");
+        info(registration, ModItems.CAR_KEY.get(), "car_key");
         info(registration, ModItems.SIGN_MAKER.get(), "sign_maker");
         info(registration, ModItems.ROAD_SIGN.get(), "road_sign");
     }

@@ -18,6 +18,8 @@ import net.minecraft.util.Mth;
 class CarEngineSound extends AbstractTickableSoundInstance {
     private final CarEntity car;
     private final Holder<SoundEvent> sound;
+    /** Started by this one, which every car has, once its siren is on. */
+    private @org.jspecify.annotations.Nullable CarSirenSound siren;
     /** Blocks a tick at which the sound is highest: about the best supercar's top speed. */
     private static final float TOP = 3.0F;
     /** How much speed each gear covers before the next. */
@@ -69,6 +71,10 @@ class CarEngineSound extends AbstractTickableSoundInstance {
             // Queued, not played: the sound engine is going through its list of sounds right now.
             Minecraft.getInstance().getSoundManager().queueTickingSound(new CarEngineSound(this.car));
             return;
+        }
+        if (this.car.isWailing() && (this.siren == null || this.siren.isStopped())) {
+            this.siren = new CarSirenSound(this.car);
+            Minecraft.getInstance().getSoundManager().queueTickingSound(this.siren);
         }
         follow();
         float speed = (float) Math.min(TOP, Math.hypot(this.car.getX() - this.car.xo, this.car.getZ() - this.car.zo));

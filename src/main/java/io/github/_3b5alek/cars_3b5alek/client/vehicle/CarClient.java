@@ -46,7 +46,7 @@ public final class CarClient {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.getVehicle() instanceof CarEntity car) {
             float length = car.getBuild().body().length / 16.0F;
-            event.setDistance(car.trailer() != null ? TOWING_DISTANCE : Math.clamp(2.2F + length, 4.0F, 10.0F));
+            event.setDistance(car.pulls() ? TOWING_DISTANCE : Math.clamp(2.2F + length, 4.0F, 10.0F));
         }
     }
 
@@ -86,7 +86,7 @@ public final class CarClient {
             float eased = look * 0.88F;
             player.setYRot(car.getYRot() + eased);
             player.setYHeadRot(player.getYRot());
-            float pitch = car.trailer() != null ? TOWING_PITCH : SETTLED_PITCH;
+            float pitch = car.pulls() ? TOWING_PITCH : SETTLED_PITCH;
             player.setXRot(player.getXRot() + (pitch - player.getXRot()) * 0.1F);
             look = eased;
         }

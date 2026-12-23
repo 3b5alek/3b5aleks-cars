@@ -2,6 +2,9 @@ package io.github._3b5alek.cars_3b5alek.client.vehicle;
 
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -37,20 +40,23 @@ public final class DriveGuideHud {
         }
         var options = minecraft.options;
         // The driver sees the driving keys; a passenger only what a passenger can do.
-        Object[][] rows = car.getDriver() == minecraft.player ? (car.canTow() ? new Object[][] {
-            {options.keyUp, "go"}, {options.keyJump, "brake"}, {options.keyDown, "reverse"}, {options.keyLeft, "left"},
-            {options.keyRight, "right"}, {CarKeys.LIGHTS, car.isLightsOn() ? "lights_off" : "lights_on"},
-            {CarKeys.HORN, "horn"}, {CarKeys.LEFT, "indicators", CarKeys.RIGHT}, {CarKeys.HAZARD, "hazard"},
-            {CarKeys.HITCH, car.trailer() != null ? "unhitch" : car.trailerInReach() != null ? "hitch_near" : "hitch"},
-            {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
-        } : new Object[][] {
-            {options.keyUp, "go"}, {options.keyJump, "brake"}, {options.keyDown, "reverse"}, {options.keyLeft, "left"},
-            {options.keyRight, "right"}, {CarKeys.LIGHTS, car.isLightsOn() ? "lights_off" : "lights_on"},
-            {CarKeys.HORN, "horn"}, {CarKeys.LEFT, "indicators", CarKeys.RIGHT}, {CarKeys.HAZARD, "hazard"},
-            {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
-        }) : new Object[][] {
-            {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
-        };
+        List<Object[]> list = new ArrayList<>();
+        if (car.getDriver() == minecraft.player) {
+            Collections.addAll(list, new Object[][] {
+                {options.keyUp, "go"}, {options.keyJump, "brake"}, {options.keyDown, "reverse"}, {options.keyLeft, "left"},
+                {options.keyRight, "right"}, {CarKeys.LIGHTS, car.isLightsOn() ? "lights_off" : "lights_on"},
+                {CarKeys.HORN, "horn"}, {CarKeys.LEFT, "indicators", CarKeys.RIGHT}, {CarKeys.HAZARD, "hazard"}});
+            if (car.hasSiren()) {
+                list.add(new Object[] {CarKeys.SIREN, (car.getSignals() & CarEntity.SIREN) != 0 ? "siren_off" : "siren_on"});
+            }
+            if (car.canTow()) {
+                String what = car.isTowTruck() ? "tow" : "hitch";
+                list.add(new Object[] {CarKeys.HITCH, car.pulls() ? "un" + what : car.trailerInReach() != null ? what + "_near" : what});
+            }
+        }
+        Collections.addAll(list, new Object[][] {
+            {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"}});
+        Object[][] rows = list.toArray(Object[][]::new);
         graphics.pose().pushMatrix();
         graphics.pose().scale(SCALE, SCALE);
         int width = (int) (graphics.guiWidth() / SCALE);

@@ -279,7 +279,8 @@ write(DATA / "advancement/recipes/car_parts.json", {
     "criteria": {"has_diamond": {"trigger": "minecraft:inventory_changed",
                                  "conditions": {"items": [{"items": DIAMOND}]}}},
     "requirements": [["has_diamond"]],
-    "rewards": {"recipes": [MOD + name for name in RECIPES]},
+    # The paint shop's recipe was made by hand.
+    "rewards": {"recipes": [MOD + name for name in [*RECIPES, "paint_shop"]]},
 })
 write(DATA / "car_repair/default.json",
       {"costs": {name: {"item": item, "count": count} for name, (item, count) in REPAIR.items()}})

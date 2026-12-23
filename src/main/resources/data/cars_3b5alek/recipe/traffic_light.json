@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IIR",
+    "I Y",
+    "I G"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:red_dye",
+    "Y": "minecraft:yellow_dye",
+    "G": "minecraft:green_dye"
+  },
+  "result": {
+    "id": "cars_3b5alek:traffic_light",
+    "count": 2
+  }
+}

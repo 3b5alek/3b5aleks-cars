@@ -54,6 +54,10 @@ public class GarageBenchBlock extends BenchBlock {
             return InteractionResult.SUCCESS;
         }
         GarageBlockEntity garage = garage(level, pos, state);
+        if (!level.isClientSide() && stack.getItem() instanceof CarItem && CarItem.extras(stack).lock().stops(player)) {
+            player.sendOverlayMessage(text("locked"));
+            return InteractionResult.SUCCESS;
+        }
         if (!level.isClientSide() && garage != null && stack.getItem() instanceof CarItem
                 && !garage.takes(CarItem.build(stack).body())) {
             player.sendOverlayMessage(text("too_big"));
@@ -76,7 +80,9 @@ public class GarageBenchBlock extends BenchBlock {
     }
 
     private static InteractionResult open(Level level, @Nullable GarageBlockEntity garage, Player player) {
-        if (!level.isClientSide() && garage != null) {
+        if (!level.isClientSide() && garage != null && garage.extras().lock().stops(player)) {
+            player.sendOverlayMessage(text("locked"));
+        } else if (!level.isClientSide() && garage != null) {
             player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new GarageMenu(id, inventory, garage),
                     text("title")), garage.getBlockPos());
         }

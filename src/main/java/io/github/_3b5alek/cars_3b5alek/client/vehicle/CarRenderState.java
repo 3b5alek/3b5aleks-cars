@@ -13,6 +13,8 @@ public class CarRenderState extends EntityRenderState {
     /** How far the wheels have rolled, in blocks, and the front wheels' angle in degrees. */
     public double rolled;
     public float steer;
+    /** Which end hangs on a tow truck's hook: 1 the front, -1 the back, 0 neither. */
+    public int lifted;
     /** How far the front doors are open, 0 to 1. */
     public float door;
     public boolean lights;

@@ -139,7 +139,11 @@ public enum CarBody {
     SEMI_TRACTOR(33, "semi_tractor", "Semi Tractor", CarCategory.TRUCK,
             92, 20, 40, 0, 4, 0, 1, 13, 82, 6, 90,
             new int[][] {{10, 14, 34}, {30, 14, 34}},
-            new int[] {24, 54, 58, 23, 23});
+            new int[] {24, 54, 58, 23, 23}),
+    TOW_TRUCK(34, "tow_truck", "Tow Truck", CarCategory.TRUCK,
+            94, 20, 40, 2, 4, 0, 1, 16, 65, 6, 88,
+            new int[][] {{10, 14, 22}, {30, 14, 22}},
+            new int[] {50, 47, 53, 50, 45});
 
     /** What worlds save for this body. */
     public final int number;

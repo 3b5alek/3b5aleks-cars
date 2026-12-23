@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cars_3b5alek:race_post",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "cars_3b5alek:race_post",
+            "state": {
+              "cell": "0"
+            }
+          }
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "cars_3b5alek:blocks/race_post"
+}

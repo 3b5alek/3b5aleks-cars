@@ -8,7 +8,8 @@ import java.util.Map;
 /**
  * A car's lamps cut into the pieces that light up on their own: the amber corner lamps and
  * headlights at the front, the tail lamps and reverse lamps at the back, each left and right.
- * The rest (housings, a police light bar, side markers) only glows with the headlights.
+ * On the roof, a police light bar's two halves and an amber bar flash on their own. The rest (housings, side
+ * markers) only glows with the headlights.
  *
  * <p>Which piece a lamp cube belongs to is read from its colour and where it is: red at the very
  * back is a tail lamp, near-white there a reverse lamp, amber at the very front an indicator, pale
@@ -19,32 +20,45 @@ import java.util.Map;
  */
 record CarLamps(CarMesh rest, List<Piece> pieces) {
     enum Kind {
-        HEAD, FRONT_AMBER, TAIL, REVERSE, TAIL_REVERSE
+        HEAD, FRONT_AMBER, TAIL, REVERSE, TAIL_REVERSE,
+        /** A police light bar's halves, and a tow truck's amber bar on the roof. */
+        BAR_RED, BAR_BLUE, BEACON;
+
+        boolean onRoof() {
+            return this == BAR_RED || this == BAR_BLUE || this == BEACON;
+        }
     }
 
     /**
      * One lamp piece, ready drawn in each colour it can show.
      *
      * @param blinks whether it shows the indicator on its side
+     * @param flash the colour it blinks in: amber, or a light bar's own
      * @param dim its own colour darkened, for a lamp that is on but not bright, or blinking but in the dark half
      */
-    record Piece(Kind kind, boolean left, boolean blinks, CarMesh own, CarMesh dim, CarMesh amber, CarMesh red,
+    record Piece(Kind kind, boolean left, boolean blinks, CarMesh own, CarMesh dim, CarMesh flash, CarMesh red,
             CarMesh white) {
     }
 
     static final int AMBER = 0xFFFFA820;
     static final int RED = 0xFFFF3A2C;
+    static final int BLUE = 0xFF50A0FF;
     static final int WHITE = 0xFFF8F8EE;
     private static final float DIM = 0.62F;
+    private static final float DARK = 0.42F;
     /** How far in from the nose or the tail, in grid units, a lamp still counts as at the front or back. */
     private static final int END = 3;
 
     static CarLamps of(Map<Integer, Integer> lamps, int centreX) {
         int front = Integer.MAX_VALUE;
         int back = Integer.MIN_VALUE;
+        int top = Integer.MIN_VALUE;
+        boolean siren = false;
         for (Map.Entry<Integer, Integer> cube : lamps.entrySet()) {
             int z = CarShape.z(cube.getKey());
             int argb = cube.getValue();
+            top = Math.max(top, CarShape.y(cube.getKey()));
+            siren |= blue(argb);
             if (head(argb) || amber(argb)) {
                 front = Math.min(front, z);
             }
@@ -62,7 +76,15 @@ record CarLamps(CarMesh rest, List<Piece> pieces) {
             int z = CarShape.z(key);
             boolean left = CarShape.x(key) < centreX;
             Kind kind = null;
-            if (z <= front + END && amber(argb)) {
+            // Two cubes high, on the roof: well above every other lamp.
+            boolean roof = CarShape.y(key) >= top - 1 && z > front + END && z < back - END;
+            if (roof && siren && blue(argb)) {
+                kind = Kind.BAR_BLUE;
+            } else if (roof && siren && red(argb)) {
+                kind = Kind.BAR_RED;
+            } else if (roof && amber(argb)) {
+                kind = Kind.BEACON;
+            } else if (z <= front + END && amber(argb)) {
                 kind = Kind.FRONT_AMBER;
                 amberAt[left ? 0 : 1] = true;
             } else if (z <= front + END && head(argb)) {
@@ -109,11 +131,11 @@ record CarLamps(CarMesh rest, List<Piece> pieces) {
             boolean blinks = switch (kind) {
                 case FRONT_AMBER, TAIL, TAIL_REVERSE -> true;
                 case HEAD -> !amberAt[left ? 0 : 1];
-                case REVERSE -> false;
+                case REVERSE, BAR_RED, BAR_BLUE, BEACON -> false;
             };
             Map<Integer, Integer> cubes = group.getValue();
-            pieces.add(new Piece(kind, left, blinks, CarMesh.of(cubes), CarMesh.of(scaled(cubes, DIM)),
-                    CarMesh.of(tinted(cubes, AMBER)), CarMesh.of(tinted(cubes, RED)), CarMesh.of(tinted(cubes, WHITE))));
+            pieces.add(new Piece(kind, left, blinks, CarMesh.of(cubes), CarMesh.of(scaled(cubes, kind.onRoof() ? DARK : DIM)),
+                    CarMesh.of(tinted(cubes, kind == Kind.BAR_RED ? RED : kind == Kind.BAR_BLUE ? BLUE : AMBER)), CarMesh.of(tinted(cubes, RED)), CarMesh.of(tinted(cubes, WHITE))));
         }
         return new CarLamps(CarMesh.of(rest), pieces);
     }
@@ -132,6 +154,10 @@ record CarLamps(CarMesh rest, List<Piece> pieces) {
 
     static boolean red(int argb) {
         return r(argb) >= 140 && g(argb) <= 110 && b(argb) <= 110 && r(argb) > 2 * g(argb);
+    }
+
+    static boolean blue(int argb) {
+        return b(argb) >= 180 && r(argb) <= 120 && g(argb) <= 150;
     }
 
     static boolean amber(int argb) {

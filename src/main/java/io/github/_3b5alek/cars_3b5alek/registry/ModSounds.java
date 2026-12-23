@@ -22,6 +22,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HORN_TRUCK = sound("horn_truck");
     public static final DeferredHolder<SoundEvent, SoundEvent> INDICATOR = sound("indicator");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPRAY = sound("spray");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KEY_BEEP = sound("key_beep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SIREN = sound("siren");
 
     private ModSounds() {
     }

@@ -58,7 +58,7 @@ public final class ModCreativeTabs {
                 ModItems.SIDEWALK_LAYER.get(), ModItems.CURB.get(), ModItems.PAINT_ROLLER.get(),
                 ModItems.ROAD_TOOL.get()));
         List<ItemStack> street = new ArrayList<>(stacks(ModItems.STREET_LAMP.get(), ModItems.LANTERN_POST.get(),
-                ModItems.SIGN_MAKER.get()));
+                ModItems.TRAFFIC_LIGHT.get(), ModItems.RACE_POST.get(), ModItems.SIGN_MAKER.get()));
         SignDesign.PRESETS.forEach(preset -> street.add(RoadSignItem.of(preset.design())));
         group(output, "street", street);
         // Each vehicle once, in its plain form: faster or off-road versions are built in the garage.
@@ -71,7 +71,7 @@ public final class ModCreativeTabs {
             }
             group(output, category.id(), cars);
         }
-        group(output, "garage", stacks(ModItems.GARAGE_BENCH.get(), ModItems.PAINT_SHOP.get(),
+        group(output, "garage", stacks(ModItems.GARAGE_BENCH.get(), ModItems.PAINT_SHOP.get(), ModItems.CAR_KEY.get(),
                 ModItems.FLUID_PUMP.get(), ModItems.FUEL_REFINERY.get(), ModItems.FUEL_PIPE.get(),
                 ModItems.SMALL_TANK.get(), ModItems.LARGE_TANK.get(), ModItems.FUEL_STATION.get(),
                 ModItems.LOADING_ARM.get(), ModItems.TANK_TRAILER.get(), ModItems.OIL_BUCKET.get(),

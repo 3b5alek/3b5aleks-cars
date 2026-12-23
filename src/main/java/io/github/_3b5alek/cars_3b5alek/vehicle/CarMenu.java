@@ -152,6 +152,6 @@ public class CarMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return car != null && !car.isRemoved() && player.getVehicle() == car;
+        return car != null && !car.isRemoved() && player.getVehicle() == car && !car.lockedFor(player);
     }
 }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "cars_3b5alek:car_key",
+  "material": "minecraft:iron_ingot",
+  "result": {
+    "id": "cars_3b5alek:car_key",
+    "count": 2
+  }
+}

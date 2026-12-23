@@ -47,7 +47,8 @@
     "buggy": 0.8,
     "monster": 2.0,
     "safari": 1.35,
-    "semi_tractor": 1.7
+    "semi_tractor": 1.7,
+    "tow_truck": 1.55
   },
   "empty_speed": 0.08,
   "can_size": 30000,
