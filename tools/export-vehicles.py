@@ -42,6 +42,28 @@ def close_gaps(path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     module.close_file(path)
+    add_tail_lamps(path)
+    mark_paint(path)
+
+
+def add_tail_lamps(path):
+    """Rear lamps for the few drawings without any (tools/add-tail-lamps.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("add_tail_lamps", Path(__file__).with_name("add-tail-lamps.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.add_file(path)
+
+
+def mark_paint(path):
+    """Notes which colours are the paint, for the paint shop (tools/mark-paint.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("mark_paint", Path(__file__).with_name("mark-paint.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.mark_file(path)
+
+
 GLASS_ALPHA = 48
 ALONG_MAX = 8
 

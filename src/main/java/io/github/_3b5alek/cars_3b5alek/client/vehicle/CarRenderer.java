@@ -38,7 +38,7 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
 
     @Override
     public void submit(CarRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        CarModels.Driving car = CarModels.driving(state.build);
+        CarModels.Driving car = CarModels.driving(state.build, state.paint);
         poseStack.pushPose();
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
         poseStack.translate(0.0F, state.drop, 0.0F);
@@ -48,7 +48,8 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         int centre = state.build.body().centreX;
         submit(car.body(state.distanceToCameraSq), centre, 0, middle, state.lightCoords, poseStack, collector);
         // The lamps glow when switched on, whatever the daylight.
-        submit(car.lamps(), centre, 0, middle, state.lights ? FULL_BRIGHT : state.lightCoords, poseStack, collector);
+        submitLamps(car.lamps(), state.lights, state.signals, state.blink, state.lightCoords, centre, middle, poseStack,
+                collector);
         submitPlate(state.build, state.plate, middle, 0, state.lightCoords, poseStack, collector);
         if (state.lights && state.beam > 0.01F) {
             for (float[] head : car.heads()) {
@@ -82,6 +83,46 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
+    }
+
+    /** Whether blinkers are in their lit half now: about 1.2 blinks a second, the same for every car. */
+    static boolean blinkOn(net.minecraft.world.level.Level level) {
+        return level.getGameTime() % 16 < 8;
+    }
+
+    /**
+     * Each lamp piece in the colour it shows now: an indicator blinks amber, the tail lamps go bright
+     * red on braking and the reverse lamps white when backing up. With the headlights on, the tail
+     * lamps glow a darker red.
+     */
+    static void submitLamps(CarLamps lamps, boolean lights, int signals, boolean blink, int lightCoords, float centre,
+            float middle, PoseStack poseStack, SubmitNodeCollector collector) {
+        int lit = lights ? FULL_BRIGHT : lightCoords;
+        submit(lamps.rest(), centre, 0, middle, lit, poseStack, collector);
+        boolean brake = (signals & CarEntity.BRAKE) != 0;
+        boolean reverse = (signals & CarEntity.REVERSE) != 0;
+        for (CarLamps.Piece piece : lamps.pieces()) {
+            boolean indicating = piece.blinks() && ((signals & CarEntity.HAZARD) != 0
+                    || (signals & CarEntity.LEFT) != 0 && piece.left() || (signals & CarEntity.RIGHT) != 0 && !piece.left());
+            CarMesh mesh;
+            int light = FULL_BRIGHT;
+            if (piece.kind() == CarLamps.Kind.REVERSE || piece.kind() == CarLamps.Kind.TAIL_REVERSE && reverse) {
+                mesh = reverse ? piece.white() : piece.own();
+                light = reverse ? FULL_BRIGHT : lit;
+            } else if (indicating) {
+                mesh = blink ? piece.amber() : piece.dim();
+                light = blink ? FULL_BRIGHT : lightCoords;
+            } else if (piece.kind() == CarLamps.Kind.HEAD || piece.kind() == CarLamps.Kind.FRONT_AMBER) {
+                mesh = piece.own();
+                light = lit;
+            } else if (brake) {
+                mesh = piece.red();
+            } else {
+                mesh = lights ? piece.dim() : piece.own();
+                light = lit;
+            }
+            submit(mesh, centre, 0, middle, light, poseStack, collector);
+        }
     }
 
     /**
@@ -208,6 +249,9 @@ public class CarRenderer extends EntityRenderer<CarEntity, CarRenderState> {
         state.steer = entity.getSteer(partialTicks);
         state.door = entity.getDoorOpen(partialTicks);
         state.lights = entity.isLightsOn();
+        state.paint = entity.getPaint();
+        state.signals = entity.getSignals();
+        state.blink = blinkOn(entity.level());
         if (state.lights) {
             var level = entity.level();
             float night = Math.clamp((level.getSkyDarken() - 2) / 7.0F, 0.0F, 1.0F);

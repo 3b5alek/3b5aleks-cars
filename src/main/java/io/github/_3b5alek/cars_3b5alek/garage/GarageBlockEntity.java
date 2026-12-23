@@ -20,13 +20,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** Remembers the car being built on the holder beside one workbench. */
 public class GarageBlockEntity extends BlockEntity {
-    /** From the bench block's middle to the middle of the floor, along the car-facing axes. */
-    private static final Vec3 FLOOR_MIDDLE = new Vec3(2, 0, -1);
-
     private final Assembly assembly = new Assembly();
     private final GarageParts slots = new GarageParts(this);
     /** The held car's fuel and plate. A car built from loose parts starts with an empty tank. */
-    private CarExtras extras = new CarExtras(0, "");
+    private CarExtras extras = new CarExtras(0, "", 0);
 
     public CarExtras extras() {
         return extras;
@@ -59,13 +56,12 @@ public class GarageBlockEntity extends BlockEntity {
 
     /** The way a car on the holder points. The floor lies on the side the bench faces. */
     public float carYaw() {
-        return this.getBlockState().getValue(GarageBenchBlock.FACING).toYRot() + 90.0F;
+        return BenchBlock.carYaw(this.getBlockState());
     }
 
     /** Where a finished car appears. */
     public Vec3 carPosition() {
-        return Vec3.atBottomCenterOf(this.getBlockPos())
-                .add(FLOOR_MIDDLE.yRot((float) -Math.toRadians(carYaw())));
+        return BenchBlock.floorMiddle(this.getBlockPos(), this.getBlockState());
     }
 
     /** Whether a body fits on this floor. Lengths and widths are in sixteenths of a block. */
@@ -86,7 +82,7 @@ public class GarageBlockEntity extends BlockEntity {
             extras = extras.withFuel(0);
         }
         if (assembly.isEmpty()) {
-            extras = extras.withPlate("");
+            extras = extras.withPlate("").withPaint(0);
         }
         this.setChanged();
         if (this.level != null) {
@@ -101,6 +97,7 @@ public class GarageBlockEntity extends BlockEntity {
         assembly.parts().forEach(part -> list.add(part.id()));
         output.putInt("Fuel", extras.fuel());
         output.putString("Plate", extras.plate());
+        output.putInt("Paint", extras.paint());
     }
 
     @Override
@@ -116,7 +113,8 @@ public class GarageBlockEntity extends BlockEntity {
         }
         slots.refresh();
         // A save from before fuel existed counts as a full tank, as cars on the road do.
-        extras = new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", ""));
+        extras = new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", ""),
+                input.getIntOr("Paint", 0));
     }
 
     @Override

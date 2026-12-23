@@ -71,7 +71,7 @@ public class CarShapeCheck {
             }
             int inGroups = 0;
             for (int group = 0; group <= 18; group++) {
-                inGroups += CarShape.compose(model, build, 1 << group).size();
+                inGroups += CarShape.compose(model, build, 1 << group, 0).size();
             }
             if (inGroups != cubes.size()) {
                 System.out.println("Part groups hold " + inGroups + " of " + cubes.size() + " cubes: " + line);
@@ -80,7 +80,7 @@ public class CarShapeCheck {
             // Each wheel is drawn turning on its own, so its group must be a disc and nothing else.
             int found = 0;
             for (int group : CarShape.WHEEL_GROUPS) {
-                var round = CarShape.compose(model, build, 1 << group).keySet();
+                var round = CarShape.compose(model, build, 1 << group, 0).keySet();
                 if (round.isEmpty()) {
                     continue;
                 }

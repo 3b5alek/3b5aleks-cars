@@ -18,11 +18,13 @@ public final class GarageClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.GARAGE.get(), GarageRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PAINT_SHOP.get(), PaintShopRenderer::new);
     }
 
     @SubscribeEvent
     static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.GARAGE.get(), GarageScreen::new);
+        event.register(ModMenus.PAINT_SHOP.get(), PaintShopScreen::new);
     }
 
     @SubscribeEvent

@@ -330,6 +330,27 @@ public class ModLanguageProvider extends LanguageProvider {
         add("garage." + CarsMod.MODID + ".slot.lights", "lights");
         add("garage." + CarsMod.MODID + ".slot.wheel", "wheels");
         addBlock(ModBlocks.GARAGE_BENCH, "Garage Workbench");
+        add("key." + CarsMod.MODID + ".horn", "Horn");
+        add("key." + CarsMod.MODID + ".indicate_left", "Left indicator");
+        add("key." + CarsMod.MODID + ".indicate_right", "Right indicator");
+        add("key." + CarsMod.MODID + ".hazard", "Hazard lights");
+        add("guide." + CarsMod.MODID + ".horn", "Horn");
+        add("guide." + CarsMod.MODID + ".indicators", "Indicators");
+        add("guide." + CarsMod.MODID + ".hazard", "Hazard lights");
+        add("subtitles." + CarsMod.MODID + ".horn", "Horn honks");
+        add("subtitles." + CarsMod.MODID + ".spray", "Paint sprays");
+        add("car_part." + CarsMod.MODID + ".paint", "Paint: %s");
+        add("screen." + CarsMod.MODID + ".paint.factory", "Factory colour");
+        add("screen." + CarsMod.MODID + ".paint.paint_car", "Paint car");
+        add("screen." + CarsMod.MODID + ".paint.original", "Original");
+        add("screen." + CarsMod.MODID + ".paint.original.tip", "Puts the factory colour back, free");
+        add("screen." + CarsMod.MODID + ".paint.no_car", "Park a car on the floor");
+        add("screen." + CarsMod.MODID + ".paint.pick", "Pick a colour");
+        add("screen." + CarsMod.MODID + ".paint.already", "The car has this colour");
+        add("screen." + CarsMod.MODID + ".paint.ready", "Ready to paint");
+        add("screen." + CarsMod.MODID + ".paint.needs", "Needs %s x %s dye");
+        add("jei." + CarsMod.MODID + ".paint_shop", "Paints cars. The bench faces a 3 by 5 floor, like the garage bench. Drive a car onto the floor, pick one of the 16 colours, put 2 of that dye in the slot and press Paint car. Original puts the factory colour back for free. The colour stays with the car, also as an item and in the garage.");
+        addBlock(ModBlocks.PAINT_SHOP, "Paint Shop");
         add("garage." + CarsMod.MODID + ".too_big", "Too big: use a large garage");
         add("entity." + CarsMod.MODID + ".car", "Car");
         for (CarBody body : CarBody.values()) {

@@ -391,6 +391,32 @@ def garage_bench():
                         "..kk........kk..", top=2))
 
 
+def paint_shop():
+    """The garage bench's shape in blue, with spray cans on top."""
+    picture = outlined(art("................",
+                           "..s..s..s..s....",
+                           "..s..s..s..s....",
+                           ".ssssssssssssss.",
+                           ".rrrrrrrrrrrrrr.",
+                           ".RRRRRRRRRRRRRR.",
+                           ".rrrrsssssrrrrr.",
+                           ".RRRRRRRRRRRRRR.",
+                           ".rrrrsssssrrrrr.",
+                           ".RRRRRRRRRRRRRR.",
+                           "..kk........kk..", top=2))
+    pixels = picture.load()
+    light, dark = C["r"], C["R"]
+    for y in range(16):
+        for x in range(16):
+            if pixels[x, y][:3] == tuple(light[:3]):
+                pixels[x, y] = (62, 110, 172, 255)
+            elif pixels[x, y][:3] == tuple(dark[:3]):
+                pixels[x, y] = (38, 72, 118, 255)
+    for x, colour in ((2, (200, 50, 44)), (5, (254, 216, 61)), (8, (128, 199, 31)), (11, (137, 50, 184))):
+        pixels[x, 3] = colour + (255,)
+    return picture
+
+
 # --- components: what the bigger parts are crafted from
 
 def engine_block():
@@ -621,7 +647,8 @@ def icons():
     result = {f"frame_{name}": outlined(globals()[f"frame_{name}"]())
               for name in ("roadster", "hatchback", "sedan", "coupe", "classic")}
     result.update(fuel_tank=fuel_tank(), car_seats=car_seats(), steel_panels=steel_panels(),
-                  car_glass=car_glass(), car_lights=car_lights(), garage_bench=garage_bench())
+                  car_glass=car_glass(), car_lights=car_lights(), garage_bench=garage_bench(),
+                  paint_shop=paint_shop())
     result.update({make.__name__: make() for make in COMPONENTS})
     # Bigger tanks: the same tank with level dots; the first one keeps its plain look.
     for level in (2, 3):

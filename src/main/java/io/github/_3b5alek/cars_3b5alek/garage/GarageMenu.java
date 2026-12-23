@@ -359,6 +359,12 @@ public class GarageMenu extends AbstractContainerMenu {
         return bench == null ? "" : bench.extras().plate();
     }
 
+    /** The held car's paint, for the picture. */
+    public int paint() {
+        GarageBlockEntity bench = garage != null ? garage : seen;
+        return bench == null ? 0 : bench.extras().paint();
+    }
+
     public void setPlate(Player player, String text) {
         if (garage != null && stillValid(player) && !player.isSpectator() && !garage.assembly().isEmpty()) {
             garage.setExtras(garage.extras().withPlate(text));

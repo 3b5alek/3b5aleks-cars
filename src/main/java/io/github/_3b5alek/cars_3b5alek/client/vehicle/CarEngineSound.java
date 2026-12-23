@@ -3,19 +3,35 @@ package io.github._3b5alek.cars_3b5alek.client.vehicle;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.sounds.SoundEvents;
+import io.github._3b5alek.cars_3b5alek.registry.ModSounds;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 
 /**
- * The engine of one car: silent when nobody is in it, a low hum when standing, higher and louder
- * the faster it goes. A stand-in made from the game's rolling minecart sound.
+ * The engine of one car: silent when nobody is in it, a low idle when standing, higher and louder
+ * the faster it goes. Fuel engines also drop a little at each gear change; electric ones just rise.
+ * Each kind of vehicle has its own sound (see ModSounds.engine).
  */
 class CarEngineSound extends AbstractTickableSoundInstance {
     private final CarEntity car;
+    private final Holder<SoundEvent> sound;
+    private final boolean electric;
+    /** Blocks a tick at which the sound is highest: about the best supercar's top speed. */
+    private static final float TOP = 3.0F;
+    /** How much speed each gear covers before the next. */
+    private static final float GEAR = 0.6F;
 
     CarEngineSound(CarEntity car) {
-        super(SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
+        this(car, ModSounds.engine(car.getBuild().body()));
+    }
+
+    private CarEngineSound(CarEntity car, Holder<SoundEvent> sound) {
+        super(sound.value(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
+        this.sound = sound;
+        this.electric = sound.equals(ModSounds.ENGINE_ELECTRIC);
         this.car = car;
         this.looping = true;
         this.delay = 0;
@@ -41,15 +57,35 @@ class CarEngineSound extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
+        // The game goes on ticking a stopped sound for a second; it must not start its successor again.
+        if (this.isStopped()) {
+            return;
+        }
         if (this.car.isRemoved()) {
             this.stop();
             return;
         }
+        // A car can show up before its body is known; once it is, a motorbike or a truck gets its own sound.
+        if (!ModSounds.engine(this.car.getBuild().body()).equals(this.sound)) {
+            this.stop();
+            // Queued, not played: the sound engine is going through its list of sounds right now.
+            Minecraft.getInstance().getSoundManager().queueTickingSound(new CarEngineSound(this.car));
+            return;
+        }
         follow();
-        float speed = (float) Math.min(1.2, Math.hypot(this.car.getX() - this.car.xo, this.car.getZ() - this.car.zo));
+        float speed = (float) Math.min(TOP, Math.hypot(this.car.getX() - this.car.xo, this.car.getZ() - this.car.zo));
         boolean running = this.car.getDriver() != null && this.car.level().tickRateManager().runsNormally();
-        float wanted = running ? 0.18F + speed * 0.45F : 0.0F;
+        float wanted = running ? 0.22F + speed / TOP * 0.6F : 0.0F;
+        float high = (float) Math.sqrt(speed / TOP);
+        float pitch;
+        if (this.electric) {
+            pitch = 0.55F + 1.35F * high;
+        } else {
+            // Within each gear the note climbs, then falls back a little as the next gear takes over.
+            float inGear = speed < GEAR * 4 ? speed % GEAR / GEAR : 1.0F;
+            pitch = 0.6F + 1.05F * high + 0.25F * inGear;
+        }
         this.volume = Mth.lerp(0.25F, this.volume, wanted);
-        this.pitch = Mth.lerp(0.25F, this.pitch, 0.6F + speed * 1.1F);
+        this.pitch = Mth.clamp(Mth.lerp(0.3F, this.pitch, pitch), 0.5F, 2.0F);
     }
 }

@@ -21,6 +21,11 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("garage_bench",
                     () -> new BlockEntityType<>(GarageBlockEntity::new, ModBlocks.GARAGE_BENCH.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>,
+            BlockEntityType<io.github._3b5alek.cars_3b5alek.garage.PaintShopBlockEntity>> PAINT_SHOP =
+            BLOCK_ENTITIES.register("paint_shop", () -> new BlockEntityType<>(
+                    io.github._3b5alek.cars_3b5alek.garage.PaintShopBlockEntity::new, ModBlocks.PAINT_SHOP.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPumpBlockEntity>> FLUID_PUMP =
             BLOCK_ENTITIES.register("fluid_pump",
                     () -> new BlockEntityType<>(FluidPumpBlockEntity::new, ModBlocks.FLUID_PUMP.get()));

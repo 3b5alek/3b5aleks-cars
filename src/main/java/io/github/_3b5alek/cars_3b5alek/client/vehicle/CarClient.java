@@ -63,6 +63,7 @@ public final class CarClient {
             return;
         }
         CarEntity car = (CarEntity) player.getVehicle();
+        tickIndicator(game, car);
         if (before == null) {
             before = game.options.getCameraType();
             game.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
@@ -84,6 +85,18 @@ public final class CarClient {
             look = eased;
         }
         lastLook = look;
+    }
+
+    private static boolean blinkWasOn;
+
+    /** The relay's click with every blink, a little lower as the lamp goes off. Only heard inside the car. */
+    private static void tickIndicator(Minecraft game, CarEntity car) {
+        boolean on = CarRenderer.blinkOn(car.level());
+        if (on != blinkWasOn && (car.getSignals() & (CarEntity.LEFT | CarEntity.RIGHT | CarEntity.HAZARD)) != 0) {
+            game.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    io.github._3b5alek.cars_3b5alek.registry.ModSounds.INDICATOR.get(), on ? 1.0F : 0.8F, 0.35F));
+        }
+        blinkWasOn = on;
     }
 
     /** E opens the car's own screen for the driver; passengers get their usual inventory. */

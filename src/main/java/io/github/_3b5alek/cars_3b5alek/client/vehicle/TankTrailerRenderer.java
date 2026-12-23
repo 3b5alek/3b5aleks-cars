@@ -2,6 +2,7 @@ package io.github._3b5alek.cars_3b5alek.client.vehicle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import io.github._3b5alek.cars_3b5alek.vehicle.TankTrailerEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -15,6 +16,10 @@ import net.minecraft.world.phys.AABB;
 public class TankTrailerRenderer extends EntityRenderer<TankTrailerEntity, TankTrailerRenderer.State> {
     public static class State extends EntityRenderState {
         public float yRot;
+        /** Copied from the truck pulling it. */
+        boolean lights;
+        int signals;
+        boolean blink;
     }
 
     public TankTrailerRenderer(EntityRendererProvider.Context context) {
@@ -31,14 +36,21 @@ public class TankTrailerRenderer extends EntityRenderer<TankTrailerEntity, TankT
     public void extractRenderState(TankTrailerEntity entity, State state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.yRot = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
+        CarEntity truck = entity.truck();
+        state.lights = truck != null && truck.isLightsOn();
+        state.signals = truck == null ? 0 : truck.getSignals();
+        state.blink = CarRenderer.blinkOn(entity.level());
     }
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.rotateDegrees(Axis.YP, -state.yRot);
-        CarRenderer.submit(CarModels.garage("tank_trailer", "body"), TankTrailerEntity.WIDTH / 2.0F, 0,
-                TankTrailerEntity.LENGTH / 2.0F, state.lightCoords, poseStack, collector);
+        CarModels.Trailer trailer = CarModels.trailer();
+        CarRenderer.submit(trailer.body(), TankTrailerEntity.WIDTH / 2.0F, 0, TankTrailerEntity.LENGTH / 2.0F,
+                state.lightCoords, poseStack, collector);
+        CarRenderer.submitLamps(trailer.lamps(), state.lights, state.signals, state.blink, state.lightCoords,
+                TankTrailerEntity.WIDTH / 2.0F, TankTrailerEntity.LENGTH / 2.0F, poseStack, collector);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }

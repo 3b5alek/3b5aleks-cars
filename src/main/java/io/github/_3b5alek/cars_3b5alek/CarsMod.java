@@ -5,6 +5,7 @@ import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
 import io.github._3b5alek.cars_3b5alek.fluid.ModFluids;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModCreativeTabs;
+import io.github._3b5alek.cars_3b5alek.registry.ModSounds;
 import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
 import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
@@ -33,5 +34,6 @@ public class CarsMod {
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
+        ModSounds.SOUNDS.register(modEventBus);
     }
 }

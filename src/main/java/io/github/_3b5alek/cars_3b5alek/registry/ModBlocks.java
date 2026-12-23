@@ -77,6 +77,10 @@ public final class ModBlocks {
             BLOCKS.registerBlock("garage_bench", GarageBenchBlock::new,
                     ModBlocks::benchProperties);
 
+    public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.garage.PaintShopBlock> PAINT_SHOP =
+            BLOCKS.registerBlock("paint_shop", io.github._3b5alek.cars_3b5alek.garage.PaintShopBlock::new,
+                    properties -> benchProperties(properties).mapColor(MapColor.COLOR_BLUE));
+
     private static BlockBehaviour.Properties benchProperties(BlockBehaviour.Properties properties) {
         return properties.mapColor(MapColor.COLOR_RED)
                 .strength(2.0F, 6.0F)

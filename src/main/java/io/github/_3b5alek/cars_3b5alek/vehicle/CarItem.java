@@ -74,6 +74,11 @@ public class CarItem extends Item {
         if (!plate.isEmpty()) {
             lines.accept(line("plate", plate));
         }
+        int paint = extras(stack).paint();
+        if (paint > 0) {
+            lines.accept(line("paint", Component.translatable(
+                    "color.minecraft." + net.minecraft.world.item.DyeColor.byId(paint - 1).getName())));
+        }
         lines.accept(line("wheels." + build.wheels()));
         lines.accept(line("engine", build.engine()));
         if (build.gearbox() > 1) {

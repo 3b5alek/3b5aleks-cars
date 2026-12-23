@@ -40,11 +40,13 @@ public final class DriveGuideHud {
         Object[][] rows = car.getDriver() == minecraft.player ? (car.canTow() ? new Object[][] {
             {options.keyUp, "go"}, {options.keyJump, "brake"}, {options.keyDown, "reverse"}, {options.keyLeft, "left"},
             {options.keyRight, "right"}, {CarKeys.LIGHTS, car.isLightsOn() ? "lights_off" : "lights_on"},
+            {CarKeys.HORN, "horn"}, {CarKeys.LEFT, "indicators", CarKeys.RIGHT}, {CarKeys.HAZARD, "hazard"},
             {CarKeys.HITCH, car.trailer() != null ? "unhitch" : car.trailerInReach() != null ? "hitch_near" : "hitch"},
             {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
         } : new Object[][] {
             {options.keyUp, "go"}, {options.keyJump, "brake"}, {options.keyDown, "reverse"}, {options.keyLeft, "left"},
             {options.keyRight, "right"}, {CarKeys.LIGHTS, car.isLightsOn() ? "lights_off" : "lights_on"},
+            {CarKeys.HORN, "horn"}, {CarKeys.LEFT, "indicators", CarKeys.RIGHT}, {CarKeys.HAZARD, "hazard"},
             {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
         }) : new Object[][] {
             {CarKeys.SEAT, "seat"}, {options.keyInventory, "car_screen"}, {options.keyShift, "exit"},
@@ -56,6 +58,10 @@ public final class DriveGuideHud {
         for (int i = 0; i < rows.length; i++) {
             KeyMapping key = (KeyMapping) rows[i][0];
             Component cap = key.getTranslatedKeyMessage();
+            if (rows[i].length > 2) {
+                // Two keys that do the two halves of one thing share a cap.
+                cap = Component.empty().append(cap).append(" ").append(((KeyMapping) rows[i][2]).getTranslatedKeyMessage());
+            }
             Component label = Component.translatable("guide." + CarsMod.MODID + "." + rows[i][1]);
             int capWide = Math.max(14, minecraft.font.width(cap) + 8);
             int labelWide = minecraft.font.width(label);

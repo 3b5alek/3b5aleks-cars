@@ -195,6 +195,11 @@ def export(body):
     data["groups"] = [group for *_, group in palette]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{body}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("mark_paint", Path(__file__).with_name("mark-paint.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.mark_file(OUT / f"{body}.json")
     print(f"{body}: length {data['length']}, driver {base.mounts['driver']}, storage up to "
           f"{base.mounts['max_storage']}, {len(data['body']) // 7} body boxes, "
           f"{(OUT / f'{body}.json').stat().st_size // 1024} KiB")

@@ -43,6 +43,7 @@ public class CarsJeiPlugin implements IModPlugin {
                 java.util.List.of(io.github._3b5alek.cars_3b5alek.vehicle.CarBody.values()));
         info(registration, ModItems.FUEL_REFINERY.get(), "refinery");
         info(registration, ModItems.GARAGE_BENCH.get(), "garage_bench");
+        info(registration, ModItems.PAINT_SHOP.get(), "paint_shop");
         info(registration, ModItems.FLUID_PUMP.get(), "pump");
         info(registration, ModItems.FUEL_STATION.get(), "station");
         info(registration, ModItems.STORAGE_TANK.get(), "storage_tank");

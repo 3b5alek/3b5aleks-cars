@@ -112,6 +112,21 @@ public class CarEntity extends VehicleEntity implements Fueled {
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_PLATE =
             SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
+    /** The paint shop's colour: 0 for the factory paint, otherwise a dye's number + 1. */
+    private static final EntityDataAccessor<Integer> DATA_PAINT =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    /** Which lamps are lit besides the headlights: the bits LEFT, RIGHT, HAZARD, BRAKE and REVERSE. */
+    private static final EntityDataAccessor<Byte> DATA_SIGNALS =
+            SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BYTE);
+    public static final int LEFT = 1;
+    public static final int RIGHT = 2;
+    public static final int HAZARD = 4;
+    public static final int BRAKE = 8;
+    public static final int REVERSE = 16;
+    /** An indicator switches itself off once the car has turned this far its way and the steering is let go. */
+    private static final float TURN_DONE = 30.0F;
+    private float turnedSinceSignal;
+    private int hornWait;
 
     /** The solid boxes along the car. On a server their ids follow the car's, as they are made right after it. */
     private final CarPart[] parts = new CarPart[CarFootprint.BOXES];
@@ -230,6 +245,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
         super.defineSynchedData(entityData);
         entityData.define(DATA_BUILD, 0);
         entityData.define(DATA_PLATE, "");
+        entityData.define(DATA_PAINT, 0);
+        entityData.define(DATA_SIGNALS, (byte) 0);
         entityData.define(DATA_LIGHTS, false);
         entityData.define(DATA_DOORS, false);
         entityData.define(DATA_SEATS, "");
@@ -278,12 +295,13 @@ public class CarEntity extends VehicleEntity implements Fueled {
     }
 
     public CarExtras getExtras() {
-        return new CarExtras(this.fuel, this.getPlate());
+        return new CarExtras(this.fuel, this.getPlate(), this.getPaint());
     }
 
     public void setExtras(CarExtras extras) {
         this.fuel = extras.fuel();
         this.entityData.set(DATA_PLATE, extras.plate());
+        this.entityData.set(DATA_PAINT, extras.paint());
         if (!this.level().isClientSide()) {
             showFuel();
         }
@@ -308,6 +326,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
         if (this.getDamage() > 0) {
             this.setDamage(Math.max(0, this.getDamage() - DAMAGE_FADE));
+        }
+        if (this.hornWait > 0) {
+            this.hornWait--;
         }
         super.tick();
         if (this.isLocalInstanceAuthoritative()) {
@@ -478,6 +499,69 @@ public class CarEntity extends VehicleEntity implements Fueled {
         this.entityData.set(DATA_LIGHTS, !isLightsOn());
     }
 
+    /** The lamps lit besides the headlights, as the bits LEFT, RIGHT, HAZARD, BRAKE and REVERSE. */
+    public int getSignals() {
+        return this.entityData.get(DATA_SIGNALS);
+    }
+
+    private void setSignal(int bit, boolean on) {
+        int now = getSignals();
+        int next = on ? now | bit : now & ~bit;
+        if (next != now) {
+            this.entityData.set(DATA_SIGNALS, (byte) next);
+        }
+    }
+
+    /** The driver's horn key: everyone near hears it. A short wait between honks. */
+    public void honk() {
+        if (this.hornWait == 0) {
+            this.level().playSound(null, this.getX(), this.getY() + 0.5, this.getZ(),
+                    io.github._3b5alek.cars_3b5alek.registry.ModSounds.horn(this.getBuild().body()),
+                    net.minecraft.sounds.SoundSource.NEUTRAL, 2.0F, 1.0F);
+            this.hornWait = 6;
+        }
+    }
+
+    /** The indicator keys: LEFT or RIGHT on (the other one goes off) or off again, or the hazard lights. */
+    public void signal(int which) {
+        if (which == HAZARD) {
+            setSignal(HAZARD, (getSignals() & HAZARD) == 0);
+            return;
+        }
+        boolean on = (getSignals() & which) == 0;
+        setSignal(LEFT | RIGHT, false);
+        setSignal(which, on);
+        this.turnedSinceSignal = 0;
+    }
+
+    /**
+     * Brake and reverse lamps follow the pedals; an indicator goes off by itself after the turn,
+     * once the steering is let go.
+     */
+    private void showPedals(Input input, double speed, float turned) {
+        boolean driven = this.getDriver() != null;
+        setSignal(BRAKE, driven && (input.jump() || input.backward() && speed > 0.01 || input.forward() && speed < -0.01));
+        setSignal(REVERSE, driven && speed < -0.005 && !input.forward());
+        int side = getSignals() & (LEFT | RIGHT);
+        if (side != 0) {
+            float way = side == LEFT ? -turned : turned;
+            if (way > 0) {
+                this.turnedSinceSignal += way;
+            }
+            if (this.turnedSinceSignal >= TURN_DONE && !input.left() && !input.right()) {
+                setSignal(LEFT | RIGHT, false);
+            }
+        }
+    }
+
+    public int getPaint() {
+        return this.entityData.get(DATA_PAINT);
+    }
+
+    public void setPaint(int paint) {
+        this.entityData.set(DATA_PAINT, CarExtras.cleanPaint(paint));
+    }
+
     public float getDoorOpen(float partialTicks) {
         return doorOpenBefore + (doorOpen - doorOpenBefore) * partialTicks;
     }
@@ -524,6 +608,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         Vec3 sideways = new Vec3(motion.x - ahead.x * speed, 0, motion.z - ahead.z * speed);
 
         // In the air the wheels can neither push nor steer.
+        float yawBefore = this.getYRot();
         if (this.onGround()) {
             speed = Driving.speed(car, speed, input.forward(), input.backward(), input.jump(), fastRoad);
             float turned = this.getYRot() + Driving.turn(speed, input.left(), input.right());
@@ -541,6 +626,9 @@ public class CarEntity extends VehicleEntity implements Fueled {
         this.setDeltaMovement(ahead.x * speed + sideways.x, motion.y, ahead.z * speed + sideways.z);
         this.applyGravity();
         moveWholeCar();
+        if (!this.level().isClientSide()) {
+            showPedals(input, speed, Mth.wrapDegrees(this.getYRot() - yawBefore));
+        }
     }
 
     /**
@@ -1261,7 +1349,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         this.setBuild(CarBuild.unpack(input.getIntOr("Build", 0)));
-        this.setExtras(new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", "")));
+        this.setExtras(new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", ""),
+                input.getIntOr("Paint", 0)));
         this.storage.clearContent();
         ContainerHelper.loadAllItems(input, this.storage.getItems());
         this.trailerId = input.read("Trailer", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
@@ -1273,6 +1362,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         output.putInt("Build", this.getBuild().pack());
         output.putInt("Fuel", this.fuel);
         output.putString("Plate", this.getPlate());
+        output.putInt("Paint", this.getPaint());
         ContainerHelper.saveAllItems(output, this.storage.getItems(), false);
         if (this.trailerId != null) {
             output.store("Trailer", net.minecraft.core.UUIDUtil.CODEC, this.trailerId);

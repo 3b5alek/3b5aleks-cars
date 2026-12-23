@@ -13,23 +13,33 @@ import net.minecraft.network.codec.StreamCodec;
  * @param fuel what is in the tank, in the units of car_stats; {@link #FULL} means as much as fits,
  *             which is what cars from before there was fuel have
  * @param plate the name on the number plate, or empty for none
+ * @param paint the paint shop's colour: 0 for the factory paint, otherwise a dye's number + 1
  */
-public record CarExtras(int fuel, String plate) {
+public record CarExtras(int fuel, String plate, int paint) {
     public static final int FULL = -1;
     public static final int PLATE_LENGTH = 10;
-    public static final CarExtras NEW = new CarExtras(FULL, "");
+    public static final CarExtras NEW = new CarExtras(FULL, "", 0);
+    /** Factory paint and the 16 dye colours. */
+    public static final int PAINTS = 17;
 
     public static final Codec<CarExtras> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("fuel", FULL).forGetter(CarExtras::fuel),
-            Codec.STRING.optionalFieldOf("plate", "").forGetter(CarExtras::plate)
+            Codec.STRING.optionalFieldOf("plate", "").forGetter(CarExtras::plate),
+            Codec.INT.optionalFieldOf("paint", 0).forGetter(CarExtras::paint)
     ).apply(i, CarExtras::new));
 
     public static final StreamCodec<ByteBuf, CarExtras> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, CarExtras::fuel, ByteBufCodecs.STRING_UTF8, CarExtras::plate, CarExtras::new);
+            ByteBufCodecs.VAR_INT, CarExtras::fuel, ByteBufCodecs.STRING_UTF8, CarExtras::plate,
+            ByteBufCodecs.VAR_INT, CarExtras::paint, CarExtras::new);
 
     public CarExtras {
         fuel = Math.max(FULL, fuel);
         plate = clean(plate);
+        paint = cleanPaint(paint);
+    }
+
+    public static int cleanPaint(int paint) {
+        return paint >= 0 && paint < PAINTS ? paint : 0;
     }
 
     /** No formatting codes or control characters, and short enough to fit on a plate. */
@@ -45,10 +55,14 @@ public record CarExtras(int fuel, String plate) {
     }
 
     public CarExtras withPlate(String text) {
-        return new CarExtras(fuel, text);
+        return new CarExtras(fuel, text, paint);
     }
 
     public CarExtras withFuel(int amount) {
-        return new CarExtras(amount, plate);
+        return new CarExtras(amount, plate, paint);
+    }
+
+    public CarExtras withPaint(int colour) {
+        return new CarExtras(fuel, plate, colour);
     }
 }

@@ -166,8 +166,8 @@ public class GarageScreen extends AbstractContainerScreen<GarageMenu> {
         float turn = Util.getMillis() % 12000L * 0.03F;
         // Small enough that the car fits the window's height as it turns end on, tilt included.
         float scale = (y1 - y0) * 1.18F / (build.body().length / 16.0F);
-        graphics.submitPictureInPictureRenderState(new CarPicture(build, this.menu.copy().groups(), this.menu.plate(), turn, x0, y0, x1,
-                y1, scale, graphics.peekScissorStack(), new net.minecraft.client.gui.navigation.ScreenRectangle(
+        graphics.submitPictureInPictureRenderState(new CarPicture(build, this.menu.copy().groups(), this.menu.paint(),
+                this.menu.plate(), turn, x0, y0, x1, y1, scale, graphics.peekScissorStack(), new net.minecraft.client.gui.navigation.ScreenRectangle(
                         x0, y0, x1 - x0, y1 - y0)));
     }
 

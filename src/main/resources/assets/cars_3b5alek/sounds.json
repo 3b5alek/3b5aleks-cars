@@ -1,0 +1,51 @@
+{
+  "engine": {
+    "sounds": [
+      "cars_3b5alek:car/engine"
+    ]
+  },
+  "engine_diesel": {
+    "sounds": [
+      "cars_3b5alek:car/engine_diesel"
+    ]
+  },
+  "engine_small": {
+    "sounds": [
+      "cars_3b5alek:car/engine_small"
+    ]
+  },
+  "engine_electric": {
+    "sounds": [
+      "cars_3b5alek:car/engine_electric"
+    ]
+  },
+  "horn": {
+    "sounds": [
+      "cars_3b5alek:car/horn"
+    ],
+    "subtitle": "subtitles.cars_3b5alek.horn"
+  },
+  "horn_truck": {
+    "sounds": [
+      "cars_3b5alek:car/horn_truck"
+    ],
+    "subtitle": "subtitles.cars_3b5alek.horn"
+  },
+  "horn_bike": {
+    "sounds": [
+      "cars_3b5alek:car/horn_bike"
+    ],
+    "subtitle": "subtitles.cars_3b5alek.horn"
+  },
+  "indicator": {
+    "sounds": [
+      "cars_3b5alek:car/indicator"
+    ]
+  },
+  "spray": {
+    "sounds": [
+      "cars_3b5alek:block/spray"
+    ],
+    "subtitle": "subtitles.cars_3b5alek.spray"
+  }
+}

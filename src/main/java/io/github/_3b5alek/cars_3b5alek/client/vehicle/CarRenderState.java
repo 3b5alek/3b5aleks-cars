@@ -16,6 +16,10 @@ public class CarRenderState extends EntityRenderState {
     /** How far the front doors are open, 0 to 1. */
     public float door;
     public boolean lights;
+    /** The paint shop's colour (0 for the factory paint), the CarEntity signal bits, and whether blinkers are lit now. */
+    public int paint;
+    public int signals;
+    public boolean blink;
     /** How strongly the headlight beams show in the air: 0 by day, up to 1 at night or in rain. */
     public float beam;
     public CarBuild build = CarBuild.basic(CarBody.ROADSTER);

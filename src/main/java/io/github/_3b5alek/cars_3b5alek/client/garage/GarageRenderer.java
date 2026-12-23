@@ -45,6 +45,7 @@ public class GarageRenderer implements BlockEntityRenderer<GarageBlockEntity, Ga
         state.build = garage.assembly().isEmpty() ? null : garage.assembly().build();
         state.groups = garage.assembly().groups();
         state.plate = garage.extras().plate();
+        state.paint = garage.extras().paint();
     }
 
     @Override
@@ -62,7 +63,7 @@ public class GarageRenderer implements BlockEntityRenderer<GarageBlockEntity, Ga
             // The car's own grid starts at its nose; this centres it on the floor.
             int originZ = floor.originZ() - floor.middleZ() + state.build.body().length / 2;
             // Puts the car's middle line over the floor's.
-            CarRenderer.submit(CarModels.partial(state.build, state.groups),
+            CarRenderer.submit(CarModels.partial(state.build, state.groups, state.paint),
                     floor.originX() - floor.middleX() + state.build.body().centreX, RAISED, originZ,
                     state.lightCoords, poseStack, collector);
             // The mesh is drawn around ORIGIN_X, so the plate has to move there as well.

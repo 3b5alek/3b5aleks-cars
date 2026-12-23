@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
 import io.github._3b5alek.cars_3b5alek.vehicle.ChangeSeatPayload;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarControlPayload;
 import io.github._3b5alek.cars_3b5alek.vehicle.ToggleLightsPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -25,6 +26,14 @@ public final class CarKeys {
 
     public static final KeyMapping HITCH =
             new KeyMapping("key." + CarsMod.MODID + ".hitch", InputConstants.Type.KEYBOARD, InputConstants.KEY_G, CATEGORY);
+    public static final KeyMapping HORN =
+            new KeyMapping("key." + CarsMod.MODID + ".horn", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY);
+    public static final KeyMapping LEFT =
+            new KeyMapping("key." + CarsMod.MODID + ".indicate_left", InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, CATEGORY);
+    public static final KeyMapping RIGHT =
+            new KeyMapping("key." + CarsMod.MODID + ".indicate_right", InputConstants.Type.KEYBOARD, InputConstants.KEY_X, CATEGORY);
+    public static final KeyMapping HAZARD =
+            new KeyMapping("key." + CarsMod.MODID + ".hazard", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY);
     public static final KeyMapping SEAT =
             new KeyMapping("key." + CarsMod.MODID + ".seat", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CATEGORY);
 
@@ -36,6 +45,19 @@ public final class CarKeys {
         event.register(LIGHTS);
         event.register(SEAT);
         event.register(HITCH);
+        event.register(HORN);
+        event.register(LEFT);
+        event.register(RIGHT);
+        event.register(HAZARD);
+    }
+
+    private static void send(KeyMapping key, int action) {
+        Minecraft minecraft = Minecraft.getInstance();
+        while (key.consumeClick()) {
+            if (minecraft.player != null && minecraft.player.getVehicle() instanceof CarEntity) {
+                ClientPacketDistributor.sendToServer(new CarControlPayload(action));
+            }
+        }
     }
 
     @SubscribeEvent
@@ -51,6 +73,10 @@ public final class CarKeys {
                 ClientPacketDistributor.sendToServer(new io.github._3b5alek.cars_3b5alek.vehicle.HitchPayload());
             }
         }
+        send(HORN, CarControlPayload.HORN);
+        send(LEFT, CarEntity.LEFT);
+        send(RIGHT, CarEntity.RIGHT);
+        send(HAZARD, CarEntity.HAZARD);
         while (SEAT.consumeClick()) {
             if (minecraft.player != null && minecraft.player.getVehicle() instanceof CarEntity) {
                 ClientPacketDistributor.sendToServer(new ChangeSeatPayload());

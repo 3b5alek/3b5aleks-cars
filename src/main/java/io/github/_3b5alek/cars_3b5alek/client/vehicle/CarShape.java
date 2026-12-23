@@ -2,6 +2,8 @@ package io.github._3b5alek.cars_3b5alek.client.vehicle;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.item.DyeColor;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
 import java.util.HashMap;
 import java.util.Map;
@@ -59,7 +61,7 @@ public final class CarShape {
 
     /** The whole car: position to ARGB colour. */
     public static Map<Integer, Integer> compose(JsonObject model, CarBuild build) {
-        return compose(model, build, -1);
+        return compose(model, build, -1, 0);
     }
 
     /**
@@ -67,7 +69,7 @@ public final class CarShape {
      * matters, as later parts cover earlier ones, and is the same as compose() in
      * tools/export-car-models.py.
      */
-    public static Map<Integer, Integer> compose(JsonObject model, CarBuild build, int groupMask) {
+    public static Map<Integer, Integer> compose(JsonObject model, CarBuild build, int groupMask, int paint) {
         JsonObject patches = model.getAsJsonObject("patches");
         int lift = build.lift();
         Map<Integer, Integer> cubes = new HashMap<>(); // position to palette entry
@@ -91,9 +93,35 @@ public final class CarShape {
         }
         JsonArray groups = model.getAsJsonArray("groups");
         cubes.values().removeIf(entry -> (groupMask & 1 << groups.get(entry).getAsInt()) == 0);
-        int[] palette = palette(model.getAsJsonArray("palette"));
+        int[] palette = repaint(palette(model.getAsJsonArray("palette")), model, paint);
         cubes.replaceAll((position, entry) -> palette[entry]);
         return cubes;
+    }
+
+    /**
+     * The palette with the factory paint swapped for a dye's colour (paint is the dye's number + 1;
+     * 0 keeps the factory paint). The model's "paint" list, made by tools/mark-paint.py, says which
+     * entries are paint and how light or dark each one is against it, in percent.
+     */
+    static int[] repaint(int[] palette, JsonObject model, int paint) {
+        if (paint <= 0 || !model.has("paint")) {
+            return palette;
+        }
+        int dye = DyeColor.byId(paint - 1).getTextureDiffuseColor();
+        JsonArray marks = model.getAsJsonArray("paint");
+        int[] painted = palette.clone();
+        for (int i = 0; i < painted.length && i < marks.size(); i++) {
+            int percent = marks.get(i).getAsInt();
+            if (percent > 0) {
+                painted[i] = ARGB.color(255, shade(ARGB.red(dye), percent), shade(ARGB.green(dye), percent),
+                        shade(ARGB.blue(dye), percent));
+            }
+        }
+        return painted;
+    }
+
+    private static int shade(int channel, int percent) {
+        return Math.min(255, channel * percent / 100);
     }
 
     /** A model with no parts to choose, such as the garage floor: position to ARGB colour. */
