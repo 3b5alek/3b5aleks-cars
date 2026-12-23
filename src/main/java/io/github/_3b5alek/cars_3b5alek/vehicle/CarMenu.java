@@ -30,10 +30,10 @@ public class CarMenu extends AbstractContainerMenu {
     private final int rows;
     private boolean pouring;
     /**
-     * Top speed in tenths of a block a second, and seconds from standing to top speed in tenths. Worked out on the
-     * server, which has the part numbers (a data pack may change them), and sent to the screen.
+     * Top speed in tenths of a block a second, and seconds from standing to top speed in tenths. Then the tread left on
+     * the tyres in percent. Worked out on the server, which has the part numbers (a data pack may change them), and sent to the screen.
      */
-    private final net.minecraft.world.inventory.ContainerData performance = new net.minecraft.world.inventory.SimpleContainerData(2);
+    private final net.minecraft.world.inventory.ContainerData performance = new net.minecraft.world.inventory.SimpleContainerData(3);
 
     /** On the client: the car comes from the entity id the server sent. */
     public CarMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -60,6 +60,7 @@ public class CarMenu extends AbstractContainerMenu {
         this.addStandardInventorySlots(inventory, 8, imageHeight() - 82);
         if (car != null && !car.level().isClientSide()) {
             CarStats.Tuning tuning = CarStatsLoader.current().tune(car.getBuild());
+            performance.set(2, CarExtras.tread(car.getWear()));
             performance.set(0, (int) Math.round(tuning.roadSpeed() * 20 * 10));
             performance.set(1, (int) Math.round(tuning.roadSpeed() / Math.max(1.0E-4, tuning.acceleration()) / 20 * 10));
         }
@@ -74,6 +75,11 @@ public class CarMenu extends AbstractContainerMenu {
     /** Seconds from standing to top speed. */
     public double toTopSpeed() {
         return performance.get(1) / 10.0;
+    }
+
+    /** Tread left on the tyres, in percent, as it was when the screen opened. */
+    public int tread() {
+        return performance.get(2);
     }
 
     public @Nullable CarEntity car() {

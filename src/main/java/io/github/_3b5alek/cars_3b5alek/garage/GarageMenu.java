@@ -237,7 +237,7 @@ public class GarageMenu extends AbstractContainerMenu {
                 return;
             }
             // Vanilla does nothing when a stack of several meets a different item, which looks broken.
-            if (!held.isEmpty() && !there.isEmpty() && !ItemStack.isSameItem(there, held)) {
+            if (!held.isEmpty() && !there.isEmpty() && !ItemStack.isSameItemSameComponents(there, held)) {
                 swap(this.slots.get(index), player);
                 return;
             }
@@ -400,10 +400,10 @@ public class GarageMenu extends AbstractContainerMenu {
             return true;
         }
         if (button == REMOVE_ALL) {
-            List<CarPartKind> out = new ArrayList<>(assembly.parts());
+            List<ItemStack> out = assembly.parts().stream().map(part -> garage.stackOf(part, 1)).toList();
             assembly.clear();
             garage.changed();
-            out.forEach(part -> give(player, new ItemStack(ModItems.part(part))));
+            out.forEach(stack -> give(player, stack));
             return true;
         }
         return false;

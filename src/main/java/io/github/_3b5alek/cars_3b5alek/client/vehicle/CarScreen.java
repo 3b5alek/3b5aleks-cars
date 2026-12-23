@@ -64,7 +64,8 @@ public class CarScreen extends AbstractContainerScreen<CarMenu> {
             int row = y + 49 + (i % 3) * 9;
             graphics.text(this.font, Component.translatable("gui." + CarsMod.MODID + ".car.part." + names[i]), column, row,
                     grey, false);
-            String level = String.valueOf(values[i]);
+            // Of the wheels, the tread left on the tyres.
+            String level = names[i].equals("wheels") ? this.menu.tread() + "%" : String.valueOf(values[i]);
             graphics.text(this.font, Component.literal(level), column + 72 - this.font.width(level), row, 0xFF1A1A6A,
                     false);
         }

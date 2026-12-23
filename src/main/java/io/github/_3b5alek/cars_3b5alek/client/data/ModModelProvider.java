@@ -9,6 +9,8 @@ import io.github._3b5alek.cars_3b5alek.fuel.TankValveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
+import io.github._3b5alek.cars_3b5alek.gate.BarrierBlock;
+import io.github._3b5alek.cars_3b5alek.gate.GarageDoorBlock;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlocks;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.road.AsphaltBlock;
@@ -145,6 +147,9 @@ public class ModModelProvider extends ModelProvider {
         lamp(blockModels, ModBlocks.LANTERN_POST.get(), "lantern_post");
         trafficLight(blockModels);
         racePost(blockModels);
+        barrier(blockModels);
+        garageDoor(blockModels);
+        itemModels.generateFlatItem(ModItems.COIN.get(), ModelTemplates.FLAT_ITEM);
         roadSign(blockModels, itemModels);
         machine(blockModels, ModBlocks.SIGN_MAKER.get(), "sign_maker");
         // Invisible: the creative tab draws its headings over these.
@@ -215,6 +220,27 @@ public class ModModelProvider extends ModelProvider {
                         .generate((facing, cell, checkpoint) -> turned(id("block/race_post_"
                                 + (checkpoint ? "checkpoint_" : "") + Math.min(cell, block.kind().size() - 1)), facing))));
         blockModels.registerSimpleItemModel(block, id("block/race_post_item"));
+    }
+
+    /** The box with its red or green lamp, and the rest; the arm is drawn by BarrierRenderer. */
+    private static void barrier(BlockModelGenerators blockModels) {
+        Block block = ModBlocks.BARRIER.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
+                PropertyDispatch.initial(BarrierBlock.FACING, BarrierBlock.CELL, BarrierBlock.OPEN)
+                        .generate((facing, cell, open) -> turned(id("block/barrier_"
+                                + (cell == 0 ? open ? "open" : "closed" : cell == 6 ? "rest" : "none")), facing))));
+        blockModels.registerSimpleItemModel(block, id("block/barrier_item"));
+    }
+
+    /** One model for each quarter the door still covers; the top row has windows. */
+    private static void garageDoor(BlockModelGenerators blockModels) {
+        Block block = ModBlocks.GARAGE_DOOR.get();
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(
+                PropertyDispatch.initial(GarageDoorBlock.AXIS, GarageDoorBlock.COVER, GarageDoorBlock.TOP)
+                        .generate((axis, cover, top) -> turned(id(cover == 0 ? "block/barrier_none"
+                                : "block/garage_door_" + (top ? "top_" : "") + cover),
+                                axis == Direction.Axis.X ? Direction.NORTH : Direction.EAST))));
+        blockModels.registerSimpleItemModel(block, id("block/garage_door_top_4"));
     }
 
     /** The sign's pole (the face itself is drawn by RoadSignRenderer); a flat icon for the item. */

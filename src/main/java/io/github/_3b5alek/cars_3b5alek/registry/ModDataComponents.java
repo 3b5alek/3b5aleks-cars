@@ -71,6 +71,12 @@ public final class ModDataComponents {
                     .persistent(CarExtras.CODEC)
                     .networkSynchronized(CarExtras.STREAM_CODEC));
 
+    /** How worn a wheel taken off a car is; see CarExtras.wear. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TYRE_WEAR =
+            COMPONENTS.registerComponentType("tyre_wear", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Which filler of the creative tab a stack is; see TabLabelItem. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAB_LABEL =
             COMPONENTS.registerComponentType("tab_label", builder -> builder

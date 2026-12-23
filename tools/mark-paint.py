@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 MODELS = Path(__file__).resolve().parent.parent / "src/main/resources/assets/cars_3b5alek/car_models"
-NOT_VEHICLES = {"garage", "loading_arm", "tank_trailer", "paint_shop"}
+NOT_VEHICLES = {"garage", "barrier_arm", "loading_arm", "tank_trailer", "paint_shop"}
 # CarShape's groups: frame, tank, panels, spoiler, storage, left and right door.
 PAINTED_GROUPS = {0, 3, 5, 13, 14, 17, 18}
 # The kit's grey and black parts; a shade of a grey paint that lands on one of these stays as it is.

@@ -28,11 +28,22 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
 
     /** What one particular car can do. */
     public record Tuning(double roadSpeed, double otherSpeed, double reverseSpeed, double acceleration,
-            double roadSlide, double otherSlide, double spoilerSlide, double spoilerFromSpeed, double damage) {
+            double roadSlide, double otherSlide, double spoilerSlide, double spoilerFromSpeed, double damage,
+            double grip) {
         /** The same car with an empty tank: it can only creep. */
         Tuning crawling(double speed) {
             return new Tuning(speed, speed, speed, acceleration, roadSlide, otherSlide, spoilerSlide,
-                    spoilerFromSpeed, damage);
+                    spoilerFromSpeed, damage, grip);
+        }
+
+        /** The same car on worn tyres or a slippery road: it brakes, turns and holds the road only this well. */
+        Tuning gripping(double share, double speed) {
+            return new Tuning(roadSpeed * speed, otherSpeed * speed, reverseSpeed, acceleration, slipping(roadSlide, share),
+                    slipping(otherSlide, share), spoilerSlide, spoilerFromSpeed, damage, grip * share);
+        }
+
+        private static double slipping(double slide, double share) {
+            return 1 - (1 - slide) * share;
         }
     }
 
@@ -54,7 +65,7 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
             levels(4).fieldOf("panel_damage").forGetter(CarStats::panelDamage),
             levels(4).fieldOf("spoiler_slide").forGetter(CarStats::spoilerSlide),
             Codec.DOUBLE.fieldOf("spoiler_from_speed").forGetter(CarStats::spoilerFromSpeed),
-            Wheel.CODEC.listOf(3, 3).fieldOf("wheels").forGetter(CarStats::wheels),
+            Wheel.CODEC.listOf(3, 4).fieldOf("wheels").forGetter(CarStats::wheels),
             // Hitting: below this speed nothing is hurt; above it, damage is speed times this.
             Codec.DOUBLE.optionalFieldOf("hit_min_speed", 0.15).forGetter(CarStats::hitMinSpeed),
             Codec.DOUBLE.optionalFieldOf("hit_damage", 14.0).forGetter(CarStats::hitDamage),
@@ -118,7 +129,8 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
     }
 
     public Tuning tune(CarBuild build) {
-        Wheel wheel = wheels.get(build.wheels());
+        // A data pack from before snow tyres has three kinds: those then drive like basic ones.
+        Wheel wheel = wheels.get(build.wheels() < wheels.size() ? build.wheels() : 0);
         double speed = engineSpeed.get(build.engine() - 1) * gearboxSpeed.get(build.gearbox() - 1)
                 * bodySpeed.getOrDefault(build.body().id, 1.0);
         double pull = acceleration * bodyAcceleration.getOrDefault(build.body().id, 1.0)
@@ -127,6 +139,6 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
         double toughness = bodyToughness.getOrDefault(build.body().id, 1.0);
         return new Tuning(roadSpeed * speed, otherSpeed * speed * wheel.otherSpeed(), reverseSpeed, pull,
                 wheel.roadSlide() / grip, wheel.otherSlide() / grip, spoilerSlide.get(build.spoiler()),
-                spoilerFromSpeed, panelDamage.get(build.panels()) / toughness);
+                spoilerFromSpeed, panelDamage.get(build.panels()) / toughness, 1);
     }
 }

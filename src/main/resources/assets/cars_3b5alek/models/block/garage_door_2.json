@@ -1,0 +1,281 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "paint": "cars_3b5alek:block/street_paint",
+    "particle": "cars_3b5alek:block/street_paint"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        8,
+        7
+      ],
+      "to": [
+        1,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        8,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        8,
+        7
+      ],
+      "to": [
+        15,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#paint",
+          "uv": [
+            9,
+            13,
+            11,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        7
+      ],
+      "to": [
+        15,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#paint",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#paint",
+          "uv": [
+            5,
+            9,
+            7,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

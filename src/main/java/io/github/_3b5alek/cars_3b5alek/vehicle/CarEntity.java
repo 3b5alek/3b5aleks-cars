@@ -329,6 +329,15 @@ public class CarEntity extends VehicleEntity implements Fueled {
         return used;
     }
 
+    /** How worn the tyres are (see CarExtras). Only the server keeps this. */
+    private int wear;
+    /** Wear too small to count yet, as with {@link #burnt}. */
+    private double rubbed;
+
+    public int getWear() {
+        return this.wear;
+    }
+
     /** What is in the tank, or CarExtras.FULL. Only the server keeps this. */
     private int fuel = CarExtras.FULL;
 
@@ -337,11 +346,12 @@ public class CarEntity extends VehicleEntity implements Fueled {
     }
 
     public CarExtras getExtras() {
-        return new CarExtras(this.fuel, this.getPlate(), this.getPaint(), this.lock());
+        return new CarExtras(this.fuel, this.getPlate(), this.getPaint(), this.lock(), this.wear);
     }
 
     public void setExtras(CarExtras extras) {
         this.fuel = extras.fuel();
+        this.wear = extras.wear();
         this.entityData.set(DATA_PLATE, extras.plate());
         this.entityData.set(DATA_PAINT, extras.paint());
         setLock(extras.lock());
@@ -768,7 +778,10 @@ public class CarEntity extends VehicleEntity implements Fueled {
                 .is(FAST_ROAD);
 
         CarStats.Tuning car = CarStatsLoader.current().tune(this.getBuild());
+        car = TyreStats.current().on(car, this.getBuild().wheels(), surface(fastRoad), this.wear);
         car = burnFuel(car, input);
+        Vec3 from = this.position();
+        boolean rolling = this.onGround();
         Vec3 motion = this.getDeltaMovement();
         Vec3 ahead = Vec3.directionFromRotation(0, this.getYRot());
         double speed = motion.x * ahead.x + motion.z * ahead.z;
@@ -778,7 +791,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         float yawBefore = this.getYRot();
         if (this.onGround()) {
             speed = Driving.speed(car, speed, input.forward(), input.backward(), input.jump(), fastRoad);
-            float turned = this.getYRot() + Driving.turn(speed, input.left(), input.right());
+            float turned = this.getYRot() + Driving.turn(car, speed, input.left(), input.right());
             if (turned != this.getYRot() && canTurnTo(turned)) {
                 this.setYRot(turned);
             }
@@ -795,6 +808,44 @@ public class CarEntity extends VehicleEntity implements Fueled {
         moveWholeCar();
         if (!this.level().isClientSide()) {
             showPedals(input, speed, Mth.wrapDegrees(this.getYRot() - yawBefore));
+            if (rolling) {
+                wearTyres(this.position().subtract(from).horizontalDistance());
+            }
+        }
+    }
+
+    /** Ice and snow anywhere; rain only makes roads slippery, not grass and sand. */
+    private TyreStats.Surface surface(boolean road) {
+        BlockPos at = BlockPos.containing(this.getX(), this.getY() + 0.05, this.getZ());
+        var below = this.level().getBlockState(BlockPos.containing(this.getX(), this.getY() - 0.05, this.getZ()));
+        if (below.is(net.minecraft.tags.BlockTags.ICE)) {
+            return TyreStats.Surface.ICE;
+        }
+        if (below.is(net.minecraft.tags.BlockTags.SNOW) || this.level().getBlockState(at).is(net.minecraft.tags.BlockTags.SNOW)) {
+            return TyreStats.Surface.SNOW;
+        }
+        return road && this.level().isRainingAt(at.above()) ? TyreStats.Surface.WET : TyreStats.Surface.CLEAR;
+    }
+
+    /** Tyres wear by the distance driven, except for creative drivers. Tells the driver when it begins to be felt. */
+    private void wearTyres(double blocks) {
+        if (blocks == 0 || this.wear >= CarExtras.WORN_OUT || !(this.getDriver() instanceof Player driver)
+                || driver.hasInfiniteMaterials()) {
+            return;
+        }
+        TyreStats tyres = TyreStats.current();
+        this.rubbed += tyres.wear(this.getBuild().wheels(), blocks);
+        int whole = (int) this.rubbed;
+        if (whole == 0) {
+            return;
+        }
+        this.rubbed -= whole;
+        int before = this.wear;
+        this.wear = Math.min(CarExtras.WORN_OUT, before + whole);
+        if (this.wear == CarExtras.WORN_OUT) {
+            driver.sendOverlayMessage(Component.translatable("car." + CarsMod.MODID + ".tyres_out"));
+        } else if (tyres.isWorn(this.wear) && !tyres.isWorn(before)) {
+            driver.sendOverlayMessage(Component.translatable("car." + CarsMod.MODID + ".tyres_worn"));
         }
     }
 
@@ -1743,7 +1794,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
     protected void readAdditionalSaveData(ValueInput input) {
         this.setBuild(CarBuild.unpack(input.getIntOr("Build", 0)));
         this.setExtras(new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", ""),
-                input.getIntOr("Paint", 0), input.read("Lock", CarLock.CODEC).orElse(CarLock.NONE)));
+                input.getIntOr("Paint", 0), input.read("Lock", CarLock.CODEC).orElse(CarLock.NONE),
+                input.getIntOr("TyreWear", 0)));
         this.storage.clearContent();
         ContainerHelper.loadAllItems(input, this.storage.getItems());
         this.trailerId = input.read("Trailer", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
@@ -1756,6 +1808,7 @@ public class CarEntity extends VehicleEntity implements Fueled {
         output.putInt("Fuel", this.fuel);
         output.putString("Plate", this.getPlate());
         output.putInt("Paint", this.getPaint());
+        output.putInt("TyreWear", this.wear);
         if (this.lock().id() != 0) {
             output.store("Lock", CarLock.CODEC, this.lock());
         }

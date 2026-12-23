@@ -112,6 +112,14 @@ public final class ModBlocks {
             BLOCKS.registerBlock("race_post", io.github._3b5alek.cars_3b5alek.road.RacePostBlock::new,
                     ModBlocks::poleProperties);
 
+    public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.gate.BarrierBlock> BARRIER =
+            BLOCKS.registerBlock("barrier", io.github._3b5alek.cars_3b5alek.gate.BarrierBlock::new,
+                    // Solid even while open, so that water does not wash the arm away.
+                    properties -> poleProperties(properties).forceSolidOn());
+    public static final DeferredBlock<io.github._3b5alek.cars_3b5alek.gate.GarageDoorBlock> GARAGE_DOOR =
+            BLOCKS.registerBlock("garage_door", io.github._3b5alek.cars_3b5alek.gate.GarageDoorBlock::new,
+                    properties -> poleProperties(properties).forceSolidOn());
+
     private static BlockBehaviour.Properties poleProperties(BlockBehaviour.Properties properties) {
         return properties.mapColor(MapColor.METAL).strength(1.5F, 6.0F).sound(SoundType.METAL).noOcclusion();
     }

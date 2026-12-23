@@ -49,6 +49,15 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("road_sign",
                     () -> new BlockEntityType<>(RoadSignBlockEntity::new, ModBlocks.ROAD_SIGN.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>,
+            BlockEntityType<io.github._3b5alek.cars_3b5alek.gate.BarrierBlockEntity>> BARRIER =
+            BLOCK_ENTITIES.register("barrier", () -> new BlockEntityType<>(
+                    io.github._3b5alek.cars_3b5alek.gate.BarrierBlockEntity::new, ModBlocks.BARRIER.get()));
+    public static final DeferredHolder<BlockEntityType<?>,
+            BlockEntityType<io.github._3b5alek.cars_3b5alek.gate.GarageDoorBlockEntity>> GARAGE_DOOR =
+            BLOCK_ENTITIES.register("garage_door", () -> new BlockEntityType<>(
+                    io.github._3b5alek.cars_3b5alek.gate.GarageDoorBlockEntity::new, ModBlocks.GARAGE_DOOR.get()));
+
     private ModBlockEntities() {
     }
 }

@@ -2,6 +2,7 @@ package io.github._3b5alek.cars_3b5alek.garage;
 
 import com.mojang.serialization.Codec;
 import io.github._3b5alek.cars_3b5alek.registry.ModBlockEntities;
+import io.github._3b5alek.cars_3b5alek.registry.ModDataComponents;
 import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
@@ -32,6 +33,11 @@ public class GarageBlockEntity extends BlockEntity {
         return extras;
     }
 
+    /** The wheels in the slot say how worn they are. */
+    void setWear(int wear) {
+        extras = extras.withWear(wear);
+    }
+
     public void setExtras(CarExtras extras) {
         this.extras = extras;
         sync();
@@ -50,6 +56,15 @@ public class GarageBlockEntity extends BlockEntity {
 
     public Assembly assembly() {
         return assembly;
+    }
+
+    /** A part from the holder as an item. Wheels keep their wear, so taking them off and on does not renew them. */
+    ItemStack stackOf(CarPartKind part, int count) {
+        ItemStack stack = new ItemStack(ModItems.part(part), count);
+        if (part.slot == CarPartKind.Slot.WHEEL && extras.wear() > 0) {
+            stack.set(ModDataComponents.TYRE_WEAR.get(), extras.wear());
+        }
+        return stack;
     }
 
     /** The same parts as inventory slots, for the screen. */
@@ -84,6 +99,9 @@ public class GarageBlockEntity extends BlockEntity {
         if (assembly.count(CarPartKind.Slot.TANK) == 0) {
             extras = extras.withFuel(0);
         }
+        if (assembly.count(CarPartKind.Slot.WHEEL) == 0) {
+            extras = extras.withWear(0);
+        }
         if (assembly.isEmpty()) {
             extras = extras.withPlate("").withPaint(0).withLock(CarLock.NONE);
         }
@@ -101,6 +119,7 @@ public class GarageBlockEntity extends BlockEntity {
         output.putInt("Fuel", extras.fuel());
         output.putString("Plate", extras.plate());
         output.putInt("Paint", extras.paint());
+        output.putInt("TyreWear", extras.wear());
         if (extras.lock().id() != 0) {
             output.store("Lock", CarLock.CODEC, extras.lock());
         }
@@ -117,10 +136,11 @@ public class GarageBlockEntity extends BlockEntity {
                 }
             }
         }
-        slots.refresh();
         // A save from before fuel existed counts as a full tank, as cars on the road do.
         extras = new CarExtras(input.getIntOr("Fuel", CarExtras.FULL), input.getStringOr("Plate", ""),
-                input.getIntOr("Paint", 0), input.read("Lock", CarLock.CODEC).orElse(CarLock.NONE));
+                input.getIntOr("Paint", 0), input.read("Lock", CarLock.CODEC).orElse(CarLock.NONE),
+                input.getIntOr("TyreWear", 0));
+        slots.refresh();
     }
 
     @Override
@@ -144,7 +164,7 @@ public class GarageBlockEntity extends BlockEntity {
         if (this.level != null) {
             for (CarPartKind part : assembly.parts()) {
                 Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(),
-                        new ItemStack(ModItems.part(part)));
+                        stackOf(part, 1));
             }
             assembly.clear();
             slots.refresh();

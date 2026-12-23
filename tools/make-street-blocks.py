@@ -137,9 +137,10 @@ HOUSING, POLE, FOOT, UNLIT_RED, UNLIT_YELLOW, UNLIT_GREEN = 0, 1, 2, 3, 4, 5
 LIT = {"red": 6, "yellow": 7, "green": 8}
 UNLIT = {"red": UNLIT_RED, "yellow": UNLIT_YELLOW, "green": UNLIT_GREEN}
 FLAG_WHITE, FLAG_BLACK, FLAG_BLUE, BOX = 9, 10, 11, 12
+GATE_YELLOW, DOOR_LINE, DOOR_GLASS = 13, 14, 15
 STREET_PAINT = [(30, 32, 36), (110, 115, 122), (88, 92, 98), (72, 18, 16), (72, 56, 12), (17, 64, 26),
                 (255, 60, 50), (255, 200, 40), (60, 230, 90), (235, 235, 225), (24, 24, 28), (40, 90, 200),
-                (200, 44, 40), (0, 0, 0), (0, 0, 0), (0, 0, 0)]
+                (200, 44, 40), (240, 190, 50), (186, 186, 181), (70, 120, 160)]
 
 TRAFFIC_CELLS = [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 5), (2, 5), (3, 5), (3, 4)]
 # The pieces that show the lamps: TrafficLightBlock.LAMPS.
@@ -192,6 +193,79 @@ def race_posts():
         for i in range(3):
             write(ASSETS / f"models/block/{name}_{i}.json", model(cell_model(boxes, set(), (0, i)), paint="street_paint"))
     write(ASSETS / "models/block/race_post_item.json", model(item_model(flag_post(False)), ITEM_DISPLAY, "street_paint"))
+
+
+# ---- barrier and garage door ----------------------------------------------------------------------
+BARRIER_REST = (POLE, 6, 0, 98, 4, 13, 4)
+
+
+def barrier_box(open_):
+    """The yellow box, with a reader and its lamp on both sides of the arm."""
+    boxes = [(GATE_YELLOW, 3, 0, 3, 10, 18, 10), (HOUSING, 2, 18, 2, 12, 2, 12)]
+    glows = set()
+    for reader, lamp in ((2, 1.5), (13, 14)):
+        light = (LIT["green"] if open_ else LIT["red"], lamp, 12, 9, 0.5, 2, 2)
+        boxes += [(HOUSING, reader, 10, 4, 1, 6, 8), light]
+        glows.add(light)
+    return boxes, glows
+
+
+def barrier():
+    for name, open_ in (("closed", False), ("open", True)):
+        boxes, glows = barrier_box(open_)
+        elements = [element(c, x, y, 16 - f - d, x + w, y + h, 16 - f, (c, x, y, f, w, h, d) in glows)
+                    for c, x, y, f, w, h, d in boxes]
+        write(ASSETS / f"models/block/barrier_{name}.json", model(elements, paint="street_paint"))
+    write(ASSETS / "models/block/barrier_rest.json", model(cell_model([BARRIER_REST], set(), (6, 0)), paint="street_paint"))
+    write(ASSETS / "models/block/barrier_none.json", model([], paint="street_paint"))
+    # The arm, on the vehicles' grid (ahead is minus z, the block's middle at x 8, z 108: the grid has little
+    # room below zero). BarrierRenderer swings it.
+    arm, f = [], 5
+    while f < 101:
+        length = min(10, 101 - f)
+        arm += [7, 13, 116 - f - length, 2, 3, length, len(arm) // 7 % 2]
+        f += length
+    white, red = (STREET_PAINT[i] for i in (FLAG_WHITE, BOX))
+    write(ASSETS / "car_models/barrier_arm.json", {"length": 116, "width": 16, "height": 16, "body": arm,
+          "palette": [0xFF << 24 | c[0] << 16 | c[1] << 8 | c[2] for c in (white, red)]})
+    shown = barrier_box(False)[0] + [BARRIER_REST] + [
+        (BOX if arm[i + 6] else FLAG_WHITE, arm[i], arm[i + 1], 116 - arm[i + 2] - arm[i + 5], *arm[i + 3:i + 6]) for i in range(0, len(arm), 7)]
+    write(ASSETS / "models/block/barrier_item.json", model(item_model(shown), ITEM_DISPLAY, "street_paint"))
+
+
+def garage_door():
+    """One block of the door; `cover` quarters of it are left, counted from the top."""
+    for top in (False, True):
+        for cover in range(1, 5):
+            low = 16 - 4 * cover
+            boxes = [(DOOR_LINE, 0, low, 1, 16), (DOOR_LINE, 15, low, 16, 16), (DOOR_LINE, 1, low, 15, low + 1)]
+            if top:
+                boxes += [(FLAG_WHITE, 1, 1, 15, 5), (FLAG_WHITE, 1, 5, 3, 12), (DOOR_GLASS, 3, 5, 13, 12),
+                          (FLAG_WHITE, 13, 5, 15, 12), (FLAG_WHITE, 1, 12, 15, 16)]
+            else:
+                boxes.append((FLAG_WHITE, 1, 1, 15, 16))
+            elements = []
+            for i, (colour, x0, y0, x1, y1) in enumerate(boxes):
+                y0 = max(y0, low if i < 3 else low + 1)
+                if y0 < y1:
+                    elements.append(element(colour, x0, y0, 7, x1, y1, 9))
+            write(ASSETS / f"models/block/garage_door_{'top_' if top else ''}{cover}.json", model(elements, paint="street_paint"))
+
+
+COIN_CAR = [(5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (10, 8), (6, 7), (7, 6), (8, 6), (9, 7), (5, 9), (6, 9), (7, 9),
+            (8, 9), (9, 9), (10, 9), (6, 10), (9, 10)]
+
+
+def coin_icon():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r < 6.6:
+                dark = r > 5.6 or (x, y) in COIN_CAR
+                img.putpixel((x, y), (120, 78, 16, 255) if dark else (255, 226, 120, 255) if x + y < 11 and r > 4.4
+                             else (236, 184, 56, 255))
+    img.save(ASSETS / "textures/item/coin.png")
 
 
 def street_paint():
@@ -424,6 +498,8 @@ def data():
     loot("lantern_post", state={"cell": "0"})
     loot("traffic_light", state={"cell": "0"})
     loot("race_post", state={"cell": "0"})
+    loot("barrier", state={"cell": "0"})
+    loot("garage_door")
     loot("sign_maker")
     # Both the standing sign's lower block and a wall sign keep the design; the top of the pole drops nothing.
     write(DATA / "loot_table/blocks/road_sign.json", {
@@ -438,7 +514,7 @@ def data():
 
     tag = ROOT / "src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json"
     values = json.loads(tag.read_text(encoding="utf-8"))
-    names = [MOD + n for n in ("street_lamp", "lantern_post", "traffic_light", "race_post", "road_sign", "sign_maker")]
+    names = [MOD + n for n in ("street_lamp", "lantern_post", "traffic_light", "race_post", "road_sign", "sign_maker", "barrier", "garage_door")]
     values["values"] = [v for v in values["values"] if v not in names] + names
     write(tag, values)
 
@@ -463,6 +539,15 @@ def data():
                       "pattern": ["IW", "IB", "I "],
                       "key": {"I": iron, "W": "minecraft:white_wool", "B": "minecraft:black_wool"},
                       "result": {"id": MOD + "race_post", "count": 2}},
+        "barrier": {"type": "minecraft:crafting_shaped", "category": "building",
+                    "pattern": ["YWR", "PII", "I  "],
+                    "key": {"Y": "minecraft:yellow_dye", "W": "minecraft:white_dye", "R": "minecraft:red_dye",
+                            "P": "minecraft:redstone", "I": iron},
+                    "result": {"id": MOD + "barrier"}},
+        "garage_door": {"type": "minecraft:crafting_shaped", "category": "building",
+                        "pattern": ["SGS", "SSS", "SRS"],
+                        "key": {"S": MOD + "steel_plate", "G": "minecraft:glass_pane", "R": "minecraft:redstone"},
+                        "result": {"id": MOD + "garage_door", "count": 12}},
         "car_key": {"type": "minecraft:crafting_shapeless", "category": "equipment",
                     "ingredients": [iron, "minecraft:redstone", "minecraft:stone_button"], "result": {"id": MOD + "car_key"}},
         # A second key for a friend: the copy keeps what the first one fits.
@@ -485,6 +570,9 @@ def main():
     street_paint()
     traffic_light()
     race_posts()
+    barrier()
+    garage_door()
+    coin_icon()
     key_icon()
     sign_models()
     sign_textures()

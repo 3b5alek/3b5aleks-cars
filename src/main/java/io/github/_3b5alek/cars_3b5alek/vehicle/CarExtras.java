@@ -15,9 +15,11 @@ import net.minecraft.network.codec.StreamCodec;
  * @param plate the name on the number plate, or empty for none
  * @param paint the paint shop's colour: 0 for the factory paint, otherwise a dye's number + 1
  * @param lock which keys fit, and whether it is locked
+ * @param wear how worn the tyres are: 0 for new, {@link #WORN_OUT} for no tread left
  */
-public record CarExtras(int fuel, String plate, int paint, CarLock lock) {
+public record CarExtras(int fuel, String plate, int paint, CarLock lock, int wear) {
     public static final int FULL = -1;
+    public static final int WORN_OUT = 10000;
     public static final int PLATE_LENGTH = 10;
     public static final CarExtras NEW = new CarExtras(FULL, "", 0);
     /** Factory paint and the 16 dye colours. */
@@ -27,22 +29,30 @@ public record CarExtras(int fuel, String plate, int paint, CarLock lock) {
             Codec.INT.optionalFieldOf("fuel", FULL).forGetter(CarExtras::fuel),
             Codec.STRING.optionalFieldOf("plate", "").forGetter(CarExtras::plate),
             Codec.INT.optionalFieldOf("paint", 0).forGetter(CarExtras::paint),
-            CarLock.CODEC.optionalFieldOf("lock", CarLock.NONE).forGetter(CarExtras::lock)
+            CarLock.CODEC.optionalFieldOf("lock", CarLock.NONE).forGetter(CarExtras::lock),
+            Codec.INT.optionalFieldOf("wear", 0).forGetter(CarExtras::wear)
     ).apply(i, CarExtras::new));
 
     public static final StreamCodec<ByteBuf, CarExtras> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, CarExtras::fuel, ByteBufCodecs.STRING_UTF8, CarExtras::plate,
-            ByteBufCodecs.VAR_INT, CarExtras::paint, CarLock.STREAM_CODEC, CarExtras::lock, CarExtras::new);
+            ByteBufCodecs.VAR_INT, CarExtras::paint, CarLock.STREAM_CODEC, CarExtras::lock,
+            ByteBufCodecs.VAR_INT, CarExtras::wear, CarExtras::new);
 
     /** With no lock fitted. */
     public CarExtras(int fuel, String plate, int paint) {
         this(fuel, plate, paint, CarLock.NONE);
     }
 
+    /** With new tyres. */
+    public CarExtras(int fuel, String plate, int paint, CarLock lock) {
+        this(fuel, plate, paint, lock, 0);
+    }
+
     public CarExtras {
         fuel = Math.max(FULL, fuel);
         plate = clean(plate);
         paint = cleanPaint(paint);
+        wear = Math.clamp(wear, 0, WORN_OUT);
     }
 
     public static int cleanPaint(int paint) {
@@ -62,18 +72,27 @@ public record CarExtras(int fuel, String plate, int paint, CarLock lock) {
     }
 
     public CarExtras withPlate(String text) {
-        return new CarExtras(fuel, text, paint, lock);
+        return new CarExtras(fuel, text, paint, lock, wear);
     }
 
     public CarExtras withFuel(int amount) {
-        return new CarExtras(amount, plate, paint, lock);
+        return new CarExtras(amount, plate, paint, lock, wear);
     }
 
     public CarExtras withPaint(int colour) {
-        return new CarExtras(fuel, plate, colour, lock);
+        return new CarExtras(fuel, plate, colour, lock, wear);
     }
 
     public CarExtras withLock(CarLock other) {
-        return new CarExtras(fuel, plate, paint, other);
+        return new CarExtras(fuel, plate, paint, other, wear);
+    }
+
+    public CarExtras withWear(int worn) {
+        return new CarExtras(fuel, plate, paint, lock, worn);
+    }
+
+    /** How much of the tread is left, in percent; never 0 while some is. */
+    public static int tread(int wear) {
+        return (int) Math.ceil((WORN_OUT - wear) * 100.0 / WORN_OUT);
     }
 }

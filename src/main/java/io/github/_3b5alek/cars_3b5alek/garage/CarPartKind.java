@@ -57,6 +57,7 @@ public enum CarPartKind {
     BASIC_WHEEL(Slot.WHEEL, 0),
     SPORTS_WHEEL(Slot.WHEEL, 1),
     OFFROAD_WHEEL(Slot.WHEEL, 2),
+    SNOW_WHEEL(Slot.WHEEL, 3),
     TURBO_1(Slot.TURBO, 1),
     TURBO_2(Slot.TURBO, 2),
     TURBO_3(Slot.TURBO, 3),

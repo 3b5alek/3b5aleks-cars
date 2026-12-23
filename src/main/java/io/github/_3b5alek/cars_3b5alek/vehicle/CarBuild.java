@@ -4,15 +4,17 @@ package io.github._3b5alek.cars_3b5alek.vehicle;
  * What one car is made of. Saved and sent as a single number, two to four bits per choice;
  * zero is a plain roadster, which is what cars saved before there were choices become.
  *
- * wheels: 0 basic, 1 sports, 2 off-road. engine: 1 to 3. turbo, spoiler, panels: 0 (none) to 3.
+ * wheels: 0 basic, 1 sports, 2 off-road, 3 snow. engine: 1 to 3. turbo, spoiler, panels: 0 (none) to 3.
  * storage: 0 (none) to the body's maximum. gearbox: 1 to 3, hidden inside the car.
  * tank: 1 to 3, how much fuel fits; also hidden.
  */
 public record CarBuild(CarBody body, int wheels, int engine, int turbo, int spoiler, int panels, int storage,
         int gearbox, int tank) {
     public static final int OFFROAD = 2;
+    public static final int SNOW = 3;
+
     public CarBuild {
-        wheels = Math.clamp(wheels, 0, OFFROAD);
+        wheels = Math.clamp(wheels, 0, SNOW);
         engine = Math.clamp(engine, 1, 3);
         turbo = Math.clamp(turbo, 0, 3);
         spoiler = Math.clamp(spoiler, 0, 3);

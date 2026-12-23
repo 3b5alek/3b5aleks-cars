@@ -88,6 +88,11 @@
       "road_slide": 0.5,
       "other_slide": 0.4,
       "other_speed": 2.0
+    },
+    {
+      "road_slide": 0.45,
+      "other_slide": 0.65,
+      "other_speed": 1.0
     }
   ],
   "hit_min_speed": 0.15,

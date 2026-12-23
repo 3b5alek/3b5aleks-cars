@@ -277,6 +277,23 @@ def car_lights():
                         "...........ssss.", top=2))
 
 
+def snow_wheel():
+    """The approved picture: a studded tyre with a snowflake in the corner (design/drafts/v12-money-and-more)."""
+    picture = blank()
+    for x in range(16):
+        for y in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r < 7.4:
+                stud = r > 6.4 and (x * 3 + y * 5) % 4 == 0
+                picture.putpixel((x, y), (225, 235, 245, 255) if stud else (30, 31, 35, 255) if r > 4
+                                 else (190, 196, 206, 255) if r > 1.4 else (90, 94, 104, 255))
+    for i in range(-4, 5):
+        for px, py in ((i, 0), (0, i), (i * 3 // 4, i * 3 // 4), (i * 3 // 4, -(i * 3 // 4))):
+            if 11 + px < 16 and 11 + py < 16:
+                picture.putpixel((11 + px, 11 + py), (120, 200, 255, 255))
+    return picture
+
+
 def wheel(kind):
     picture = blank()
     for x in range(16):
@@ -658,6 +675,7 @@ def icons():
     result["crack"] = crack()
     for kind in ("basic", "sports", "offroad"):
         result[f"{kind}_wheel"] = wheel(kind)
+    result["snow_wheel"] = snow_wheel()
     for level in (1, 2, 3):
         result[f"engine_{level}"] = globals()[f"engine_{level}"]()
         result[f"spoiler_{level}"] = globals()[f"spoiler_{level}"]()

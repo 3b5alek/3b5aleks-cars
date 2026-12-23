@@ -243,6 +243,10 @@
     "offroad_wheel": {
       "item": "minecraft:dried_kelp",
       "count": 4
+    },
+    "snow_wheel": {
+      "item": "minecraft:dried_kelp",
+      "count": 2
     }
   }
 }

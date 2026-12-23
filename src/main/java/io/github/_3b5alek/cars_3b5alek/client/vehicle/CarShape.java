@@ -11,7 +11,8 @@ import java.util.Map;
  * No Minecraft classes in here, so tools/CarShapeCheck.java can compare it with the drawings.
  */
 public final class CarShape {
-    private static final String[] WHEELS = {"basic", "sports", "offroad"};
+    /** Snow wheels look like basic ones. */
+    private static final String[] WHEELS = {"basic", "sports", "offroad", "basic"};
     private static final int OFFSET = 64;
 
     private CarShape() {

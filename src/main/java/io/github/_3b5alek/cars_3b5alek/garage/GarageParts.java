@@ -28,7 +28,7 @@ public class GarageParts implements Container {
         for (CarPartKind.Slot slot : CarPartKind.Slot.values()) {
             CarPartKind kind = assembly.find(slot);
             stacks.set(slot.ordinal(),
-                    kind == null ? ItemStack.EMPTY : new ItemStack(ModItems.part(kind), assembly.count(slot)));
+                    kind == null ? ItemStack.EMPTY : garage.stackOf(kind, assembly.count(slot)));
         }
     }
 
@@ -79,6 +79,10 @@ public class GarageParts implements Container {
             int count = kind == null ? 0 : stack.getCount();
             if (assembly.find(slot) != kind || assembly.count(slot) != count) {
                 assembly.set(slot, kind, count);
+                changed = true;
+            }
+            if (slot == CarPartKind.Slot.WHEEL && CarPartItem.wear(stack) != garage.extras().wear()) {
+                garage.setWear(CarPartItem.wear(stack));
                 changed = true;
             }
         }

@@ -158,6 +158,7 @@ PARTS = {
     "basic_wheel": of((4, KELP), IRON),
     "sports_wheel": of(m("basic_wheel"), GOLD),
     "offroad_wheel": of(m("basic_wheel"), (4, KELP)),
+    "snow_wheel": of(m("basic_wheel"), (4, vanilla("iron_nugget"))),
 }
 
 RECIPES = {**COMPONENTS, **PARTS}
@@ -175,7 +176,7 @@ REPAIR = {
     "light_panels_1": (COAL, 4), "light_panels_2": (GOLD, 2), "light_panels_3": (DIAMOND, 1),
     "fuel_tank": (IRON, 2), "fuel_tank_2": (IRON, 4), "fuel_tank_3": (GOLD, 2), "car_seats": (vanilla("leather"), 2), "steel_panels": (IRON, 3),
     "car_glass": (PANE, 2), "car_lights": (vanilla("glowstone_dust"), 2),
-    "basic_wheel": (KELP, 2), "sports_wheel": (KELP, 2), "offroad_wheel": (KELP, 4),
+    "basic_wheel": (KELP, 2), "sports_wheel": (KELP, 2), "offroad_wheel": (KELP, 4), "snow_wheel": (KELP, 2),
 }
 
 

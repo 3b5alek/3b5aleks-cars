@@ -54,6 +54,13 @@ public class GarageBenchBlock extends BenchBlock {
             }
             return InteractionResult.SUCCESS;
         }
+        // A worn wheel gets new tread for the same material as a broken one.
+        if (stack.getItem() instanceof CarPartItem wheel && CarPartItem.wear(stack) > 0) {
+            if (!level.isClientSide()) {
+                repair(stack, wheel.kind, level, pos, player);
+            }
+            return InteractionResult.SUCCESS;
+        }
         GarageBlockEntity garage = garage(level, pos, state);
         if (!level.isClientSide() && stack.getItem() instanceof CarItem && CarItem.extras(stack).lock().stops(player)) {
             player.sendOverlayMessage(text("locked"));

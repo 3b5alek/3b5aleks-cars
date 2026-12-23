@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "YWR",
+    "PII",
+    "I  "
+  ],
+  "key": {
+    "Y": "minecraft:yellow_dye",
+    "W": "minecraft:white_dye",
+    "R": "minecraft:red_dye",
+    "P": "minecraft:redstone",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "cars_3b5alek:barrier"
+  }
+}

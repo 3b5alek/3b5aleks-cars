@@ -54,7 +54,10 @@ public class CarsJeiPlugin implements IModPlugin {
         info(registration, ModItems.LANTERN_POST.get(), "lantern_post");
         info(registration, ModItems.TRAFFIC_LIGHT.get(), "traffic_light");
         info(registration, ModItems.RACE_POST.get(), "race_post");
+        info(registration, ModItems.BARRIER.get(), "barrier");
+        info(registration, ModItems.GARAGE_DOOR.get(), "garage_door");
         info(registration, ModItems.CAR_KEY.get(), "car_key");
+        info(registration, ModItems.part(io.github._3b5alek.cars_3b5alek.garage.CarPartKind.SNOW_WHEEL), "snow_wheel");
         info(registration, ModItems.SIGN_MAKER.get(), "sign_maker");
         info(registration, ModItems.ROAD_SIGN.get(), "road_sign");
     }

@@ -83,6 +83,9 @@ public class CarItem extends Item {
             lines.accept(line(extras(stack).lock().locked() ? "locked" : "keyed"));
         }
         lines.accept(line("wheels." + build.wheels()));
+        if (extras(stack).wear() > 0) {
+            lines.accept(line("tread", CarExtras.tread(extras(stack).wear())));
+        }
         lines.accept(line("engine", build.engine()));
         if (build.gearbox() > 1) {
             lines.accept(line("gearbox", build.gearbox()));

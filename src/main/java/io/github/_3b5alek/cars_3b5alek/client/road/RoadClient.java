@@ -21,6 +21,8 @@ public final class RoadClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.ROAD_SIGN.get(), RoadSignRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BARRIER.get(),
+                io.github._3b5alek.cars_3b5alek.client.gate.BarrierRenderer::new);
     }
 
     @SubscribeEvent

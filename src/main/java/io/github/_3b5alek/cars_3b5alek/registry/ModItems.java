@@ -109,6 +109,14 @@ public final class ModItems {
             ITEMS.registerItem("car_key", io.github._3b5alek.cars_3b5alek.vehicle.CarKeyItem::new,
                     properties -> properties.stacksTo(16));
 
+    /** Money. */
+    public static final DeferredItem<Item> COIN = ITEMS.registerSimpleItem("coin");
+
+    public static final DeferredItem<BlockItem> BARRIER =
+            ITEMS.registerSimpleBlockItem("barrier", ModBlocks.BARRIER);
+    public static final DeferredItem<BlockItem> GARAGE_DOOR =
+            ITEMS.registerSimpleBlockItem("garage_door", ModBlocks.GARAGE_DOOR);
+
     public static final DeferredItem<BlockItem> STREET_LAMP =
             ITEMS.registerSimpleBlockItem("street_lamp", ModBlocks.STREET_LAMP);
     public static final DeferredItem<BlockItem> LANTERN_POST =

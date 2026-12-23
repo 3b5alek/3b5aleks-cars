@@ -63,7 +63,7 @@ public class AssemblyCheck {
         for (CarBody body : CarBody.values()) {
             // A prime step still visits every mix of parts across the bodies, in reasonable time.
             for (int packed = 0; packed < 1 << 16; packed += body.ordinal() < 5 ? 1 : 97) {
-                CarBuild build = CarBuild.unpack(body.ordinal() & 15 | packed << 4 | body.ordinal() >> 4 << 20);
+                CarBuild build = CarBuild.unpack(body.number & 15 | packed << 4 | body.number >> 4 << 20);
                 expect(build.body() == body, "body number of " + body);
                 car.takeApart(build);
                 Assembly again = new Assembly();

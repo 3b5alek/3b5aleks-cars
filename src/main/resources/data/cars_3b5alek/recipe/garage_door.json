@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SGS",
+    "SSS",
+    "SRS"
+  ],
+  "key": {
+    "S": "cars_3b5alek:steel_plate",
+    "G": "minecraft:glass_pane",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "cars_3b5alek:garage_door",
+    "count": 12
+  }
+}
