@@ -26,6 +26,9 @@ public final class CarClient {
     private static final int SETTLE_AFTER = 30;
     /** How far down the settled camera looks, in degrees. */
     private static final float SETTLED_PITCH = 12;
+    /** With a trailer behind, the camera stands past its end and looks over it. */
+    private static final float TOWING_DISTANCE = 16;
+    private static final float TOWING_PITCH = 24;
 
     /** The view the player had before getting in, given back when they get out. */
     private static net.minecraft.client.@org.jspecify.annotations.Nullable CameraType before;
@@ -35,13 +38,13 @@ public final class CarClient {
     private CarClient() {
     }
 
-    /** The camera stands back by the vehicle's size: close behind a bike, further from a long car. */
+    /** The camera stands back by the vehicle's size: close behind a bike, further from a long car or a trailer. */
     @SubscribeEvent
     static void cameraDistance(CalculateDetachedCameraDistanceEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.getVehicle() instanceof CarEntity car) {
             float length = car.getBuild().body().length / 16.0F;
-            event.setDistance(Math.clamp(2.2F + length * 1.0F, 4.0F, 10.0F));
+            event.setDistance(car.trailer() != null ? TOWING_DISTANCE : Math.clamp(2.2F + length, 4.0F, 10.0F));
         }
     }
 
@@ -81,7 +84,8 @@ public final class CarClient {
             float eased = look * 0.88F;
             player.setYRot(car.getYRot() + eased);
             player.setYHeadRot(player.getYRot());
-            player.setXRot(player.getXRot() + (SETTLED_PITCH - player.getXRot()) * 0.1F);
+            float pitch = car.trailer() != null ? TOWING_PITCH : SETTLED_PITCH;
+            player.setXRot(player.getXRot() + (pitch - player.getXRot()) * 0.1F);
             look = eased;
         }
         lastLook = look;
