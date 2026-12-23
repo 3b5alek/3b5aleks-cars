@@ -5,8 +5,8 @@ package io.github._3b5alek.cars_3b5alek.vehicle;
  * the rest are the same for every car. Speeds are blocks per tick.
  */
 final class Driving {
-    static final double BRAKE = 0.040;
-    static final double COAST = 0.006;
+    static final double BRAKE = 0.080;
+    static final double COAST = 0.012;
     static final float TURN_DEGREES = 4.5F;
     /** Below this speed the car turns less, and a standing car cannot turn. */
     static final double FULL_TURN_SPEED = 0.20;

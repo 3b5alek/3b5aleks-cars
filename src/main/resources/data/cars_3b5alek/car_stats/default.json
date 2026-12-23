@@ -1,8 +1,8 @@
 {
-  "road_speed": 0.7,
-  "other_speed": 0.35,
-  "reverse_speed": 0.15,
-  "acceleration": 0.012,
+  "road_speed": 1.4,
+  "other_speed": 0.7,
+  "reverse_speed": 0.3,
+  "acceleration": 0.024,
   "body_acceleration": {
     "roadster": 1.0,
     "hatchback": 0.95,
@@ -73,7 +73,7 @@
     0.7,
     0.55
   ],
-  "spoiler_from_speed": 0.4,
+  "spoiler_from_speed": 0.8,
   "wheels": [
     {
       "road_slide": 0.45,
