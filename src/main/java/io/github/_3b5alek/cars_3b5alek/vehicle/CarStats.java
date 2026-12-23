@@ -109,7 +109,7 @@ public record CarStats(double roadSpeed, double otherSpeed, double reverseSpeed,
      * toughness. The first, second and fourth are shares of the best any parts could give.
      */
     public int[] ratings(CarBuild build) {
-        Tuning car = tune(build);
+        Tuning car = TyreStats.current().on(tune(build), build.wheels(), TyreStats.Surface.CLEAR, 0);
         double bestSpeed = max(engineSpeed) * max(gearboxSpeed)
                 * bodySpeed.values().stream().mapToDouble(d -> d).max().orElse(1);
         double bestPull = acceleration * bodyAcceleration.values().stream().mapToDouble(d -> d).max().orElse(1)

@@ -59,7 +59,9 @@ public class CarMenu extends AbstractContainerMenu {
         }
         this.addStandardInventorySlots(inventory, 8, imageHeight() - 82);
         if (car != null && !car.level().isClientSide()) {
-            CarStats.Tuning tuning = CarStatsLoader.current().tune(car.getBuild());
+            // On a dry road, with the tyres as they are now.
+            CarStats.Tuning tuning = TyreStats.current().on(CarStatsLoader.current().tune(car.getBuild()),
+                    car.getBuild().wheels(), TyreStats.Surface.CLEAR, car.getWear());
             performance.set(2, CarExtras.tread(car.getWear()));
             performance.set(0, (int) Math.round(tuning.roadSpeed() * 20 * 10));
             performance.set(1, (int) Math.round(tuning.roadSpeed() / Math.max(1.0E-4, tuning.acceleration()) / 20 * 10));
