@@ -71,7 +71,7 @@ ALONG_MAX = 8
 # written down here as they are.
 FIRST = [
     # id, name, category, length, driver, maxStorage, axles, plate, row heights
-    ("roadster", "Roadster", "SMALL", 60, (10, 10, 41), 2, (13, 47), (12, 60), (20, 20, 30, 24, 22)),
+    ("roadster", "Roadster", "SMALL", 60, (10, 10, 41), 2, (13, 47), (12, 60), (20, 20, 30, 25, 22)),
     ("hatchback", "Hatchback", "SMALL", 62, (10, 10, 37), 3, (12, 49), (12, 62), (20, 30, 37, 37, 37)),
     ("sedan", "Sedan", "SMALL", 72, (10, 10, 40), 3, (13, 56), (12, 72), (20, 30, 35, 35, 22)),
     ("coupe", "Sports Coupe", "SMALL", 68, (10, 8, 44), 1, (13, 52), (9, 68), (19, 21, 31, 31, 25)),

@@ -84,6 +84,11 @@ public final class CarModels {
         return trailer;
     }
 
+    /** What a paint number (a dye's number + 1, 0 for the factory paint) looks like, for CarShape. */
+    private static int colour(int paint) {
+        return paint <= 0 ? 0 : net.minecraft.world.item.DyeColor.byId(paint - 1).getTextureDiffuseColor();
+    }
+
     /** One wheel on its own, with the point it turns about (grid units) and its size in blocks. */
     record Wheel(CarMesh mesh, float x, float y, float z, float radius) {
     }
@@ -170,7 +175,7 @@ public final class CarModels {
     private static @Nullable Door door(CarBuild build, int group, int paint) {
         try {
             JsonObject file = FILES.computeIfAbsent(build.body(), body -> read(body.id));
-            Map<Integer, Integer> cubes = CarShape.compose(file, build, 1 << group, paint);
+            Map<Integer, Integer> cubes = CarShape.compose(file, build, 1 << group, colour(paint));
             if (cubes.isEmpty()) {
                 return null;
             }
@@ -208,7 +213,7 @@ public final class CarModels {
     private static Map<Integer, Integer> cubes(CarBuild build, int groups, int paint) {
         try {
             JsonObject file = FILES.computeIfAbsent(build.body(), body -> read(body.id));
-            return CarShape.compose(file, build, groups, paint);
+            return CarShape.compose(file, build, groups, colour(paint));
         } catch (RuntimeException e) {
             CarsMod.LOGGER.error("Could not build the model for {}", build, e);
             return Map.of();
@@ -218,7 +223,7 @@ public final class CarModels {
     private static CarMesh make(CarBuild build, int groups, int paint) {
         try {
             JsonObject file = FILES.computeIfAbsent(build.body(), body -> read(body.id));
-            return CarMesh.of(CarShape.compose(file, build, groups, paint));
+            return CarMesh.of(CarShape.compose(file, build, groups, colour(paint)));
         } catch (RuntimeException e) {
             // A broken resource pack must not crash the game; the car is just invisible.
             CarsMod.LOGGER.error("Could not build the model for {}", build, e);

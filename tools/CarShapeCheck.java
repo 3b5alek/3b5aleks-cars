@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Checks that the game builds the same cars as the drawings: run the exporter, build the mod,
+ * Checks that the game builds the same cars as the model files say: run refresh-references.py, build the mod,
  * then run this from the project folder with the compiled classes and Gson on the class path.
  */
 public class CarShapeCheck {
@@ -97,7 +97,8 @@ public class CarShapeCheck {
                 failed++;
             }
             CarMesh mesh = CarMesh.of(cubes);
-            long drawn = area(mesh.solid()) + area(mesh.glass());
+            // Solid faces only: CarMesh smooths the glass into one clear pane on purpose.
+            long drawn = area(mesh.solid());
             if (drawn != visibleFaces(cubes)) {
                 System.out.println("Faces drawn " + drawn + ", faces visible " + visibleFaces(cubes) + ": " + line);
                 failed++;
@@ -139,9 +140,12 @@ public class CarShapeCheck {
             int x = CarShape.x(cube.getKey());
             int y = CarShape.y(cube.getKey());
             int z = CarShape.z(cube.getKey());
+            if (cube.getValue() >>> 24 != 255) {
+                continue;
+            }
             for (int[] d : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
                 Integer next = cubes.get(CarShape.key(x + d[0], y + d[1], z + d[2]));
-                if (next == null || next >>> 24 != 255 && cube.getValue() >>> 24 == 255) {
+                if (next == null || next >>> 24 != 255) {
                     faces++;
                 }
             }

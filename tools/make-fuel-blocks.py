@@ -99,7 +99,41 @@ def textures():
     for i, colour in enumerate(PALETTE):
         paint.paste(colour + (255,), (i % 4 * 4, i // 4 * 4, i % 4 * 4 + 4, i // 4 * 4 + 4))
     paint.save(ASSETS / "textures/block/machine_paint.png")
-    # The bucket icons are vanilla's water bucket with the water recoloured (done once, by hand).
+    for name, colours in BUCKETS.items():
+        bucket(*colours).save(ASSETS / f"textures/item/{name}_bucket.png")
+
+
+# Our own pail: a wire handle, the liquid at the brim, two hoops and a drop on the front.
+BUCKETS = {"oil": ((34, 26, 42), (84, 70, 108)), "fuel": ((222, 160, 30), (255, 222, 110))}
+PAIL = """
+.....kkkkkk.....
+...kk......kk...
+..k..........k..
+.k............k.
+.kkkkkkkkkkkkkk.
+.kfFFffffffFffk.
+.kffffFFfffffFk.
+.kkkkkkkkkkkkkk.
+..khhhhhhhhddk..
+..kwmmmfmmmmdk..
+..kwmmFffmmmdk..
+...khhffffddk...
+...kwmmffmmdk...
+...kwmmmmmmdk...
+....khhhhddk....
+.....kkkkkk.....
+""".split()
+
+
+def bucket(liquid, shine):
+    colours = {"k": (38, 40, 46), "h": (150, 156, 166), "d": (92, 97, 107), "w": (214, 219, 226),
+               "m": (176, 182, 191), "f": liquid, "F": shine}
+    picture = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(PAIL):
+        for x, letter in enumerate(row):
+            if letter != ".":
+                picture.putpixel((x, y), colours[letter] + (255,))
+    return picture
 
 
 FLOWS = {1: ("fuel", (236, 186, 36), (255, 226, 120)), 2: ("oil", (34, 26, 42), (96, 80, 120)),
