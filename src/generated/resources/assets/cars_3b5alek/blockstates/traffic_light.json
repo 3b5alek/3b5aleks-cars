@@ -1,6 +1,14 @@
 {
   "variants": {
+    "cell=0,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_0",
+      "y": 90
+    },
     "cell=0,facing=east,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_0",
+      "y": 90
+    },
+    "cell=0,facing=east,light=off": {
       "model": "cars_3b5alek:block/traffic_light_0",
       "y": 90
     },
@@ -12,7 +20,13 @@
       "model": "cars_3b5alek:block/traffic_light_0",
       "y": 90
     },
+    "cell=0,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_0"
+    },
     "cell=0,facing=north,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_0"
+    },
+    "cell=0,facing=north,light=off": {
       "model": "cars_3b5alek:block/traffic_light_0"
     },
     "cell=0,facing=north,light=red": {
@@ -21,7 +35,15 @@
     "cell=0,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_0"
     },
+    "cell=0,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_0",
+      "y": 180
+    },
     "cell=0,facing=south,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_0",
+      "y": 180
+    },
+    "cell=0,facing=south,light=off": {
       "model": "cars_3b5alek:block/traffic_light_0",
       "y": 180
     },
@@ -33,7 +55,15 @@
       "model": "cars_3b5alek:block/traffic_light_0",
       "y": 180
     },
+    "cell=0,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_0",
+      "y": 270
+    },
     "cell=0,facing=west,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_0",
+      "y": 270
+    },
+    "cell=0,facing=west,light=off": {
       "model": "cars_3b5alek:block/traffic_light_0",
       "y": 270
     },
@@ -45,7 +75,15 @@
       "model": "cars_3b5alek:block/traffic_light_0",
       "y": 270
     },
+    "cell=1,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_1",
+      "y": 90
+    },
     "cell=1,facing=east,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_1",
+      "y": 90
+    },
+    "cell=1,facing=east,light=off": {
       "model": "cars_3b5alek:block/traffic_light_1",
       "y": 90
     },
@@ -57,7 +95,13 @@
       "model": "cars_3b5alek:block/traffic_light_1",
       "y": 90
     },
+    "cell=1,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_1"
+    },
     "cell=1,facing=north,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_1"
+    },
+    "cell=1,facing=north,light=off": {
       "model": "cars_3b5alek:block/traffic_light_1"
     },
     "cell=1,facing=north,light=red": {
@@ -66,7 +110,15 @@
     "cell=1,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_1"
     },
+    "cell=1,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_1",
+      "y": 180
+    },
     "cell=1,facing=south,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_1",
+      "y": 180
+    },
+    "cell=1,facing=south,light=off": {
       "model": "cars_3b5alek:block/traffic_light_1",
       "y": 180
     },
@@ -78,7 +130,15 @@
       "model": "cars_3b5alek:block/traffic_light_1",
       "y": 180
     },
+    "cell=1,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_1",
+      "y": 270
+    },
     "cell=1,facing=west,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_1",
+      "y": 270
+    },
+    "cell=1,facing=west,light=off": {
       "model": "cars_3b5alek:block/traffic_light_1",
       "y": 270
     },
@@ -90,8 +150,16 @@
       "model": "cars_3b5alek:block/traffic_light_1",
       "y": 270
     },
+    "cell=2,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_2_blink",
+      "y": 90
+    },
     "cell=2,facing=east,light=green": {
       "model": "cars_3b5alek:block/traffic_light_2_green",
+      "y": 90
+    },
+    "cell=2,facing=east,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_2_off",
       "y": 90
     },
     "cell=2,facing=east,light=red": {
@@ -102,8 +170,14 @@
       "model": "cars_3b5alek:block/traffic_light_2_yellow",
       "y": 90
     },
+    "cell=2,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_2_blink"
+    },
     "cell=2,facing=north,light=green": {
       "model": "cars_3b5alek:block/traffic_light_2_green"
+    },
+    "cell=2,facing=north,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_2_off"
     },
     "cell=2,facing=north,light=red": {
       "model": "cars_3b5alek:block/traffic_light_2_red"
@@ -111,8 +185,16 @@
     "cell=2,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_2_yellow"
     },
+    "cell=2,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_2_blink",
+      "y": 180
+    },
     "cell=2,facing=south,light=green": {
       "model": "cars_3b5alek:block/traffic_light_2_green",
+      "y": 180
+    },
+    "cell=2,facing=south,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_2_off",
       "y": 180
     },
     "cell=2,facing=south,light=red": {
@@ -123,8 +205,16 @@
       "model": "cars_3b5alek:block/traffic_light_2_yellow",
       "y": 180
     },
+    "cell=2,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_2_blink",
+      "y": 270
+    },
     "cell=2,facing=west,light=green": {
       "model": "cars_3b5alek:block/traffic_light_2_green",
+      "y": 270
+    },
+    "cell=2,facing=west,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_2_off",
       "y": 270
     },
     "cell=2,facing=west,light=red": {
@@ -135,8 +225,16 @@
       "model": "cars_3b5alek:block/traffic_light_2_yellow",
       "y": 270
     },
+    "cell=3,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_3_blink",
+      "y": 90
+    },
     "cell=3,facing=east,light=green": {
       "model": "cars_3b5alek:block/traffic_light_3_green",
+      "y": 90
+    },
+    "cell=3,facing=east,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_3_off",
       "y": 90
     },
     "cell=3,facing=east,light=red": {
@@ -147,8 +245,14 @@
       "model": "cars_3b5alek:block/traffic_light_3_yellow",
       "y": 90
     },
+    "cell=3,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_3_blink"
+    },
     "cell=3,facing=north,light=green": {
       "model": "cars_3b5alek:block/traffic_light_3_green"
+    },
+    "cell=3,facing=north,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_3_off"
     },
     "cell=3,facing=north,light=red": {
       "model": "cars_3b5alek:block/traffic_light_3_red"
@@ -156,8 +260,16 @@
     "cell=3,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_3_yellow"
     },
+    "cell=3,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_3_blink",
+      "y": 180
+    },
     "cell=3,facing=south,light=green": {
       "model": "cars_3b5alek:block/traffic_light_3_green",
+      "y": 180
+    },
+    "cell=3,facing=south,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_3_off",
       "y": 180
     },
     "cell=3,facing=south,light=red": {
@@ -168,8 +280,16 @@
       "model": "cars_3b5alek:block/traffic_light_3_yellow",
       "y": 180
     },
+    "cell=3,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_3_blink",
+      "y": 270
+    },
     "cell=3,facing=west,light=green": {
       "model": "cars_3b5alek:block/traffic_light_3_green",
+      "y": 270
+    },
+    "cell=3,facing=west,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_3_off",
       "y": 270
     },
     "cell=3,facing=west,light=red": {
@@ -180,7 +300,15 @@
       "model": "cars_3b5alek:block/traffic_light_3_yellow",
       "y": 270
     },
+    "cell=4,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_4",
+      "y": 90
+    },
     "cell=4,facing=east,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_4",
+      "y": 90
+    },
+    "cell=4,facing=east,light=off": {
       "model": "cars_3b5alek:block/traffic_light_4",
       "y": 90
     },
@@ -192,7 +320,13 @@
       "model": "cars_3b5alek:block/traffic_light_4",
       "y": 90
     },
+    "cell=4,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_4"
+    },
     "cell=4,facing=north,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_4"
+    },
+    "cell=4,facing=north,light=off": {
       "model": "cars_3b5alek:block/traffic_light_4"
     },
     "cell=4,facing=north,light=red": {
@@ -201,7 +335,15 @@
     "cell=4,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_4"
     },
+    "cell=4,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_4",
+      "y": 180
+    },
     "cell=4,facing=south,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_4",
+      "y": 180
+    },
+    "cell=4,facing=south,light=off": {
       "model": "cars_3b5alek:block/traffic_light_4",
       "y": 180
     },
@@ -213,7 +355,15 @@
       "model": "cars_3b5alek:block/traffic_light_4",
       "y": 180
     },
+    "cell=4,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_4",
+      "y": 270
+    },
     "cell=4,facing=west,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_4",
+      "y": 270
+    },
+    "cell=4,facing=west,light=off": {
       "model": "cars_3b5alek:block/traffic_light_4",
       "y": 270
     },
@@ -225,7 +375,15 @@
       "model": "cars_3b5alek:block/traffic_light_4",
       "y": 270
     },
+    "cell=5,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_5",
+      "y": 90
+    },
     "cell=5,facing=east,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_5",
+      "y": 90
+    },
+    "cell=5,facing=east,light=off": {
       "model": "cars_3b5alek:block/traffic_light_5",
       "y": 90
     },
@@ -237,7 +395,13 @@
       "model": "cars_3b5alek:block/traffic_light_5",
       "y": 90
     },
+    "cell=5,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_5"
+    },
     "cell=5,facing=north,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_5"
+    },
+    "cell=5,facing=north,light=off": {
       "model": "cars_3b5alek:block/traffic_light_5"
     },
     "cell=5,facing=north,light=red": {
@@ -246,7 +410,15 @@
     "cell=5,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_5"
     },
+    "cell=5,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_5",
+      "y": 180
+    },
     "cell=5,facing=south,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_5",
+      "y": 180
+    },
+    "cell=5,facing=south,light=off": {
       "model": "cars_3b5alek:block/traffic_light_5",
       "y": 180
     },
@@ -258,7 +430,15 @@
       "model": "cars_3b5alek:block/traffic_light_5",
       "y": 180
     },
+    "cell=5,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_5",
+      "y": 270
+    },
     "cell=5,facing=west,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_5",
+      "y": 270
+    },
+    "cell=5,facing=west,light=off": {
       "model": "cars_3b5alek:block/traffic_light_5",
       "y": 270
     },
@@ -270,7 +450,15 @@
       "model": "cars_3b5alek:block/traffic_light_5",
       "y": 270
     },
+    "cell=6,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_6",
+      "y": 90
+    },
     "cell=6,facing=east,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_6",
+      "y": 90
+    },
+    "cell=6,facing=east,light=off": {
       "model": "cars_3b5alek:block/traffic_light_6",
       "y": 90
     },
@@ -282,7 +470,13 @@
       "model": "cars_3b5alek:block/traffic_light_6",
       "y": 90
     },
+    "cell=6,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_6"
+    },
     "cell=6,facing=north,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_6"
+    },
+    "cell=6,facing=north,light=off": {
       "model": "cars_3b5alek:block/traffic_light_6"
     },
     "cell=6,facing=north,light=red": {
@@ -291,7 +485,15 @@
     "cell=6,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_6"
     },
+    "cell=6,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_6",
+      "y": 180
+    },
     "cell=6,facing=south,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_6",
+      "y": 180
+    },
+    "cell=6,facing=south,light=off": {
       "model": "cars_3b5alek:block/traffic_light_6",
       "y": 180
     },
@@ -303,7 +505,15 @@
       "model": "cars_3b5alek:block/traffic_light_6",
       "y": 180
     },
+    "cell=6,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_6",
+      "y": 270
+    },
     "cell=6,facing=west,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_6",
+      "y": 270
+    },
+    "cell=6,facing=west,light=off": {
       "model": "cars_3b5alek:block/traffic_light_6",
       "y": 270
     },
@@ -315,7 +525,15 @@
       "model": "cars_3b5alek:block/traffic_light_6",
       "y": 270
     },
+    "cell=7,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_7",
+      "y": 90
+    },
     "cell=7,facing=east,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_7",
+      "y": 90
+    },
+    "cell=7,facing=east,light=off": {
       "model": "cars_3b5alek:block/traffic_light_7",
       "y": 90
     },
@@ -327,7 +545,13 @@
       "model": "cars_3b5alek:block/traffic_light_7",
       "y": 90
     },
+    "cell=7,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_7"
+    },
     "cell=7,facing=north,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_7"
+    },
+    "cell=7,facing=north,light=off": {
       "model": "cars_3b5alek:block/traffic_light_7"
     },
     "cell=7,facing=north,light=red": {
@@ -336,7 +560,15 @@
     "cell=7,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_7"
     },
+    "cell=7,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_7",
+      "y": 180
+    },
     "cell=7,facing=south,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_7",
+      "y": 180
+    },
+    "cell=7,facing=south,light=off": {
       "model": "cars_3b5alek:block/traffic_light_7",
       "y": 180
     },
@@ -348,7 +580,15 @@
       "model": "cars_3b5alek:block/traffic_light_7",
       "y": 180
     },
+    "cell=7,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_7",
+      "y": 270
+    },
     "cell=7,facing=west,light=green": {
+      "model": "cars_3b5alek:block/traffic_light_7",
+      "y": 270
+    },
+    "cell=7,facing=west,light=off": {
       "model": "cars_3b5alek:block/traffic_light_7",
       "y": 270
     },
@@ -360,8 +600,16 @@
       "model": "cars_3b5alek:block/traffic_light_7",
       "y": 270
     },
+    "cell=8,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_8_blink",
+      "y": 90
+    },
     "cell=8,facing=east,light=green": {
       "model": "cars_3b5alek:block/traffic_light_8_green",
+      "y": 90
+    },
+    "cell=8,facing=east,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_8_off",
       "y": 90
     },
     "cell=8,facing=east,light=red": {
@@ -372,8 +620,14 @@
       "model": "cars_3b5alek:block/traffic_light_8_yellow",
       "y": 90
     },
+    "cell=8,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_8_blink"
+    },
     "cell=8,facing=north,light=green": {
       "model": "cars_3b5alek:block/traffic_light_8_green"
+    },
+    "cell=8,facing=north,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_8_off"
     },
     "cell=8,facing=north,light=red": {
       "model": "cars_3b5alek:block/traffic_light_8_red"
@@ -381,8 +635,16 @@
     "cell=8,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_8_yellow"
     },
+    "cell=8,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_8_blink",
+      "y": 180
+    },
     "cell=8,facing=south,light=green": {
       "model": "cars_3b5alek:block/traffic_light_8_green",
+      "y": 180
+    },
+    "cell=8,facing=south,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_8_off",
       "y": 180
     },
     "cell=8,facing=south,light=red": {
@@ -393,8 +655,16 @@
       "model": "cars_3b5alek:block/traffic_light_8_yellow",
       "y": 180
     },
+    "cell=8,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_8_blink",
+      "y": 270
+    },
     "cell=8,facing=west,light=green": {
       "model": "cars_3b5alek:block/traffic_light_8_green",
+      "y": 270
+    },
+    "cell=8,facing=west,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_8_off",
       "y": 270
     },
     "cell=8,facing=west,light=red": {
@@ -405,8 +675,16 @@
       "model": "cars_3b5alek:block/traffic_light_8_yellow",
       "y": 270
     },
+    "cell=9,facing=east,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_9_blink",
+      "y": 90
+    },
     "cell=9,facing=east,light=green": {
       "model": "cars_3b5alek:block/traffic_light_9_green",
+      "y": 90
+    },
+    "cell=9,facing=east,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_9_off",
       "y": 90
     },
     "cell=9,facing=east,light=red": {
@@ -417,8 +695,14 @@
       "model": "cars_3b5alek:block/traffic_light_9_yellow",
       "y": 90
     },
+    "cell=9,facing=north,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_9_blink"
+    },
     "cell=9,facing=north,light=green": {
       "model": "cars_3b5alek:block/traffic_light_9_green"
+    },
+    "cell=9,facing=north,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_9_off"
     },
     "cell=9,facing=north,light=red": {
       "model": "cars_3b5alek:block/traffic_light_9_red"
@@ -426,8 +710,16 @@
     "cell=9,facing=north,light=yellow": {
       "model": "cars_3b5alek:block/traffic_light_9_yellow"
     },
+    "cell=9,facing=south,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_9_blink",
+      "y": 180
+    },
     "cell=9,facing=south,light=green": {
       "model": "cars_3b5alek:block/traffic_light_9_green",
+      "y": 180
+    },
+    "cell=9,facing=south,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_9_off",
       "y": 180
     },
     "cell=9,facing=south,light=red": {
@@ -438,8 +730,16 @@
       "model": "cars_3b5alek:block/traffic_light_9_yellow",
       "y": 180
     },
+    "cell=9,facing=west,light=blink": {
+      "model": "cars_3b5alek:block/traffic_light_9_blink",
+      "y": 270
+    },
     "cell=9,facing=west,light=green": {
       "model": "cars_3b5alek:block/traffic_light_9_green",
+      "y": 270
+    },
+    "cell=9,facing=west,light=off": {
+      "model": "cars_3b5alek:block/traffic_light_9_off",
       "y": 270
     },
     "cell=9,facing=west,light=red": {

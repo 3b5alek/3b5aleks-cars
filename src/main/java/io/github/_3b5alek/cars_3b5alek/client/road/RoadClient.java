@@ -21,8 +21,15 @@ public final class RoadClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.ROAD_SIGN.get(), RoadSignRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TRAFFIC_LIGHT.get(), TrafficLightRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BARRIER.get(),
                 io.github._3b5alek.cars_3b5alek.client.gate.BarrierRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void registerCrossing(net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent event) {
+        event.register(io.github._3b5alek.cars_3b5alek.road.OpenCrossingPayload.TYPE, (payload, context) ->
+                net.minecraft.client.Minecraft.getInstance().gui.setScreen(new CrossingScreen(payload.light())));
     }
 
     @SubscribeEvent

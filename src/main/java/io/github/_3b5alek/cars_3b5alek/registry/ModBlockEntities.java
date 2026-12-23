@@ -50,6 +50,10 @@ public final class ModBlockEntities {
                     () -> new BlockEntityType<>(RoadSignBlockEntity::new, ModBlocks.ROAD_SIGN.get()));
 
     public static final DeferredHolder<BlockEntityType<?>,
+            BlockEntityType<io.github._3b5alek.cars_3b5alek.road.TrafficLightBlockEntity>> TRAFFIC_LIGHT =
+            BLOCK_ENTITIES.register("traffic_light", () -> new BlockEntityType<>(
+                    io.github._3b5alek.cars_3b5alek.road.TrafficLightBlockEntity::new, ModBlocks.TRAFFIC_LIGHT.get()));
+    public static final DeferredHolder<BlockEntityType<?>,
             BlockEntityType<io.github._3b5alek.cars_3b5alek.gate.BarrierBlockEntity>> BARRIER =
             BLOCK_ENTITIES.register("barrier", () -> new BlockEntityType<>(
                     io.github._3b5alek.cars_3b5alek.gate.BarrierBlockEntity::new, ModBlocks.BARRIER.get()));

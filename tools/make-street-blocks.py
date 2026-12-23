@@ -135,6 +135,8 @@ def lamps():
 # ---- traffic light and race posts: the same boxes, on a palette of their own ----------------------
 HOUSING, POLE, FOOT, UNLIT_RED, UNLIT_YELLOW, UNLIT_GREEN = 0, 1, 2, 3, 4, 5
 LIT = {"red": 6, "yellow": 7, "green": 8}
+# Every way the light can look: one lamp lit, yellow blinking (a moving texture), or all dark.
+TRAFFIC_LOOKS = ("red", "yellow", "green", "blink", "off")
 UNLIT = {"red": UNLIT_RED, "yellow": UNLIT_YELLOW, "green": UNLIT_GREEN}
 FLAG_WHITE, FLAG_BLACK, FLAG_BLUE, BOX = 9, 10, 11, 12
 GATE_YELLOW, DOOR_LINE, DOOR_GLASS = 13, 14, 15
@@ -147,14 +149,20 @@ TRAFFIC_CELLS = [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 5), (2, 5),
 TRAFFIC_LAMPS = (2, 3, 8, 9)
 
 
+# The box that shows the seconds left, beside the lamps over the lane; TrafficLightRenderer writes on it.
+COUNTER = (HOUSING, 6.5, 75, 60, 3, 14, 15)
+COUNTER_CELL = 8
+
+
 def light_head(y, f, x0, x1, on):
     """Three lamps one above the other, looking both ways along the road (towards low and high x)."""
     boxes, glows = [(HOUSING, x0, y, f, x1 - x0, 22, 8)], set()
     for i, name in enumerate(("green", "yellow", "red")):
         for lens, hood in ((x0 - 1, x0 - 3), (x1, x1)):
-            lamp = (LIT[name] if name == on else UNLIT[name], lens, y + 2 + i * 7, f + 2, 1, 4, 4)
+            lit = name == on or on == "blink" and name == "yellow"
+            lamp = (LIT[name] if lit else UNLIT[name], lens, y + 2 + i * 7, f + 2, 1, 4, 4)
             boxes += [lamp, (HOUSING, hood, y + 6 + i * 7, f + 1, 3, 1, 6)]
-            if name == on:
+            if lit:
                 glows.add(lamp)
     return boxes, glows
 
@@ -167,14 +175,28 @@ def traffic(on):
 
 
 def traffic_light():
-    drawn = {on: traffic(on) for on in LIT}
+    drawn = {on: traffic(on) for on in TRAFFIC_LOOKS}
     for i, cell in enumerate(TRAFFIC_CELLS):
         for on, (boxes, glows) in drawn.items():
             if i in TRAFFIC_LAMPS:
-                write(ASSETS / f"models/block/traffic_light_{i}_{on}.json", model(cell_model(boxes, glows, cell), paint="street_paint"))
+                elements = cell_model(boxes, glows, cell)
+                if on == "blink":
+                    for lamp in elements:
+                        if lamp.get("light_emission"):
+                            for face in lamp["faces"].values():
+                                face.update(texture="#blink", uv=[0, 0, 16, 16])
+                if i == COUNTER_CELL:
+                    # It sticks out past the end of the arm, where the light has no block of its own.
+                    c, x, y, f, w, h, d = COUNTER
+                    up, forward = cell[1] * 16, cell[0] * 16
+                    elements.append(element(c, x, y - up, 16 - (f + d - forward), x + w, y + h - up, 16 - (f - forward)))
+                made = model(elements, paint="street_paint")
+                if on == "blink":
+                    made["textures"]["blink"] = MOD + "block/street_blink"
+                write(ASSETS / f"models/block/traffic_light_{i}_{on}.json", made)
         if i not in TRAFFIC_LAMPS:
             write(ASSETS / f"models/block/traffic_light_{i}.json", model(cell_model(*drawn["red"], cell), paint="street_paint"))
-    write(ASSETS / "models/block/traffic_light_item.json", model(item_model(drawn["green"][0]), ITEM_DISPLAY, "street_paint"))
+    write(ASSETS / "models/block/traffic_light_item.json", model(item_model(drawn["green"][0] + [COUNTER]), ITEM_DISPLAY, "street_paint"))
 
 
 def flag_post(checkpoint):
@@ -273,6 +295,11 @@ def street_paint():
     for i, colour in enumerate(STREET_PAINT):
         img.paste((*colour, 255), (i % 4 * 4, i // 4 * 4, i % 4 * 4 + 4, i // 4 * 4 + 4))
     img.save(ASSETS / "textures/block/street_paint.png")
+    # The yellow lamp, half a second on and half a second off.
+    blink = Image.new("RGB", (16, 32), STREET_PAINT[LIT["yellow"]])
+    blink.paste(STREET_PAINT[UNLIT["yellow"]], (0, 16, 16, 32))
+    blink.save(ASSETS / "textures/block/street_blink.png")
+    write(ASSETS / "textures/block/street_blink.png.mcmeta", {"animation": {"frametime": 10}})
 
 
 KEY = ({"k": (36, 38, 44), "d": (20, 21, 25), "r": (200, 44, 40), "s": (190, 196, 206), "g": (128, 134, 146),
