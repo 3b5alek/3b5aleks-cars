@@ -1,6 +1,7 @@
 """
-Every vehicle after the first five, in the order the game numbers them: only ever add at the end,
-or cars already in a world turn into other vehicles.
+Every vehicle after the first five, in the order the game numbers them (NUMBERS): only ever add at the
+end, and put the number of one that is taken out in RETIRED, or cars already in a world turn into
+other vehicles. RetiredVehicle.java says what the retired ones become.
 
 Read by export-vehicles.py (models, icons, CarBody.java, stats) and make-car-recipes.py.
 
@@ -16,7 +17,6 @@ VEHICLES = [
     ("dirt_bike", "Dirt Bike", "others", MOTORBIKE, 0.95, 1.45, 0.50, 0, 1),
     ("touring_bike", "Touring Bike", "others", MOTORBIKE, 1.06, 1.10, 0.60, 1, 1),
     ("quad", "Quad Bike", "others", MOTORBIKE, 0.85, 1.20, 0.55, 1, 1),
-    ("electric_bike", "Electric Bike", "others", MOTORBIKE, 1.00, 1.55, 0.25, 0, 1),
 
     ("city_mini", "City Mini", "road", SMALL, 0.85, 1.05, 0.70, 1, 1),
     ("hot_hatch", "Hot Hatch", "road", SMALL, 1.07, 1.20, 0.95, 2, 1),
@@ -32,7 +32,6 @@ VEHICLES = [
     ("rally", "Rally Car", "road", FAST, 1.12, 1.40, 1.15, 1, 1),
     ("drag", "Drag Car", "road", FAST, 1.27, 1.80, 1.90, 0, 1),
     ("formula", "Formula Car", "road", FAST, 1.30, 1.70, 1.40, 0, 1),
-    ("electric_sports", "Electric Sports Car", "road", FAST, 1.18, 1.60, 0.40, 2, 1),
 
     ("compact_suv", "Compact SUV", "road", OFFROAD, 0.98, 0.95, 1.05, 3, 1),
     ("large_suv", "Large SUV", "road", OFFROAD, 0.98, 0.85, 1.30, 3, 2),
@@ -47,3 +46,9 @@ VEHICLES = [
     ("semi_tractor", "Semi Tractor", "big", TRUCK, 0.85, 0.55, 1.70, 0, 1),
 ]
 # The tank trailer is its own entity (TankTrailerEntity), not a vehicle here; the box trailer still waits.
+
+# Numbers of vehicles that are gone (the two electric ones); worlds may still hold them.
+RETIRED = {11, 24}
+FIRST_FIVE = ("roadster", "hatchback", "sedan", "coupe", "classic")
+NUMBERS = dict(zip([*FIRST_FIVE, *(v[0] for v in VEHICLES)],
+                   (n for n in range(256) if n not in RETIRED)))

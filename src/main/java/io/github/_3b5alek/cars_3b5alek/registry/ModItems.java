@@ -9,6 +9,7 @@ import io.github._3b5alek.cars_3b5alek.garage.CarPartKind;
 import io.github._3b5alek.cars_3b5alek.road.PaintRollerItem;
 import io.github._3b5alek.cars_3b5alek.road.RoadToolItem;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
+import io.github._3b5alek.cars_3b5alek.vehicle.RetiredVehicle;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -145,6 +146,16 @@ public final class ModItems {
         for (CarPartKind kind : CarPartKind.values()) {
             BROKEN.put(kind, ITEMS.registerItem("broken_" + kind.id(),
                     properties -> new BrokenPartItem(kind, properties), properties -> properties.stacksTo(16)));
+        }
+    }
+
+    static {
+        // Frames of vehicles that are gone turn into those of their replacements.
+        for (RetiredVehicle retired : RetiredVehicle.values()) {
+            for (String frame : List.of("frame_", "broken_frame_")) {
+                ITEMS.addAlias(Identifier.fromNamespaceAndPath(CarsMod.MODID, frame + retired.id),
+                        Identifier.fromNamespaceAndPath(CarsMod.MODID, frame + retired.replacement.id));
+            }
         }
     }
 

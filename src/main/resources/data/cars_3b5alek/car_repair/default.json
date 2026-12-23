@@ -44,10 +44,6 @@
       "item": "minecraft:iron_ingot",
       "count": 2
     },
-    "frame_electric_bike": {
-      "item": "minecraft:iron_ingot",
-      "count": 2
-    },
     "frame_city_mini": {
       "item": "minecraft:iron_ingot",
       "count": 3
@@ -93,10 +89,6 @@
       "count": 3
     },
     "frame_formula": {
-      "item": "minecraft:iron_ingot",
-      "count": 3
-    },
-    "frame_electric_sports": {
       "item": "minecraft:iron_ingot",
       "count": 3
     },

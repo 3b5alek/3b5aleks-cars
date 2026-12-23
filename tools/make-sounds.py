@@ -60,15 +60,6 @@ def engine(fire_rate, seconds, resonances, hiss, jitter, cutoff):
     return lowpass(out, cutoff)
 
 
-def hum(seconds):
-    """An electric motor: a clean whine with a little high note and a soft hiss."""
-    n = int(RATE * seconds)
-    t = np.arange(n) / RATE
-    tone = (np.sin(2 * np.pi * 180 * t) + 0.5 * np.sin(2 * np.pi * 360 * t) + 0.18 * np.sin(2 * np.pi * 1440 * t)
-            + 0.06 * np.sin(2 * np.pi * 2880 * t))
-    return tone * (1 + 0.08 * np.sin(2 * np.pi * 6 * t)) + 0.12 * periodic_noise(n, 400, 3000)
-
-
 def envelope(n, attack, release):
     env = np.ones(n)
     a, r = int(RATE * attack), int(RATE * release)
@@ -126,7 +117,6 @@ SOUNDS = {
                                                0.22, 0.20, 1000)),
     "car/engine_small": (None, lambda: engine(55, 2.0, [(140, 1.0, 0.008), (320, 0.6, 0.005), (900, 0.3, 0.002)],
                                               0.16, 0.15, 2400)),
-    "car/engine_electric": (None, lambda: hum(1.0)),
     "car/horn": ("horn", lambda: horn([415, 523], 0.55, 1.6)),
     "car/horn_truck": ("horn", lambda: horn([147, 185, 220], 0.95, 1.2)),
     "car/horn_bike": ("horn", lambda: horn([659], 0.35, 1.4)),

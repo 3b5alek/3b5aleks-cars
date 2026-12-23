@@ -19,8 +19,31 @@ import java.util.stream.Collectors;
  * then run this from the project folder with the compiled classes and Gson on the class path.
  */
 public class CarShapeCheck {
+    /** What worlds have saved as 0, 1, 2 and so on. Only ever add to it; 11 and 24 were the electric ones. */
+    private static final String SAVED = """
+            roadster hatchback sedan coupe classic scooter street_bike sport_bike
+            dirt_bike touring_bike quad street_bike city_mini hot_hatch estate taxi
+            police muscle grand_tourer supercar hypercar rally drag formula
+            grand_tourer compact_suv large_suv jeep pickup double_cab buggy monster
+            safari semi_tractor
+            """;
+
     public static void main(String[] args) throws Exception {
         int failed = 0;
+        String[] saved = SAVED.trim().split("\\s+");
+        for (int number = 0; number < saved.length; number++) {
+            CarBody body = CarBuild.unpack(number & 15 | (number >> 4) << 20).body();
+            if (!body.id.equals(saved[number])) {
+                System.out.println("Saved vehicle " + number + " would become " + body + ", not " + saved[number]);
+                failed++;
+            }
+        }
+        for (CarBody body : CarBody.values()) {
+            if (body.number >= saved.length || CarBody.byNumber(body.number) != body) {
+                System.out.println(body + " needs its number " + body.number + " in the list of saved ones");
+                failed++;
+            }
+        }
         // The first five cars have more sample builds, written by export-car-models.py.
         List<String> lines = new java.util.ArrayList<>(Files.readAllLines(Path.of("tools/car-model-reference.txt")));
         lines.addAll(Files.readAllLines(Path.of("tools/vehicle-model-reference.txt")));

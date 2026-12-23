@@ -14,11 +14,6 @@
       "cars_3b5alek:car/engine_small"
     ]
   },
-  "engine_electric": {
-    "sounds": [
-      "cars_3b5alek:car/engine_electric"
-    ]
-  },
   "horn": {
     "sounds": [
       "cars_3b5alek:car/horn"

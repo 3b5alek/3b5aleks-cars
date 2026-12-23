@@ -43,17 +43,16 @@ public record CarBuild(CarBody body, int wheels, int engine, int turbo, int spoi
     }
 
     public static CarBuild unpack(int packed) {
-        CarBody[] bodies = CarBody.values();
         // Bits 0 to 3 hold the body's number as they did with five bodies; bits 20 to 23 the rest of it.
         int body = packed & 15 | (packed >> 20 & 15) << 4;
-        return new CarBuild(bodies[body < bodies.length ? body : 0], packed >> 4 & 3, (packed >> 6 & 3) + 1,
+        return new CarBuild(CarBody.byNumber(body), packed >> 4 & 3, (packed >> 6 & 3) + 1,
                 packed >> 8 & 3, packed >> 10 & 3, packed >> 12 & 3, packed >> 14 & 3,
                 (packed >> 16 & 3) + 1, (packed >> 18 & 3) + 1);
     }
 
     public int pack() {
-        return body.ordinal() & 15 | (body.ordinal() >> 4) << 20 | wheels << 4 | (engine - 1) << 6 | turbo << 8 | spoiler << 10 | panels << 12
-                | storage << 14 | (gearbox - 1) << 16 | (tank - 1) << 18;
+        return body.number & 15 | (body.number >> 4) << 20 | wheels << 4 | (engine - 1) << 6 | turbo << 8 | spoiler << 10
+                | panels << 12 | storage << 14 | (gearbox - 1) << 16 | (tank - 1) << 18;
     }
 
     public int lift() {

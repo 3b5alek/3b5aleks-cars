@@ -76,12 +76,11 @@ FRAME_METAL = {"MOTORBIKE": [(3, IRON)], "SMALL": [(6, IRON)], "FAST": [(6, IRON
 SIGNATURE = {
     "scooter": ("cyan", "stick"), "street_bike": ("red", "stick"), "sport_bike": ("blue", "feather"),
     "dirt_bike": ("lime", "dried_kelp"), "touring_bike": ("purple", "chest"),
-    "quad": ("orange", "slime_ball"), "electric_bike": ("white", "redstone_block"),
+    "quad": ("orange", "slime_ball"),
     "city_mini": ("cyan", "button"), "hot_hatch": ("red", "blaze_powder"), "estate": ("green", "chest"),
     "taxi": ("yellow", "clock"), "police": ("blue", "redstone_lamp"),
     "muscle": ("orange", "blaze_rod"), "grand_tourer": ("gray", "leather"), "supercar": ("lime", "diamond"),
     "rally": ("blue", "slime_ball"), "drag": ("red", "firework_rocket"), "formula": ("red", "feather"),
-    "electric_sports": ("white", "redstone_block"),
     "compact_suv": ("green", "compass"), "large_suv": ("black", "chest"), "jeep": ("green", "lead"),
     "pickup": ("red", "barrel"), "double_cab": ("light_blue", "barrel"), "buggy": ("orange", "iron_bars"),
     "monster": ("purple", "slime_block"), "safari": ("brown", "spyglass"),

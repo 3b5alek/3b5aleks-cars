@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.append(str(ROOT / "design/drafts/v2"))
 import kit  # noqa: E402
 from vox import Model, shade  # noqa: E402
-from vehicles import VEHICLES, MOTORBIKE  # noqa: E402
+from vehicles import VEHICLES, MOTORBIKE, NUMBERS  # noqa: E402
 
 ASSETS = ROOT / "src/main/resources/assets/cars_3b5alek"
 DATA = ROOT / "src/main/resources/data/cars_3b5alek"
@@ -565,9 +565,9 @@ BODY_JAVA = '''package io.github._3b5alek.cars_3b5alek.vehicle;
  * Every body and the numbers the server needs about it. The shapes themselves are in
  * assets/cars_3b5alek/car_models, which a dedicated server does not read.
  *
- * <p>Written by tools/export-vehicles.py; change that, not this. The order is saved in worlds, so
- * new vehicles only ever go at the end. tools/CarShapeCheck.java fails if the numbers stop
- * matching the drawings.
+ * <p>Written by tools/export-vehicles.py; change that, not this. Each body's number is saved in
+ * worlds: it never changes and is never used again ({@link RetiredVehicle}). tools/CarShapeCheck.java
+ * fails if the figures stop matching the drawings.
  *
  * <p>Positions are in sixteenths of a block on the drawing grid: x from the driver's left, y from
  * the ground (with basic wheels), z from the nose.
@@ -575,6 +575,8 @@ BODY_JAVA = '''package io.github._3b5alek.cars_3b5alek.vehicle;
 public enum CarBody {
 %s;
 
+    /** What worlds save for this body. */
+    public final int number;
     public final String id;
     /** The English name. */
     public final String title;
@@ -600,9 +602,10 @@ public enum CarBody {
     /** The height of each solid box along the car, nose first, with basic wheels. */
     private final int[] rowHeights;
 
-    CarBody(String id, String title, CarCategory category, int length, int centreX, int width, int lift, int wheels,
-            int maxStorage, int rowsPerLevel, int frontAxleZ, int rearAxleZ, int plateY, int plateZ,
+    CarBody(int number, String id, String title, CarCategory category, int length, int centreX, int width, int lift,
+            int wheels, int maxStorage, int rowsPerLevel, int frontAxleZ, int rearAxleZ, int plateY, int plateZ,
             int[][] seats, int[] rowHeights) {
+        this.number = number;
         this.id = id;
         this.title = title;
         this.category = category;
@@ -619,6 +622,21 @@ public enum CarBody {
         this.plateZ = plateZ;
         this.seats = seats;
         this.rowHeights = rowHeights;
+    }
+
+    /** The body a world saved as {@code number}; a retired one becomes its replacement, a wrong one a roadster. */
+    public static CarBody byNumber(int number) {
+        for (CarBody body : values()) {
+            if (body.number == number) {
+                return body;
+            }
+        }
+        for (RetiredVehicle retired : RetiredVehicle.values()) {
+            if (retired.number == number) {
+                return retired.replacement;
+            }
+        }
+        return ROADSTER;
     }
 
     public int seatCount() {
@@ -654,7 +672,7 @@ public enum CarBody {
 
 def java_entry(ident, name, category, length, cx, width, lift, wheels, storage, rows, axles, plate, seats, heights):
     seat_text = ", ".join("{%d, %d, %d}" % tuple(s) for s in seats)
-    return (f'    {ident.upper()}("{ident}", "{name}", CarCategory.{category},\n'
+    return (f'    {ident.upper()}({NUMBERS[ident]}, "{ident}", "{name}", CarCategory.{category},\n'
             f'            {length}, {cx}, {width}, {lift}, {wheels}, {storage}, {rows}, {axles[0]}, {axles[1]}, '
             f'{plate[0]}, {plate[1]},\n'
             f'            new int[][] {{{seat_text}}},\n'
@@ -704,7 +722,7 @@ def redo(names):
         along, heights = footprint(v, compose(v, plain, found, 0, 1, 0, 0, 0, 0))
         entry = java_entry(ident, name, category, v.length, v.cx, v.box_width, v.lift, 2 if v.bike else 4,
                            max_storage, rows, (v.axles[0], v.axles[-1]), v.plate, v.seats, heights)
-        java, n = re.subn(rf'    {ident.upper()}\("{ident}".*?new int\[\] \{{[\d, ]*\}}\)', lambda m: entry, java,
+        java, n = re.subn(rf'    {ident.upper()}\(\d+, "{ident}".*?new int\[\] \{{[\d, ]*\}}\)', lambda m: entry, java,
                           flags=re.S)
         assert n == 1, ident
         print(ident, "done", flush=True)

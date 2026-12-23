@@ -6,6 +6,7 @@ import io.github._3b5alek.cars_3b5alek.registry.ModItems;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBody;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarExtras;
+import io.github._3b5alek.cars_3b5alek.vehicle.RetiredVehicle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -106,7 +107,7 @@ public class GarageBlockEntity extends BlockEntity {
         assembly.clear();
         for (String id : input.listOrEmpty("Parts", Codec.STRING)) {
             for (CarPartKind part : CarPartKind.values()) {
-                if (part.id().equals(id)) {
+                if (part.id().equals(RetiredVehicle.renamed(id))) {
                     assembly.put(part);
                 }
             }

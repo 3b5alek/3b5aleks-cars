@@ -12,13 +12,12 @@ import net.minecraft.util.Mth;
 
 /**
  * The engine of one car: silent when nobody is in it, a low idle when standing, higher and louder
- * the faster it goes. Fuel engines also drop a little at each gear change; electric ones just rise.
+ * the faster it goes. It also drops a little at each gear change.
  * Each kind of vehicle has its own sound (see ModSounds.engine).
  */
 class CarEngineSound extends AbstractTickableSoundInstance {
     private final CarEntity car;
     private final Holder<SoundEvent> sound;
-    private final boolean electric;
     /** Blocks a tick at which the sound is highest: about the best supercar's top speed. */
     private static final float TOP = 3.0F;
     /** How much speed each gear covers before the next. */
@@ -31,7 +30,6 @@ class CarEngineSound extends AbstractTickableSoundInstance {
     private CarEngineSound(CarEntity car, Holder<SoundEvent> sound) {
         super(sound.value(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.sound = sound;
-        this.electric = sound.equals(ModSounds.ENGINE_ELECTRIC);
         this.car = car;
         this.looping = true;
         this.delay = 0;
@@ -77,14 +75,9 @@ class CarEngineSound extends AbstractTickableSoundInstance {
         boolean running = this.car.getDriver() != null && this.car.level().tickRateManager().runsNormally();
         float wanted = running ? 0.22F + speed / TOP * 0.6F : 0.0F;
         float high = (float) Math.sqrt(speed / TOP);
-        float pitch;
-        if (this.electric) {
-            pitch = 0.55F + 1.35F * high;
-        } else {
-            // Within each gear the note climbs, then falls back a little as the next gear takes over.
-            float inGear = speed < GEAR * 4 ? speed % GEAR / GEAR : 1.0F;
-            pitch = 0.6F + 1.05F * high + 0.25F * inGear;
-        }
+        // Within each gear the note climbs, then falls back a little as the next gear takes over.
+        float inGear = speed < GEAR * 4 ? speed % GEAR / GEAR : 1.0F;
+        float pitch = 0.6F + 1.05F * high + 0.25F * inGear;
         this.volume = Mth.lerp(0.25F, this.volume, wanted);
         this.pitch = Mth.clamp(Mth.lerp(0.3F, this.pitch, pitch), 0.5F, 2.0F);
     }

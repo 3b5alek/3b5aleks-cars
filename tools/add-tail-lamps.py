@@ -17,7 +17,6 @@ RED = (255 << 24) | (196 << 16) | (32 << 8) | 28
 # wheel, spoiler or other part of any build hides it.
 LAMPS = {
     "street_bike": [(5, 15, 41, 4, 2, 1)],
-    "electric_bike": [(5, 15, 41, 4, 2, 1)],
     "buggy": [(5, 27, 44, 2, 2, 2), (29, 27, 44, 2, 2, 2)],
     "formula": [(4, 16, 68, 1, 3, 1), (31, 16, 68, 1, 3, 1), (16, 8, 67, 4, 2, 1)],
 }

@@ -3,7 +3,9 @@ package io.github._3b5alek.cars_3b5alek.client.vehicle;
 import io.github._3b5alek.cars_3b5alek.CarsMod;
 import io.github._3b5alek.cars_3b5alek.registry.ModEntities;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarEntity;
+import io.github._3b5alek.cars_3b5alek.vehicle.RetiredVehicle;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import io.github._3b5alek.cars_3b5alek.registry.ModMenus;
 import io.github._3b5alek.cars_3b5alek.vehicle.OpenCarScreenPayload;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -125,6 +127,21 @@ public final class CarClient {
     static void engineSound(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() && event.getEntity() instanceof CarEntity car) {
             Minecraft.getInstance().getSoundManager().play(new CarEngineSound(car));
+        }
+    }
+
+    /** Car items remember their picture's name, so those of retired vehicles need one under the old name. */
+    @SubscribeEvent
+    static void retiredPictures(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
+        var pictures = event.getBakingResult().itemStackModels();
+        for (RetiredVehicle retired : RetiredVehicle.values()) {
+            for (String set : new String[] {"", "_speed", "_offroad"}) {
+                String old = "car_" + retired.id + set;
+                var now = pictures.get(Identifier.fromNamespaceAndPath(CarsMod.MODID, RetiredVehicle.renamed(old)));
+                if (now != null) {
+                    pictures.put(Identifier.fromNamespaceAndPath(CarsMod.MODID, old), now);
+                }
+            }
         }
     }
 

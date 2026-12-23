@@ -17,7 +17,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE = sound("engine");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_SMALL = sound("engine_small");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_DIESEL = sound("engine_diesel");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_ELECTRIC = sound("engine_electric");
     public static final DeferredHolder<SoundEvent, SoundEvent> HORN = sound("horn");
     public static final DeferredHolder<SoundEvent, SoundEvent> HORN_BIKE = sound("horn_bike");
     public static final DeferredHolder<SoundEvent, SoundEvent> HORN_TRUCK = sound("horn_truck");
@@ -32,19 +31,12 @@ public final class ModSounds {
                 Identifier.fromNamespaceAndPath(CarsMod.MODID, name)));
     }
 
-    private static boolean electric(CarBody body) {
-        return body.id.startsWith("electric");
-    }
-
     private static boolean big(CarBody body) {
         return body.category == CarCategory.TRUCK || body == CarBody.MONSTER;
     }
 
-    /** The engine a body sounds like: a motorbike's, a big diesel, an electric hum or an ordinary car's. */
+    /** The engine a body sounds like: a motorbike's, a big diesel or an ordinary car's. */
     public static Holder<SoundEvent> engine(CarBody body) {
-        if (electric(body)) {
-            return ENGINE_ELECTRIC;
-        }
         return big(body) ? ENGINE_DIESEL : body.category == CarCategory.MOTORBIKE ? ENGINE_SMALL : ENGINE;
     }
 

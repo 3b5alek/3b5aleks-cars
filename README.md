@@ -1,6 +1,6 @@
 # 3b5alek's Cars
 
-A transport mod for NeoForge (Minecraft 26.3): 34 vehicles built from parts, roads, and a fuel industry to run them.
+A transport mod for NeoForge (Minecraft 26.3): 32 vehicles built from parts, roads, and a fuel industry to run them.
 
 - **Vehicles:** scooters, bikes, city cars, SUVs, off-roaders, supercars, a police car and a semi tractor with a tank trailer. Better engines, gearboxes, turbos, spoilers and light panels change how each one drives.
 - **Garage Workbench:** put a frame and parts in, and the car is assembled on the floor beside it. Drive a car back in to swap its parts.
