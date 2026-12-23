@@ -92,6 +92,10 @@ public final class HighwayFeature implements Feature {
                     int z = (chunkZ + dz << 4) + (n >> 4);
                     int y = Math.floorDiv(column.quarters() - 1, 4);
                     int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                    if (column.station()) {
+                        station(level, pos, x, y, z, top, column);
+                        continue;
+                    }
                     // Snow lying on a lot stays.
                     boolean snow = !column.road() && level.getBlockState(pos.set(x, y + 1, z)).is(Blocks.SNOW);
                     clear(level, pos, x, snow ? y + 2 : y + 1, top, z);
@@ -298,10 +302,41 @@ public final class HighwayFeature implements Feature {
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         BlockState[] ground = natural(level, pos, x, z);
         fillBelow(level, pos, x, y - 1, z, ground[1], 24);
+        if (column.station()) {
+            station(level, pos, x, y, z, Math.max(top, y + HEADROOM), column);
+            if (StationYard.entered(Direction.from2DDataValue(column.yardFacing()))
+                    .at(column.yardA(), column.yardB(), 0) == null) {
+                set(level, pos.set(x, y, z), ground[0]);
+            }
+            return;
+        }
         set(level, pos.set(x, y, z), ground[0]);
         clear(level, pos, x, y + 1, Math.max(top, y + HEADROOM), z);
         if (ground[2] != null) {
             set(level, pos.set(x, y + 1, z), ground[2]);
+        }
+    }
+
+    /** One column of a fuel station: everything that belongs in it, and nothing else above the ground. */
+    private static void station(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z, int top,
+            RoadNetwork.Column column) {
+        StationYard yard = StationYard.entered(Direction.from2DDataValue(column.yardFacing()));
+        for (int up = StationYard.LOWEST; up <= Math.max(top - y, StationYard.HIGHEST); up++) {
+            BlockState wanted = yard.at(column.yardA(), column.yardB(), up);
+            if (wanted == null) {
+                if (up <= 0) {
+                    continue;
+                }
+                wanted = Blocks.AIR.defaultBlockState();
+            }
+            // Already there when a neighbouring chunk was made first; machines keep what they hold.
+            if (level.getBlockState(pos.set(x, y + up, z)) == wanted) {
+                continue;
+            }
+            set(level, pos, wanted);
+            if (level.getBlockState(pos) == wanted) {
+                StationYard.stock(level, pos.immutable(), wanted);
+            }
         }
     }
 

@@ -144,7 +144,19 @@ public class StorageTankBlockEntity extends BlockEntity {
     /** A valve gives out by itself; after finding nothing to give to it waits a little before looking again. */
     private long idleUntil;
 
+    /** Placed by the world itself, which tells no block about its neighbours: the first tick joins the tank up. */
+    private boolean fresh;
+
+    /** For a tank block that is part of a generated building: what it starts with. */
+    public void generated(net.minecraft.world.level.material.Fluid fluid, int amount) {
+        tank.fill(fluid, amount);
+        fresh = true;
+    }
+
     void tick(Level level, BlockPos pos) {
+        if (fresh && level instanceof ServerLevel server) {
+            refresh(server, pos);
+        }
         BlockState state = getBlockState();
         long time = level.getGameTime();
         if (state.getBlock() instanceof TankValveBlock && complete && time % 5 == 0 && time >= idleUntil) {
@@ -243,6 +255,7 @@ public class StorageTankBlockEntity extends BlockEntity {
                     be.tank.setCapacity(PER_BLOCK);
                     be.tank.fill(kept, Math.min(share, PER_BLOCK));
                 }
+                be.fresh = false;
                 be.setChanged();
             }
             level.invalidateCapabilities(at);
@@ -293,6 +306,9 @@ public class StorageTankBlockEntity extends BlockEntity {
         output.putInt("ControllerZ", controller.getZ());
         output.putInt("Blocks", blocks);
         output.putBoolean("Complete", complete);
+        if (fresh) {
+            output.putBoolean("Fresh", true);
+        }
     }
 
     @Override
@@ -300,6 +316,7 @@ public class StorageTankBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         blocks = input.getIntOr("Blocks", 1);
         complete = input.getBooleanOr("Complete", false);
+        fresh = input.getBooleanOr("Fresh", false);
         controller = new BlockPos(input.getIntOr("Controller", worldPosition.getX()),
                 input.getIntOr("ControllerY", worldPosition.getY()), input.getIntOr("ControllerZ", worldPosition.getZ()));
         tank.setCapacity(complete && controller.equals(worldPosition) ? PER_BLOCK * blocks : PER_BLOCK);

@@ -70,7 +70,7 @@ public final class Highways {
     }
 
     private static final String[] NAMES = {"Junction", "Tunnel entrance", "Bridge", "Village street", "Building lot",
-            "City lot"};
+            "City lot", "Fuel station"};
 
     /** Tells where the nearest of each interesting thing is. */
     private static int find(CommandContext<CommandSourceStack> context) {
@@ -108,7 +108,7 @@ public final class Highways {
                         before = mode;
                     }
                     for (RoadNetwork.Branch branch : highway.branches()) {
-                        int kind = branch.village() != null ? 3 : branch.lotHalf() > 40 ? 5 : 4;
+                        int kind = branch.village() != null ? 3 : branch.station() >= 0 ? 6 : branch.lotHalf() > 40 ? 5 : 4;
                         point(found, closest, kind, branch.road(), branch.road().length() - 4, x, z);
                     }
                 }

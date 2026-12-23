@@ -82,16 +82,47 @@ public final class RoadNetwork {
      * @param across distance from the centre line
      * @param portal part of a tunnel mouth
      * @param rank which claim wins where two meet
+     * @param yard for a lot with a fuel station, which column of its plan this is, else -1: see {@link #yard}
      */
     public record Column(Kind kind, int quarters, int edge, Mode mode, RoadRaster.Line line, int curbSides, double s,
-            double across, boolean portal, boolean highway, int rank, int arch) {
+            double across, boolean portal, boolean highway, int rank, int arch, int yard) {
         public boolean road() {
             return this.kind == Kind.ASPHALT || this.kind == Kind.SIDEWALK;
         }
+
+        public boolean station() {
+            return this.yard >= 0;
+        }
+
+        /** Blocks to the right in the station's plan, for someone driving in. */
+        public int yardA() {
+            return this.yard % YARD;
+        }
+
+        /** Blocks away from the street in the station's plan. */
+        public int yardB() {
+            return this.yard / YARD % YARD;
+        }
+
+        /** The way one drives in: 0 south, 1 west, 2 north, 3 east, as Minecraft counts them. */
+        public int yardFacing() {
+            return this.yard / (YARD * YARD);
+        }
     }
 
-    /** A street leaving a highway. */
-    public record Branch(double at, Road road, int lotX, int lotZ, int lotHalf, Village village) {
+    /** Side of the square a fuel station stands on. It fits a small lot with its rounded corners. */
+    public static final int YARD = 24;
+    /** How many highways, in percent, get a fuel station if there is a place for one. */
+    private static final int STATIONS = 60;
+    /** Half the size of a station's lot, the same as a small building lot. */
+    private static final int YARD_LOT = 16;
+
+    /**
+     * A street leaving a highway.
+     *
+     * @param station the way one drives into the fuel station on its lot, as in {@link Column#yardFacing}; -1 for none
+     */
+    public record Branch(double at, Road road, int lotX, int lotZ, int lotHalf, Village village, int station) {
     }
 
     private record Key(int i, int j, boolean east) {
@@ -634,6 +665,7 @@ public final class RoadNetwork {
             List<Branch> branches = new ArrayList<>();
             villageStreets(flat, branches);
             lotStreets(flat, branches);
+            fuelStation(flat, branches);
 
             Area extent = null;
             for (RoadCurve.Sample sample : flat.samples) {
@@ -704,7 +736,7 @@ public final class RoadNetwork {
                     }
                     if (street != null) {
                         flat.level(at);
-                        branches.add(new Branch(at, street, 0, 0, 0, village));
+                        branches.add(new Branch(at, street, 0, 0, 0, village, -1));
                         break;
                     }
                 }
@@ -841,6 +873,55 @@ public final class RoadNetwork {
             }
         }
 
+        /**
+         * A fuel station on a small lot of its own, at the first place that suits. Only where the highway is level
+         * already: it was planned without the station in worlds from before there were any, and must stay as it was
+         * for new land to meet the old.
+         */
+        private void fuelStation(Road flat, List<Branch> branches) {
+            int salt = this.key.east ? 300 : 400;
+            int i = this.key.i;
+            int j = this.key.j;
+            if (random(i, j, salt, 100) >= STATIONS) {
+                return;
+            }
+            int first = random(i, j, salt + 1, 1000);
+            int places = (int) (flat.length / 12);
+            for (int n = 0; n < places; n++) {
+                double at = (first + n) % places * 12.0;
+                boolean suits = fits(flat, at);
+                for (double s = at - 8; suits && s <= at + 8; s += 4) {
+                    suits = Math.abs(flat.quarters(s) - flat.quarters(at)) <= 1;
+                }
+                for (Branch branch : branches) {
+                    suits &= Math.abs(branch.at - at) >= 50;
+                }
+                for (int side = 1; suits && side >= -1; side -= 2) {
+                    Branch lot = toLot(flat, at, side, YARD_LOT, 0, 40);
+                    if (lot == null || meetsBranch(lot, branches)) {
+                        continue;
+                    }
+                    double nx = lot.lotX - flat.sample(at).x();
+                    double nz = lot.lotZ - flat.sample(at).z();
+                    int facing = Math.abs(nx) > Math.abs(nz) ? nx > 0 ? 3 : 1 : nz > 0 ? 0 : 2;
+                    branches.add(new Branch(at, lot.road, lot.lotX, lot.lotZ, lot.lotHalf, null, facing));
+                    return;
+                }
+            }
+        }
+
+        /** Whether a new lot or its street would touch another street or lot of this highway. */
+        private boolean meetsBranch(Branch lot, List<Branch> branches) {
+            for (Branch branch : branches) {
+                double apart = Math.hypot(branch.lotX - lot.lotX, branch.lotZ - lot.lotZ);
+                if (branch.lotHalf > 0 && apart < (branch.lotHalf + lot.lotHalf) * 1.3 + 2 * STREET_SIDE
+                        || branch.road.nearest(lot.lotX, lot.lotZ)[0] < lot.lotHalf * 1.3 + 14) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private Branch toLot(Road flat, double at, int side, int half, int drift, int distance) {
             RoadCurve.Sample start = flat.sample(at);
             double nx = -start.dirZ() * side;
@@ -885,7 +966,7 @@ public final class RoadNetwork {
             double[] ground = road.ground();
             road.shape(ground, fromHeight, height, HALF + 6, 6, STREET_RUN, 2, RoadNetwork.this.seaLevel + 1);
             road.decide(ground, HALF + 6, 6, false);
-            return new Branch(at, road, centreX, centreZ, half, null);
+            return new Branch(at, road, centreX, centreZ, half, null, -1);
         }
 
         private boolean nearOtherHighway(int x, int z, double distance) {
@@ -998,7 +1079,7 @@ public final class RoadNetwork {
                 claim(drawn, at.x(), at.z(), new Column(sidewalk ? Kind.SIDEWALK : Kind.ASPHALT,
                         road.quarters(cell.s()), 0, road.mode(cell.s()), crossing ? null : lines.get(at), curbs,
                         cell.s(), found == null ? half : found[0], highway && road.nearTunnelMouth(cell.s()), highway,
-                        highway ? 60 : 40, road.arch(cell.s())));
+                        highway ? 60 : 40, road.arch(cell.s()), -1));
             });
 
             near.forEach((at, found) -> {
@@ -1015,7 +1096,7 @@ public final class RoadNetwork {
                     return;
                 }
                 claim(drawn, at.x(), at.z(), new Column(Kind.VERGE, road.quarters(s), edge, mode, null, 0, s,
-                        found[0], mouth, highway, wall ? highway ? 50 : 35 : highway ? 20 : 10, road.arch(s)));
+                        found[0], mouth, highway, wall ? highway ? 50 : 35 : highway ? 20 : 10, road.arch(s), -1));
             });
         }
 
@@ -1035,14 +1116,28 @@ public final class RoadNetwork {
                     int edge = (int) Math.ceil(reach - size);
                     if (edge <= 0) {
                         claim(drawn, x, z, new Column(Kind.LOT, quarters, 0, Mode.GROUND, null, 0, 0, 0, false, false,
-                                30, 0));
+                                30, 0, yard(branch, x, z)));
                     } else if (edge <= STREET_SIDE) {
                         claim(drawn, x, z, new Column(Kind.VERGE, quarters, edge, Mode.GROUND, null, 0, 0, 0, false,
-                                false, 10, 0));
+                                false, 10, 0, -1));
                     }
                 }
             }
         }
+    }
+
+    /** Which column of the fuel station's plan stands here, packed as {@link Column} reads it; -1 for none. */
+    private static int yard(Branch branch, int x, int z) {
+        if (branch.station < 0) {
+            return -1;
+        }
+        int[] in = new int[][] {{0, 1}, {-1, 0}, {0, -1}, {1, 0}}[branch.station];
+        int dx = x - branch.lotX;
+        int dz = z - branch.lotZ;
+        // Right of (x, z) is (-z, x).
+        int a = dx * -in[1] + dz * in[0] + YARD / 2;
+        int b = dx * in[0] + dz * in[1] + YARD / 2;
+        return a < 0 || b < 0 || a >= YARD || b >= YARD ? -1 : (branch.station * YARD + b) * YARD + a;
     }
 
     private static boolean inside(Node node, StrokePath.Cell at) {

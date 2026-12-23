@@ -74,6 +74,8 @@ public class HighwayCheck {
         int tunnels = 0, bridges = 0, highways = 0, villageStreets = 0, villagesSeen = 0;
         int[] lots = new int[3];
         long slowest = 0;
+        int stations = 0;
+        double driven = 0;
         double steepHighway = 0, steepStreet = 0;
         for (long seed = 1; seed <= 12; seed++) {
             currentSeed = seed;
@@ -91,6 +93,7 @@ public class HighwayCheck {
                         network.chunk((int) Math.floor(start.x()) >> 4, (int) Math.floor(start.z()) >> 4);
                         slowest = Math.max(slowest, System.nanoTime() - before);
                         highways++;
+                        driven += road.length();
                         check(road.quarters(0) == highway.from().height() * 4
                                         && road.quarters(road.length()) == highway.to().height() * 4,
                                 "end height, seed " + seed);
@@ -127,6 +130,29 @@ public class HighwayCheck {
                                 lots[branch.lotHalf() < 20 ? 0 : branch.lotHalf() < 40 ? 1 : 2]++;
                             }
                             RoadNetwork.Road street = branch.road();
+                            if (branch.station() >= 0) {
+                                stations++;
+                                // Every column of the plan is there once, but for the few the street runs over.
+                                java.util.Set<Integer> parts = new java.util.HashSet<>();
+                                for (int x = branch.lotX() - 14; x <= branch.lotX() + 14; x++) {
+                                    for (int z = branch.lotZ() - 14; z <= branch.lotZ() + 14; z++) {
+                                        RoadNetwork.Column column = column(network, seen, x, z);
+                                        if (column != null && column.station()) {
+                                            check(column.yardFacing() == branch.station(), "station faces two ways");
+                                            check(parts.add(column.yardB() * 100 + column.yardA()), "station column twice");
+                                        }
+                                    }
+                                }
+                                int missing = 0;
+                                for (int a = 0; a < RoadNetwork.YARD; a++) {
+                                    for (int b = 0; b < RoadNetwork.YARD; b++) {
+                                        boolean there = parts.contains(b * 100 + a);
+                                        missing += there ? 0 : 1;
+                                        check(there || b < 4, "station lacks " + a + " " + b + ", seed " + seed);
+                                    }
+                                }
+                                check(missing < 60, "street covers " + missing + " columns of a station");
+                            }
                             check(Math.abs(street.quarters(0) - road.quarters(branch.at())) <= 1,
                                     "street starts at another height, seed " + seed + ": " + street.quarters(0)
                                             + " / " + road.quarters(branch.at()));
@@ -172,6 +198,8 @@ public class HighwayCheck {
         System.out.println("highways " + highways + ", tunnels " + tunnels + ", bridges " + bridges
                 + ", village streets " + villageStreets + " (villages about " + villagesSeen + "), lots small/mid/city "
                 + lots[0] + "/" + lots[1] + "/" + lots[2] + ", slowest first chunk " + slowest / 1_000_000 + " ms");
+        System.out.println("fuel stations " + stations + ", one every "
+                + Math.round(driven / Math.max(1, stations)) + " blocks of highway");
         System.out.println("steepest highway 1 in " + Math.round(10 / steepHighway) / 10.0 + ", street 1 in "
                 + Math.round(10 / steepStreet) / 10.0);
         System.out.println(failures == 0 ? "OK" : failures + " failures");
@@ -225,7 +253,7 @@ public class HighwayCheck {
                         case ASPHALT -> column.mode() == RoadNetwork.Mode.TUNNEL ? 0xb040b0
                                 : column.mode() == RoadNetwork.Mode.BRIDGE ? 0xd08030 : 0x303034;
                         case SIDEWALK -> 0xbbbbbb;
-                        case LOT -> 0xe0d080;
+                        case LOT -> column.station() ? 0xff4040 : 0xe0d080;
                         case VERGE -> 0x8aa860;
                     };
                 }
