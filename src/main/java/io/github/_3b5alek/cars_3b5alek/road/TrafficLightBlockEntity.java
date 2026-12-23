@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -20,8 +21,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /** In a traffic light's base: its crossing's plan, the same in every light there, and whether redstone holds it. */
 public class TrafficLightBlockEntity extends BlockEntity {
-    /** Lights no further apart than this, from one to the next, belong to one crossing. */
-    public static final int LINK = 24;
+    /**
+     * Lights no further apart than this, from one to the next, belong to one crossing. The corners of the widest
+     * road, 32 blocks of plain asphalt, are about 36 apart. Too short would be worse than too long: lights that
+     * do not know each other can both show green, while two crossings in one only change together.
+     */
+    public static final int LINK = 40;
     /** Nor may one stand more than this above the next: a bridge has lights of its own. */
     private static final int LINK_UP = 8;
     /** The most lights that are changed together. */
@@ -143,6 +148,18 @@ public class TrafficLightBlockEntity extends BlockEntity {
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /**
+     * The game lists what it has to draw in a chunk section only when it builds that section. A light from before
+     * lights had settings gets this block entity later, so the section is built again, or the seconds stay dark.
+     */
+    @Override
+    public void onDataPacket(Connection connection, ValueInput input) {
+        super.onDataPacket(connection, input);
+        if (this.level != null && this.level.isClientSide()) {
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override

@@ -36,6 +36,8 @@ public class CrossingScreen extends Screen {
     private final BlockPos light;
     private final Button[] modes = new Button[Mode.values().length];
     private final Button[] hands = new Button[Road.values().length];
+    /** How many lights the crossing has. */
+    private int lights;
     private int left;
     private int top;
     /** The bar being dragged, or -1, and the seconds it is at. The crossing is told when it is let go. */
@@ -108,6 +110,7 @@ public class CrossingScreen extends Screen {
     private void refresh() {
         TrafficLightBlockEntity light = light();
         if (light != null) {
+            this.lights = TrafficLightBlockEntity.crossing(this.minecraft.level, this.light).size();
             for (Mode mode : Mode.values()) {
                 this.modes[mode.ordinal()].active = mode != light.plan().mode();
             }
@@ -128,8 +131,7 @@ public class CrossingScreen extends Screen {
         int y = this.top;
         Gauges.panel(graphics, x, y, WIDTH, HEIGHT);
         graphics.text(this.font, this.title, x + 8, y + 7, GREY, false);
-        var lights = TrafficLightBlockEntity.crossing(this.minecraft.level, this.light);
-        Component count = text(lights.size() == 1 ? "one_light" : "lights", lights.size());
+        Component count = text(this.lights == 1 ? "one_light" : "lights", this.lights);
         graphics.text(this.font, count, x + 230 - this.font.width(count), y + 7, PALE, false);
         picture(graphics, x + 8, y + 20, light.plan());
         boolean automatic = light.plan().mode() == Mode.AUTOMATIC;
