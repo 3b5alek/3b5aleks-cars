@@ -113,6 +113,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
     private static final double HOOK_REACH = 3.5;
     /** Each tick what is left of the gap shrinks to this share, so the car slides onto the hook. */
     private static final double REEL = 0.85;
+    /** How far a towed car can swing out behind its truck, in degrees. */
+    private static final float MOST_FOLD = 60;
     /** While towed: where it was before the truck last placed it, and when; see TankTrailerEntity. */
     private Vec3 towedFrom = Vec3.ZERO;
     private float towedFromYaw;
@@ -1208,6 +1210,15 @@ public class CarEntity extends VehicleEntity implements Fueled {
         }
     }
 
+    /**
+     * Keeps what is towed from folding into its truck when backing up in a turn: past {@code most} degrees it
+     * is pushed along instead. Hitched at a sharper angle than that, it comes round bit by bit.
+     */
+    static float unfolded(float heading, float before, float truck, float most) {
+        float limit = Math.max(most, Math.abs(Mth.wrapDegrees(before - truck)) * (float) REEL);
+        return truck + Mth.clamp(Mth.wrapDegrees(heading - truck), -limit, limit);
+    }
+
     private void rememberTowedFrom() {
         this.xo = this.xOld = this.towedFrom.x;
         this.yo = this.yOld = this.towedFrom.y;
@@ -1244,6 +1255,8 @@ public class CarEntity extends VehicleEntity implements Fueled {
                 // Backing up, small differences between two games would grow: lean towards the server's heading.
                 yaw += Mth.wrapDegrees(this.toldYaw - yaw) * 0.1F;
             }
+            float turned = end > 0 ? 0 : 180;
+            yaw = unfolded(yaw + turned, this.getYRot() + turned, truck.getYRot(), MOST_FOLD) - turned;
             Vec3 middle = at.subtract(Vec3.directionFromRotation(0, yaw).scale(end * body.length / 32.0));
             to = onGround(new Vec3(middle.x, this.getY(), middle.z), yaw, truck.maxUpStep());
             if (to != null) {

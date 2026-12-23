@@ -5,7 +5,7 @@ A transport mod for NeoForge (Minecraft 26.3): 33 vehicles built from parts, roa
 - **Vehicles:** scooters, bikes, city cars, SUVs, off-roaders, supercars, a police car with a working siren, a semi tractor with a tank trailer and a tow truck that moves any car. Better engines, gearboxes, turbos, spoilers and light panels change how each one drives.
 - **Garage Workbench:** put a frame and parts in, and the car is assembled on the floor beside it. Drive a car back in to swap its parts.
 - **Paint Shop:** 16 dye colours for every vehicle.
-- **Car keys:** fit a key to a car and nobody else can drive, open or damage it. Copies for friends.
+- **Car keys:** fit a key to a car and nobody else can drive, open or damage it, though a tow truck can still move it. Copies for friends.
 - **Roads:** asphalt, curbs, sidewalks, painted lines, street lamps, traffic lights that keep time by themselves, and signs you write yourself.
 - **Races:** flag posts make a finish line and checkpoints, with a lap timer and best laps.
 - **Fuel:** pump oil and lava, refine them, store fuel in tanks of any size, and move it by pipe or by tanker.

@@ -53,6 +53,8 @@ public class TankTrailerEntity extends Entity implements MenuProvider {
     private static final double AXLES_BEHIND = (83 - 52.5) / 16;
     /** How close the pin must be to a truck's hitch for G to hitch it, in blocks. Further than that, it is pulled in. */
     public static final double HITCH_REACH = 5.0;
+    /** How far it can swing round behind its truck, in degrees. */
+    private static final float MOST_FOLD = 80;
     /** Each tick the gap left at hitching shrinks to this share of itself, so the trailer slides onto the hitch. */
     private static final double REEL = 0.85;
     /** Solid boxes along the trailer, like a car's (see CarFootprint). */
@@ -176,6 +178,7 @@ public class TankTrailerEntity extends Entity implements MenuProvider {
         Vec3 towards = new Vec3(hitch.x - axles.x, 0, hitch.z - axles.z);
         float yaw = towards.lengthSqr() < 1.0E-6 ? this.getYRot()
                 : (float) Math.toDegrees(Math.atan2(-towards.x, towards.z));
+        yaw = CarEntity.unfolded(yaw, this.getYRot(), truck.getYRot(), MOST_FOLD);
         Vec3 middle = hitch.subtract(ahead(yaw).scale(PIN_AHEAD));
         this.lastX = this.getX();
         this.lastY = this.getY();

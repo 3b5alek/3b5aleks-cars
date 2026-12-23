@@ -8,6 +8,7 @@ import io.github._3b5alek.cars_3b5alek.vehicle.CarBuild;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarExtras;
 import io.github._3b5alek.cars_3b5alek.vehicle.CarLock;
 import io.github._3b5alek.cars_3b5alek.vehicle.RetiredVehicle;
+import io.github._3b5alek.cars_3b5alek.vehicle.CarItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -132,9 +133,14 @@ public class GarageBlockEntity extends BlockEntity {
         return this.saveCustomOnly(registries);
     }
 
-    /** Breaking the bench gives the parts back. */
+    /** Breaking the bench gives the parts back, or the whole car if it is locked. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (this.level != null && extras.lock().locked() && assembly.missing().isEmpty()) {
+            // Blown up or broken in creative: a locked car comes off whole, still locked.
+            Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), CarItem.stack(assembly.build(), extras));
+            assembly.clear();
+        }
         if (this.level != null) {
             for (CarPartKind part : assembly.parts()) {
                 Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(),

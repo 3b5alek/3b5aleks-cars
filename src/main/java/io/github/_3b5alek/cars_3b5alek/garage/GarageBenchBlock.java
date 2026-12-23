@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -77,6 +78,13 @@ public class GarageBenchBlock extends BenchBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         return open(level, garage(level, pos, state), player);
+    }
+
+    /** Nobody breaks a bench to get at a locked car on it, unless they carry its key. */
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(mainHalf(pos, state)) instanceof GarageBlockEntity garage
+                && garage.extras().lock().stops(player) ? 0 : super.getDestroyProgress(state, player, level, pos);
     }
 
     private static InteractionResult open(Level level, @Nullable GarageBlockEntity garage, Player player) {
