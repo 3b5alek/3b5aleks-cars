@@ -14,7 +14,9 @@ A transport mod for NeoForge (Minecraft 26.3): 33 vehicles built from parts, roa
 - **Radio:** put a music disc in your car, and everyone near hears it.
 - **Tyres:** wet roads, snow and ice are slippery, snow wheels hold on, and tyres wear with the distance until you change them.
 - **Fuel:** pump oil and lava, refine them, store fuel in tanks of any size, and move it by pipe or by tanker.
-- **World add-on (optional):** highways, village streets and building lots in newly made land.
+- **World add-on (optional):** highways, village streets, building lots, and working fuel stations beside the highways, in newly made land.
+
+Works together with [3b5alek's Trains](https://github.com/3b5alek/3b5aleks-trains): with both installed the trains are built from this mod's parts and run on its fuel.
 
 This is an early test version. Expect bugs and changes.
 
